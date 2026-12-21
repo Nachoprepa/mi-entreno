@@ -153,6 +153,7 @@ const BIB=[
 ['Lanzamiento de balón medicinal','Potencia','Balón medicinal','Cargar la cadera y lanzar con todo el cuerpo.'],
 ['Turkish get-up','Cuerpo completo','Kettlebell','Brazo vertical con la mirada en el peso, pasar por cada posición con control.']
 ];
+const VID={"Sentadilla trasera": "xkcMxMf1X9A", "Pallof press": "SsQWYNxlYsQ", "Sentadilla frontal": "yyIpwHq_eE8", "Sentadilla goblet": "5GPTVI5MqQ8", "Sentadilla búlgara": "l5c49YVRYjM", "Zancada caminando": "Tw_HRwVMLxE", "Zancada inversa": "kC1-fxLUt0g", "Prensa de piernas": "xR5GRg_E6kk", "Sentadilla hack": "VNpkYdex6Yc", "Extensión de cuádriceps": "rf5Nxw0vaOc", "Step-up al cajón": "E88WpLYnnSk", "Peso muerto convencional": "0XL4cZR2Ink", "Peso muerto rumano": "NIng2JWF1Rs", "Peso muerto sumo": "aMbhhzzP24A", "Peso muerto a una pierna": "Sb-qJslEzBM", "Buenos días": "Yti49lp8isU", "Curl femoral tumbado": "u5tCwZCC7No", "Curl femoral sentado": "btw83p9ffTU", "Curl nórdico": "2DIg7IfiLQA", "Hip thrust": "2DVaazHpotc", "Puente de glúteo": "xGzXTn4o0wE", "Patada de glúteo en polea": "6-a_G1_2GoI", "Abducción de cadera": "1nabNRrKUyU", "Elevación de gemelos de pie": "XvHhG4E4tDo", "Elevación de gemelos sentado": "Hq7ZnmkuZWM", "Press de banca": "FMpwElqKC6Q", "Press de banca inclinado": "swMjJqFzxCQ", "Press con mancuernas plano": "hI4Ckjx2L5Y", "Press con mancuernas inclinado": "oTD5g77GgSA", "Fondos en paralelas": "OgjaUueRiII", "Flexiones": "5Mirxt72nLw", "Aperturas con mancuernas": "wtiR55hCv40", "Cruce de poleas": "TmYsga_aOfo", "Press de pecho en máquina": "iBAUNsrwWdI", "Dominadas": "Eo0vln_clgo", "Dominadas supinas": "srpQDHDtEZA", "Jalón al pecho": "E2-LxxwhZiw", "Jalón agarre estrecho": "IgzxdPVZmyw", "Remo con barra": "fewvaEZMfOg", "Remo Pendlay": "IClD2aEUrDE", "Remo con mancuerna a una mano": "Vvnw0EYAlgc", "Remo en polea baja": "nwdptbhYjTw", "Remo en máquina": "W7OTUYrfswg", "Remo invertido": "bEbh0uB94Bc", "Pullover en polea": "i_mIea-kM_g", "Encogimientos de hombros": "lsWCVukYaPA", "Press militar": "WREUHExSxDc", "Press de hombros con mancuernas": "SYA1r1J49R8", "Press Arnold": "JdMgGoAPKjg", "Elevaciones laterales": "V3LaKO8iZUE", "Elevaciones laterales en polea": "OXLuvI4GF7E", "Elevaciones frontales": "kLbvYQ-l4BA", "Pájaros": "O2PCdfmRhOA", "Face pull": "BwFDZGcM0Hc", "Curl con barra": "z5RwgAMUEQo", "Curl con mancuernas": "F1YNVi23UC4", "Curl martillo": "mPvlpDWIoDA", "Curl inclinado": "ysEVZPMY0Y8", "Curl en predicador": "1wBSN5xLzt0", "Curl en polea": "ZzjMo9mzrHg", "Press francés": "pH3V8KwFmZA", "Extensión de tríceps en polea": "FZ_HXkLtyYA", "Extensión sobre la cabeza": "QgbZ8DzWOsM", "Press de banca agarre cerrado": "lTZkcejjFl0", "Fondos en banco": "V1K9BFx9OeM", "Plancha": "Bsof_3XO2Tg", "Plancha lateral": "NSKMSEb3za8", "Rueda abdominal": "b01FmYynI2o", "Elevación de piernas colgado": "yJW8Gsovjfo", "Crunch en polea": "LsuqpN04CJ0", "Dead bug": "_og_AlSerhU", "Paseo del granjero": "69hTPgHwA08", "Swing con kettlebell": "8gGn_4bJgFs", "Cargada de potencia": "I31BobyRSWc", "Thruster": "LETslay1jXY", "Salto al cajón": "NYLOoumdJ1Y", "Lanzamiento de balón medicinal": "FqtCUCfzV5I", "Turkish get-up": "ZkFWN88F9Qg"};
 const blank={ejercicios:[],rutinas:[],sesiones:[],activa:null};
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))||null}catch(e){S=null}
@@ -162,6 +163,7 @@ const hid=x=>'h-'+slug(x.nombre)+'-'+hash(x.url||'');
 if(!S){S=JSON.parse(JSON.stringify(blank));cargaBib();demo()}
 else if(!S.bib)cargaBib();
 migrar();
+if(!S.vidBib)vidBib();
 /* Cada registro lleva t (última modificación). Al guardar se compara con lo anterior para sellar cambios y borrados. */
 const COL=['ejercicios','rutinas','sesiones'];
 let prev={};
@@ -196,9 +198,10 @@ function demo(){
 }
 function cargaBib(){
   const ya=new Set(S.ejercicios.map(e=>e.nombre.toLowerCase()));
-  for(const[nombre,grupo,material,notas]of BIB)if(!ya.has(nombre.toLowerCase()))S.ejercicios.push({id:'b-'+slug(nombre),nombre,grupo,material,notas,url:'',bib:true});
-  S.bib=1;
+  for(const[nombre,grupo,material,notas]of BIB)if(!ya.has(nombre.toLowerCase()))S.ejercicios.push({id:'b-'+slug(nombre),nombre,grupo,material,notas,url:VID[nombre]?'https://www.youtube.com/watch?v='+VID[nombre]:'',etiquetas:VID[nombre]?['vídeo público']:[],bib:true});
+  S.bib=1;S.vidBib=1;
 }
+function vidBib(){for(const e of S.ejercicios)if(e.bib&&!e.url&&VID[e.nombre]){e.url='https://www.youtube.com/watch?v='+VID[e.nombre];e.etiquetas=[...(e.etiquetas||[]),'vídeo público']}S.vidBib=1}
 /* ---- vídeo ---- */
 function video(url){
   url=String(url||'').trim();let m;

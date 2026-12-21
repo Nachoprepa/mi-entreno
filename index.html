@@ -18,6 +18,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+.btn.ghost{background:var(--card);color:var(--ink)}.btn.sm{min-height:36px;padding:6px 10px;font-size:14px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
 h1,h2,h3{font-weight:800;line-height:1.05;margin:0 0 12px}
 h1{font-size:clamp(32px,7vw,48px)}h2{font-size:26px}h3{font-size:19px}
@@ -448,6 +449,7 @@ document.addEventListener('click',async e=>{
     salir(){Nube.salir()},
     addUser(){Nube.usuario($('u-mail').value,$('u-rol').value);$('u-mail').value=''},
     rolUser(){Nube.usuario(id,b.dataset.rol)},
+    async copiaInv(){const x=Nube.usuarios.find(u=>u.email===id);try{await navigator.clipboard.writeText(txtInv(x));toast('Invitación copiada')}catch(e){toast('No se pudo copiar')}},
     delUser(){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='¿Seguro?';return}Nube.quitarUsuario(id)},
     cerrarDet(){$('det').close()},
     editDesdeDet(){$('det').close();if(borrador){toast('Guarda o cierra la rutina para editar el ejercicio');return}formEj(exById(id))},
@@ -533,9 +535,12 @@ const Nube={
     for(const[c,id]of borr)if(ok(c))F.deleteDoc(F.doc(db,c,id)).catch(e=>toast('No se pudo borrar: '+e.code));
   },
   async usuario(mail,rol){mail=mail.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail))return toast('Escribe un correo válido');
-    try{await this.f.setDoc(this.f.doc(this.db,'usuarios',mail),{email:mail,rol});toast(mail+' ahora es '+(rol==='editor'?'editor':'lector'))}catch(e){toast('No se pudo guardar: '+e.code)}},
+    try{await this.f.setDoc(this.f.doc(this.db,'usuarios',mail),{email:mail,rol});toast(mail+' ahora es '+(rol==='editor'?'editor':'lector')+'. Envíale la invitación con WhatsApp o Correo')}catch(e){toast('No se pudo guardar: '+e.code)}},
   async quitarUsuario(mail){try{await this.f.deleteDoc(this.f.doc(this.db,'usuarios',mail));toast('Acceso retirado a '+mail)}catch(e){toast('No se pudo: '+e.code)}}
 };
+const URL_APP='https://nachoprepa.github.io/mi-entreno/';
+const txtInv=x=>`Hola, te he dado acceso a Padel Protect como ${x.rol==='editor'?'editor (puedes ver y editar ejercicios y rutinas)':'usuario (verás las rutinas que te comparta y podrás apuntar tus entrenos)'}.\n\n1. Abre ${URL_APP}\n2. Ve a Ajustes y pulsa "Entrar con Google".\n3. Entra con este correo: ${x.email}\n\nEn el móvil puedes añadirla a la pantalla de inicio para tenerla como una app.`;
+const invita=x=>`<a class="btn ghost sm" style="background:#25d366;color:#fff" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txtInv(x))}">WhatsApp</a><a class="btn ghost sm" target="_blank" rel="noopener" href="mailto:${encodeURIComponent(x.email)}?subject=${encodeURIComponent('Tu acceso a Padel Protect')}&body=${encodeURIComponent(txtInv(x))}">Correo</a><button class="ghost sm" data-a="copiaInv" data-id="${esc(x.email)}">Copiar</button>`;
 function cuentaHTML(){
   if(!Nube.activo())return `<h2>Cuenta</h2><p class="muted">Las cuentas de usuario aún no están configuradas. Cuando lo estén podrás entrar con Google, compartir rutinas y dar permisos de edición.</p>`;
   if(!Nube.user)return `<h2>Cuenta</h2><p>Entra con tu cuenta de Google para ver tus rutinas en todos tus dispositivos y compartirlas.</p><button class="acc" data-a="entrar">Entrar con Google</button>`;
@@ -545,7 +550,7 @@ function cuentaHTML(){
     const u=[...Nube.usuarios].sort((a,b)=>a.email.localeCompare(b.email));
     h+=`<h2 style="margin-top:24px">Usuarios</h2><p class="muted">Añade el correo de Google de cada persona. <b>Lector</b>: ve solo las rutinas que le compartas y registra sus entrenos. <b>Editor</b>: además puede crear y editar ejercicios y rutinas.</p>
     <div class="row"><input id="u-mail" class="grow" type="email" placeholder="correo@gmail.com" autocomplete="off"><select id="u-rol" style="width:auto"><option value="lector">Lector</option><option value="editor">Editor</option></select><button class="acc" data-a="addUser">Añadir</button></div>
-    <div class="list" style="margin-top:12px">${u.length?u.map(x=>`<div class="card ex"><div><b>${esc(x.email)}</b><br><span class="tag">${x.rol==='editor'?'Editor':'Lector'} · ${S.rutinas.filter(r=>(r.compartida||[]).includes(x.email)).length} rutinas compartidas</span></div><div class="row"><button class="ghost sm" data-a="rolUser" data-id="${esc(x.email)}" data-rol="${x.rol==='editor'?'lector':'editor'}">Hacer ${x.rol==='editor'?'lector':'editor'}</button><button class="ghost sm" data-a="delUser" data-id="${esc(x.email)}" style="color:var(--acc)">Quitar</button></div></div>`).join(''):'<div class="empty">Todavía no has añadido a nadie.</div>'}</div>`;
+    <div class="list" style="margin-top:12px">${u.length?u.map(x=>`<div class="card ex"><div><b>${esc(x.email)}</b><br><span class="tag">${x.rol==='editor'?'Editor':'Lector'} · ${S.rutinas.filter(r=>(r.compartida||[]).includes(x.email)).length} rutinas compartidas</span></div><div class="row">${invita(x)}<button class="ghost sm" data-a="rolUser" data-id="${esc(x.email)}" data-rol="${x.rol==='editor'?'lector':'editor'}">Hacer ${x.rol==='editor'?'lector':'editor'}</button><button class="ghost sm" data-a="delUser" data-id="${esc(x.email)}" style="color:var(--acc)">Quitar</button></div></div>`).join(''):'<div class="empty">Todavía no has añadido a nadie.</div>'}</div>`;
   }
   return h;
 }

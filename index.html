@@ -55,11 +55,11 @@ label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
 .toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:9;display:none}
 dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);width:min(560px,94vw);padding:18px}
 dialog::backdrop{background:#0008}
-dialog.ancho{width:min(1100px,96vw);max-height:92vh}
+dialog.ancho{width:98vw;max-width:1500px;height:96vh;max-height:96vh}
 .redit{display:grid;gap:4px 18px}
-@media(min-width:820px){.redit{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.rpanel{position:sticky;top:0;align-self:start}#rlib{max-height:60vh;overflow:auto}}
-#rlib{max-height:50vh;overflow:auto;gap:6px}
-.litem{display:flex;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:6px 8px}
+@media(min-width:820px){.redit{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.rpanel{position:sticky;top:0;align-self:start}#rlib{max-height:calc(96vh - 230px);overflow:auto}}
+#rlib{max-height:70vh;overflow:auto;gap:6px}
+.litem{cursor:grab;display:flex;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:6px 8px}
 .handle{cursor:grab;touch-action:none;user-select:none;font-size:22px;line-height:1;padding:8px 6px;color:var(--mut)}
 .fantasma{position:fixed;z-index:50;pointer-events:none;opacity:.9;box-shadow:0 10px 30px #0006;margin:0}
 .origen{opacity:.35}
@@ -73,7 +73,7 @@ dialog.ancho{width:min(1100px,96vw);max-height:92vh}
 .rcampos label{margin:0;font-size:13px}.rcampos input{min-height:38px;padding:6px 8px}
 .rcampos .ins-ad{grid-column:1/-1}
 @media(min-width:1100px){.rcampos{grid-template-columns:70px 1fr 90px 2fr}.rcampos .ins-ad{grid-column:auto}}
-.dropzone{border:2px dashed var(--line);border-radius:12px;padding:14px;text-align:center;color:var(--mut);font-size:14px}
+.dropzone{border:2px dashed var(--line);border-radius:12px;padding:14px;min-height:140px;display:grid;place-items:center;text-align:center;color:var(--mut);font-size:14px}
 .ins{box-shadow:0 -4px 0 var(--acc)}
 </style>
 </head>
@@ -379,7 +379,9 @@ function pintaRutina(){
 /* arrastrar y soltar (ratón y dedo) */
 let drag=null;
 dlg.addEventListener('pointerdown',e=>{
-  const h=e.target.closest('[data-drag]');if(!h||!borrador)return;e.preventDefault();
+  let h=e.target.closest('[data-drag]');
+  if(!h&&e.pointerType==='mouse'&&!e.target.closest('input,button,select,textarea,a,label,iframe'))h=e.target.closest('.litem,.ritem')?.querySelector('[data-drag]');
+  if(!h||!borrador)return;e.preventDefault();
   const card=h.closest('.ritem,.litem'),rc=card.getBoundingClientRect(),g=card.cloneNode(true);
   g.classList.add('fantasma');g.style.width=rc.width+'px';g.style.left=rc.left+'px';g.style.top=rc.top+'px';dlg.appendChild(g);
   card.classList.add('origen');drag={src:h.dataset.drag,g,card,dx:e.clientX-rc.left,dy:e.clientY-rc.top,idx:null};
@@ -389,7 +391,7 @@ function marca(idx){dlg.querySelectorAll('.ins').forEach(x=>x.classList.remove('
 dlg.addEventListener('pointermove',e=>{
   if(!drag)return;e.preventDefault();
   drag.g.style.left=(e.clientX-drag.dx)+'px';drag.g.style.top=(e.clientY-drag.dy)+'px';
-  const L=$('rlist'),lr=L.getBoundingClientRect(),dentro=e.clientY>lr.top-40&&e.clientY<lr.bottom+40&&e.clientX>lr.left-40&&e.clientX<lr.right+40;
+  const L=$('rlist'),lr=L.getBoundingClientRect(),dentro=e.clientY>lr.top-80&&e.clientY<lr.bottom+80&&e.clientX>lr.left-80&&e.clientX<lr.right+80;
   let idx=null;
   if(dentro||drag.src[0]==='i'){const it=[...L.querySelectorAll('.ritem')];idx=it.findIndex(x=>{const b=x.getBoundingClientRect();return e.clientY<b.top+b.height/2});if(idx<0)idx=it.length}
   drag.idx=idx;marca(idx);

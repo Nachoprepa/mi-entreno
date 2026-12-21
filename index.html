@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Padel Protect</title>
 <meta name="claude:search" content="App de entrenamiento personal para gestionar una biblioteca de ejercicios de fuerza precargada (unos 80 ejercicios con grupo muscular, material y claves técnicas) a la que se añaden vídeos de YouTube y Vimeo, crear rutinas con series, repeticiones y descansos, registrar sesiones y ver el progreso por ejercicio. Permite importar en bloque una lista de enlaces de vídeo. Estilo deportivo, limpio, con acento rojo coral, pensado para el móvil.">
-<meta name="theme-color" content="#ff4d2e">
+<meta name="theme-color" content="#0f7b5f">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="Padel Protect">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,19 +14,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--card:light-dark(#f4f4f2,#1d1d1d);--ink:light-dark(#151515,#f2f2f0);--mut:light-dark(#5e5e5a,#a5a5a0);--line:light-dark(#e2e2de,#2e2e2e);--acc:#ff4d2e;--acc2:#1f3bd6}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1714);--card:light-dark(#eef6f2,#17241f);--ink:light-dark(#11241e,#eef4f1);--mut:light-dark(#587168,#9fb5ac);--line:light-dark(#d6e6de,#2a3a33);--acc:#e8611c;--acc2:#0f7b5f;--verde:light-dark(#0f7b5f,#3fbf98);--head:#0f7b5f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
 h1,h2,h3{font-weight:800;line-height:1.05;margin:0 0 12px}
 h1{font-size:clamp(32px,7vw,48px)}h2{font-size:26px}h3{font-size:19px}
-header{background:var(--acc);color:#fff;padding:22px 16px 18px}
+header{background:var(--head);color:#fff;padding:22px 16px 18px}
 header p{margin:4px 0 0;opacity:.9}
 main{max-width:900px;margin:0 auto;padding:18px 16px}
 nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);z-index:5}
 nav button{background:none;border:0;color:var(--mut);font:600 13px Archivo,sans-serif;padding:14px 2px;min-height:56px;cursor:pointer}
-nav button.on{color:var(--acc);box-shadow:inset 0 3px var(--acc)}
+nav button.on{color:var(--verde);box-shadow:inset 0 3px var(--verde)}
 button,.btn{font:600 15px Archivo,sans-serif;border-radius:10px;border:0;padding:11px 16px;min-height:44px;cursor:pointer;background:var(--ink);color:var(--bg);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 button.acc{background:var(--acc);color:#fff}button.ghost{background:var(--card);color:var(--ink)}button.sm{min-height:36px;padding:6px 10px;font-size:14px}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
@@ -47,7 +47,7 @@ label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
 .sets{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:6px 8px;align-items:center;margin-top:8px}
 .sets input{min-height:40px;padding:6px 8px}
 .sets input[type=checkbox]{width:26px;height:26px;min-height:0;accent-color:var(--acc)}
-.bar{height:22px;background:var(--acc);border-radius:5px;color:#fff;font-size:13px;padding:2px 6px;white-space:nowrap}
+.bar{height:22px;background:var(--acc2);border-radius:5px;color:#fff;font-size:13px;padding:2px 6px;white-space:nowrap}
 .bars{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:6px 8px;align-items:center;font-size:13px}
 .timer{position:fixed;right:14px;bottom:72px;background:var(--acc2);color:#fff;font:800 26px Archivo,sans-serif;padding:10px 18px;border-radius:14px;z-index:6;display:none}
 .empty{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--mut)}
@@ -78,7 +78,7 @@ dialog.ancho{width:min(1100px,96vw);max-height:92vh}
 </head>
 <body>
 <header><div class="row" style="justify-content:space-between;align-items:flex-start"><h1>Padel Protect</h1><button id="cuenta" class="sm" data-v2="cuenta" style="background:#fff;color:#151515;display:none">Entrar</button></div><p id="sub">Tus ejercicios, tus rutinas, tu progreso.</p></header>
-<div id="aviso" style="display:none;background:#1f3bd6;color:#fff;padding:12px 16px;font-weight:600">Estás en la vista previa: aquí los vídeos no se reproducen. Abre la app en <a style="color:#fff" href="https://nachoprepa.github.io/mi-entreno/" target="_blank" rel="noopener">nachoprepa.github.io/mi-entreno</a></div>
+<div id="aviso" style="display:none;background:#e8611c;color:#fff;padding:12px 16px;font-weight:600">Estás en la vista previa: aquí los vídeos no se reproducen. Abre la app en <a style="color:#fff" href="https://nachoprepa.github.io/mi-entreno/" target="_blank" rel="noopener">nachoprepa.github.io/mi-entreno</a></div>
 <main id="view"></main>
 <div class="timer" id="timer"></div>
 <div class="toast" id="toast"></div>

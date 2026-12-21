@@ -94,6 +94,13 @@ dialog.ancho{width:98vw;max-width:1500px;height:96vh;max-height:96vh}
 .ctab .csub td{text-align:start;background:var(--soft,#eef5f1);padding-top:8px}
 .pila{display:flex;align-items:center;height:22px}.pila div{height:22px}.pila div:first-child{border-radius:5px 0 0 5px}.pila div:last-of-type{border-radius:0 5px 5px 0}.pila b{font-size:12px;margin-left:6px}
 .leyenda{display:flex;gap:14px;font-size:13px;margin:-4px 0 8px}.leyenda i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.etq{display:inline-block;border:1.5px solid var(--line);border-radius:999px;padding:4px 10px;margin:4px 5px 0 0;font-size:13px!important;background:var(--bg);color:var(--ink);font:600 14px Archivo,sans-serif;cursor:pointer}
+.etq.on{background:var(--verde);border-color:var(--verde);color:#fff}
+.selej{width:24px;height:24px;flex:none;margin-right:6px;accent-color:var(--verde)}
+.card.sel{box-shadow:0 0 0 2px var(--verde)}
+.mm .ex>.row{display:none}
+.mm{cursor:pointer}
+.card.multi{position:sticky;top:0;z-index:3;margin-bottom:10px;border:1.5px solid var(--verde)}
 </style>
 </head>
 <body>
@@ -297,7 +304,10 @@ rutinas(){
 },
 ejercicios(){
   return `<div class="row" style="justify-content:space-between"><h2>Ejercicios (${S.ejercicios.length})</h2>${edita()?'<button class="acc" data-a="nuevoEj">Añadir</button>':''}</div>
-  <div class="row" style="margin-bottom:12px"><input id="q" class="grow" placeholder="Buscar por nombre o grupo" value="${esc(filtro)}"><select id="fg" style="width:auto">${['',...grupos()].map(g=>`<option ${g===fgrupo?'selected':''} value="${esc(g)}">${g?esc(g):'Todos los grupos'}</option>`).join('')}</select><select id="fm" style="width:auto">${['',...materiales()].map(g=>`<option ${g===fmat?'selected':''} value="${esc(g)}">${g?esc(g):'Todo el material'}</option>`).join('')}</select><select id="fo" style="width:auto">${[['','Todos'],['fav','Favoritos'],['mis','Mis ejercicios'],['bib','Biblioteca de fuerza']].map(([v,t])=>`<option ${v===forig?'selected':''} value="${v}">${t}</option>`).join('')}</select><select id="fv" style="width:auto">${[['','Con y sin vídeo'],['si','Con vídeo'],['no','Sin vídeo']].map(([v,t])=>`<option ${v===fvid?'selected':''} value="${v}">${t}</option>`).join('')}</select></div>
+  <div class="row" style="margin-bottom:12px"><input id="q" class="grow" placeholder="Buscar por nombre o grupo" value="${esc(filtro)}"><select id="fg" style="width:auto">${['',...grupos()].map(g=>`<option ${g===fgrupo?'selected':''} value="${esc(g)}">${g?esc(g):'Todos los grupos'}</option>`).join('')}</select><select id="fm" style="width:auto">${['',...materiales()].map(g=>`<option ${g===fmat?'selected':''} value="${esc(g)}">${g?esc(g):'Todo el material'}</option>`).join('')}</select><select id="fe" style="width:auto">${['',...etiquetas()].map(g=>`<option ${g===fetq?'selected':''} value="${esc(g)}">${g?esc(g):'Todas las etiquetas'}</option>`).join('')}</select><select id="fo" style="width:auto">${[['','Todos'],['fav','Favoritos'],['mis','Mis ejercicios'],['bib','Biblioteca de fuerza']].map(([v,t])=>`<option ${v===forig?'selected':''} value="${v}">${t}</option>`).join('')}</select><select id="fv" style="width:auto">${[['','Con y sin vídeo'],['si','Con vídeo'],['no','Sin vídeo']].map(([v,t])=>`<option ${v===fvid?'selected':''} value="${v}">${t}</option>`).join('')}</select></div>
+  ${edita()?(multi?`<div class="card multi"><b>Etiquetar varios</b> <span class="tag" id="nsel">${selEj.size} seleccionados</span><p class="muted" style="margin:4px 0 8px">Marca los ejercicios de la lista y elige la etiqueta. Puedes escribir una nueva.</p>
+  <div class="row"><input id="m-etq" class="grow" list="etl" placeholder="Etiqueta (elige o escribe una nueva)"><datalist id="etl">${etiquetas().map(g=>`<option value="${esc(g)}">`).join('')}</datalist></div>
+  <div class="row" style="margin-top:8px"><button class="acc sm" data-a="ponEtq">Poner etiqueta</button><button class="ghost sm" data-a="quitaEtq">Quitar etiqueta</button><button class="ghost sm" data-a="selTodos">Marcar todos los de la lista</button><button class="ghost sm" data-a="multiOff">Terminar</button></div></div>`:`<div class="row" style="margin-bottom:10px"><button class="ghost sm" data-a="multiOn">🏷 Etiquetar varios</button></div>`):''}
   <div class="list" id="exl">${listaEj()}</div>`;
 },
 progreso(){
@@ -350,13 +360,14 @@ https://www.youtube.com/watch?v=XXXXXXXXXXX</pre>
 }
 };
 
-let filtro='',fgrupo='',fmat='',fvid='',forig='';
+let filtro='',fgrupo='',fmat='',fvid='',forig='',fetq='',multi=false;const selEj=new Set();
+const etiquetas=()=>[...new Set(S.ejercicios.flatMap(e=>e.etiquetas||[]))].sort((a,b)=>a.localeCompare(b,'es',{sensitivity:'base'}));
 const materiales=()=>[...new Set(S.ejercicios.map(e=>e.material).filter(Boolean))].sort();
 const grupos=()=>[...new Set(S.ejercicios.map(e=>e.grupo).filter(Boolean))].sort();
 function listaEj(){
   const q=filtro.toLowerCase();
-  const l=S.ejercicios.filter(e=>(!fgrupo||e.grupo===fgrupo)&&(!fmat||e.material===fmat)&&(!fvid||(fvid==='si')===!!e.url)&&(!forig||(forig==='fav'?!!e.fav:(forig==='bib')===!!e.bib))&&(!q||(e.nombre+' '+e.grupo+' '+(e.material||'')+' '+(e.etiquetas||[]).join(' ')).toLowerCase().includes(q)));
-  return l.length?l.map(e=>`<div class="card"><div class="ex"><div data-a="detalle" data-id="${e.id}" style="cursor:pointer"><b>${esc(e.nombre)}</b>${srcTag(e.url)}<br><span class="tag">${esc([e.grupo,e.material,...(e.etiquetas||[])].filter(Boolean).join(' · ')||'Sin grupo')}${e.url?'':' · sin vídeo'}</span></div><div class="row"><button class="ghost sm" ${edita()?'':'hidden'} data-a="favLista" data-id="${e.id}" aria-label="Favorito" style="${e.fav?'color:var(--acc)':''}">${e.fav?'★':'☆'}</button>${bDet(e.id,'Detalle')}<button class="ghost sm" data-a="editEj" data-id="${e.id}">Editar</button></div></div><div id="pv-${e.id}"></div></div>`).join(''):`<div class="empty">No hay ejercicios que coincidan.</div>`;
+  const l=S.ejercicios.filter(e=>(!fetq||(e.etiquetas||[]).includes(fetq))&&(!fgrupo||e.grupo===fgrupo)&&(!fmat||e.material===fmat)&&(!fvid||(fvid==='si')===!!e.url)&&(!forig||(forig==='fav'?!!e.fav:(forig==='bib')===!!e.bib))&&(!q||(e.nombre+' '+e.grupo+' '+(e.material||'')+' '+(e.etiquetas||[]).join(' ')).toLowerCase().includes(q)));
+  return l.length?l.map(e=>`<div class="card${multi?' mm':''}${multi&&selEj.has(e.id)?' sel':''}"${multi?' style="display:flex;gap:10px;align-items:center"':''}>${multi?`<input type="checkbox" class="selej" data-sel="${e.id}" ${selEj.has(e.id)?'checked':''} aria-label="Seleccionar"><div style="flex:1;min-width:0">`:''}<div class="ex"><div data-a="${multi?'tSel':'detalle'}" data-id="${e.id}" style="cursor:pointer"><b>${esc(e.nombre)}</b>${srcTag(e.url)}<br><span class="tag">${esc([e.grupo,e.material,...(e.etiquetas||[])].filter(Boolean).join(' · ')||'Sin grupo')}${e.url?'':' · sin vídeo'}</span></div><div class="row"><button class="ghost sm" ${edita()?'':'hidden'} data-a="favLista" data-id="${e.id}" aria-label="Favorito" style="${e.fav?'color:var(--acc)':''}">${e.fav?'★':'☆'}</button>${bDet(e.id,'Detalle')}<button class="ghost sm" data-a="editEj" data-id="${e.id}">Editar</button></div></div><div id="pv-${e.id}"></div>${multi?'</div>':''}</div>`).join(''):`<div class="empty">No hay ejercicios que coincidan.</div>`;
 }
 
 /* ---- sesión activa ---- */
@@ -389,13 +400,16 @@ $('timer').addEventListener('click',()=>{clearInterval(tm);$('timer').style.disp
 /* ---- diálogos ---- */
 const dlg=$('dlg');
 function abrir(html){dlg.classList.remove('ancho');dlg.innerHTML=html;if(!dlg.open)dlg.showModal()}
+function chipsEtq(sel){const all=[...new Set([...etiquetas(),...sel])].sort((a,b)=>(sel.includes(b)-sel.includes(a))||a.localeCompare(b,'es',{sensitivity:'base'}));return all.length?all.map(t=>`<button type="button" class="etq${sel.includes(t)?' on':''}" data-a="togEtq" data-t="${esc(t)}" aria-pressed="${sel.includes(t)}">${esc(t)}</button>`).join(''):'<span class="muted">Aún no hay etiquetas. Crea la primera aquí abajo.</span>'}
+const etqForm=()=>$('f-t').value.split(',').map(x=>x.trim()).filter(Boolean);
 function formEj(e){
   e=e||{id:'',nombre:'',grupo:'',material:'',url:'',notas:''};
   abrir(`<h2>${e.id?'Editar':'Nuevo'} ejercicio</h2>
   <label for="f-n">Nombre</label><input id="f-n" value="${esc(e.nombre)}">
   <label for="f-g">Grupo muscular</label><input id="f-g" list="gl" value="${esc(e.grupo)}"><datalist id="gl">${grupos().map(g=>`<option value="${esc(g)}">`).join('')}</datalist>
   <label for="f-m">Material</label><input id="f-m" list="ml" value="${esc(e.material||'')}"><datalist id="ml">${materiales().map(g=>`<option value="${esc(g)}">`).join('')}</datalist>
-  <label for="f-t">Etiquetas (separadas por comas)</label><input id="f-t" value="${esc((e.etiquetas||[]).join(', '))}">
+  <label>Etiquetas</label><input type="hidden" id="f-t" value="${esc((e.etiquetas||[]).join(', '))}"><div id="f-etqs">${chipsEtq(e.etiquetas||[])}</div>
+  <div class="row" style="margin-top:6px"><input id="f-new" class="grow" placeholder="Nueva etiqueta"><button class="ghost sm" data-a="nuevaEtq">Añadir</button></div>
   <label for="f-u">Enlace del vídeo (YouTube o Vimeo)</label><input id="f-u" value="${esc(e.url)}" placeholder="https://">
   <label for="f-o">Notas técnicas</label><textarea id="f-o" style="min-height:80px">${esc(e.notas)}</textarea>
   <div class="row" style="margin-top:14px;justify-content:space-between"><div class="row"><button class="acc" data-a="guardarEj" data-id="${e.id}">Guardar</button><button class="ghost" data-a="cerrar">Cancelar</button></div>${e.id?`<button class="ghost" data-a="borrarEj" data-id="${e.id}" style="color:var(--acc)">Borrar</button>`:''}</div>`);
@@ -601,6 +615,14 @@ document.addEventListener('click',async e=>{
     cerrar(){dlg.close();borrador=null;rsust=null;cb=null},
     nuevoEj(){formEj()},
     editEj(){formEj(exById(id))},
+    togEtq(){const t=b.dataset.t,l=etqForm(),k=l.indexOf(t);if(k<0)l.push(t);else l.splice(k,1);$('f-t').value=l.join(', ');b.classList.toggle('on',k<0);b.setAttribute('aria-pressed',k<0)},
+    nuevaEtq(){const t=$('f-new').value.trim().replace(/,/g,' ');if(!t)return;const l=etqForm();if(!l.includes(t))l.push(t);$('f-t').value=l.join(', ');$('f-new').value='';const extra=[...new Set([...l])];$('f-etqs').innerHTML=chipsEtq(extra)},
+    tSel(){const c=$('exl').querySelector(`[data-sel="${id}"]`);if(c){c.checked=!c.checked;c.dispatchEvent(new Event('change',{bubbles:true}))}},
+    multiOn(){multi=true;selEj.clear();render()},
+    multiOff(){multi=false;selEj.clear();render()},
+    selTodos(){$('exl').querySelectorAll('[data-sel]').forEach(x=>selEj.add(x.dataset.sel));$('exl').innerHTML=listaEj();$('nsel').textContent=selEj.size+' seleccionados'},
+    ponEtq(){const t=$('m-etq').value.trim().replace(/,/g,' ');if(!t){toast('Escribe o elige una etiqueta');return}if(!selEj.size){toast('Marca algún ejercicio');return}let n=0;for(const k of selEj){const e=exById(k);if(e&&!(e.etiquetas||[]).includes(t)){e.etiquetas=[...(e.etiquetas||[]),t];n++}}save();render();toast('«'+t+'» puesta en '+n+' ejercicios')},
+    quitaEtq(){const t=$('m-etq').value.trim();if(!t){toast('Elige la etiqueta a quitar');return}let n=0;for(const k of selEj){const e=exById(k);if(e&&(e.etiquetas||[]).includes(t)){e.etiquetas=e.etiquetas.filter(x=>x!==t);n++}}save();render();toast('«'+t+'» quitada de '+n+' ejercicios')},
     verEj(){const p=$('pv-'+id);const e=exById(id);p.innerHTML=p.innerHTML?'':player(e.url)+(e.notas?`<p class="muted">${esc(e.notas)}</p>`:'')},
     guardarEj(){const d={nombre:$('f-n').value.trim()||'Sin nombre',grupo:$('f-g').value.trim(),material:$('f-m').value.trim(),etiquetas:$('f-t').value.split(',').map(x=>x.trim()).filter(Boolean),url:$('f-u').value.trim(),notas:$('f-o').value.trim()};
       if(id)Object.assign(exById(id),d);else S.ejercicios.push({id:uid(),...d});save();dlg.close();render();toast('Ejercicio guardado')},
@@ -659,7 +681,7 @@ document.addEventListener('input',e=>{
   if(t.dataset.s&&S.activa){const[i,j,f]=t.dataset.s.split('.');const x=S.activa.items[i].sets[j];x[f]=f==='ok'?t.checked:t.value;save();
     if(f==='ok'&&t.checked)descanso(+S.activa.items[i].desc||60)}
 });
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='fg')fgrupo=t.value;else if(t.id==='fm')fmat=t.value;else if(t.id==='fv')fvid=t.value;else if(t.id==='fo')forig=t.value;else return;$('exl').innerHTML=listaEj()});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.sel){if(t.checked)selEj.add(t.dataset.sel);else selEj.delete(t.dataset.sel);t.closest('.card').classList.toggle('sel',t.checked);const n=$('nsel');if(n)n.textContent=selEj.size+' seleccionados';return}if(t.id==='fe')fetq=t.value;else if(t.id==='fg')fgrupo=t.value;else if(t.id==='fm')fmat=t.value;else if(t.id==='fv')fvid=t.value;else if(t.id==='fo')forig=t.value;else return;$('exl').innerHTML=listaEj()});
 /* ---- cuentas y datos compartidos con Firebase ---- */
 const edita=()=>!Nube.user||Nube.rol!=='lector';
 const Nube={

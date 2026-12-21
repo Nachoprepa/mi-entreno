@@ -270,7 +270,7 @@ function video(url){
 }
 const srcTag=u=>{const v=video(u);return !v?'':v.src==='yt'?'<span class="src">YouTube</span>':v.src==='vi'?'<span class="src vi">Vimeo</span>':'<span class="src" style="background:#777">Enlace</span>'};
 const fotoHTML=f=>f?`<img class="foto" src="${esc(f)}" alt="Foto del ejercicio" loading="lazy">`:'';
-const medios=e=>!e?'<p class="muted">Sin vídeo ni foto</p>':(e.url?player(e.url):'')+fotoHTML(e.foto)||'<p class="muted">Sin vídeo ni foto</p>';
+const medios=e=>!e?'<p class="muted">Sin vídeo ni foto</p>':(e.url?player(e.url):'')+fotoHTML(e.foto)+fotoHTML(e.foto2)||'<p class="muted">Sin vídeo ni foto</p>';
 function player(u){
   const v=video(u);if(!v)return '<p class="muted">Sin vídeo</p>';
   return (v.embed?`<div class="vid"><iframe src="${esc(v.embed)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy" title="Vídeo"></iframe></div>`:'')+`<a href="${esc(u)}" target="_blank" rel="noopener">¿No se ve? Ábrelo en ${v.src==='yt'?'YouTube':v.src==='vi'?'Vimeo':'una pestaña nueva'}</a>`;
@@ -282,7 +282,7 @@ function detalle(id){
   const e=exById(id),d=$('det');if(!e)return;
   d.innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><h2 style="margin:0">${esc(e.nombre)}</h2><button class="ghost sm" data-a="cerrarDet" aria-label="Cerrar">✕</button></div>
   <div style="margin:6px 0">${[e.grupo,e.material,...(e.etiquetas||[])].filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>
-  ${e.url||e.foto?medios(e):'<div class="empty" style="margin:10px 0">Este ejercicio aún no tiene vídeo ni foto. Pulsa Editar para añadirlo.</div>'}
+  ${e.url||e.foto||e.foto2?medios(e):'<div class="empty" style="margin:10px 0">Este ejercicio aún no tiene vídeo ni foto. Pulsa Editar para añadirlo.</div>'}
   ${e.notas?`<h3 style="margin-top:14px">Instrucciones</h3><p style="white-space:pre-line;margin:0">${esc(e.notas)}</p>`:''}
   <div class="row" style="margin-top:16px"><button class="ghost" ${edita()?'':'hidden'} data-a="editDesdeDet" data-id="${e.id}">Editar ejercicio</button><button data-a="cerrarDet">Cerrar</button></div>`;
   if(!d.open)d.showModal();
@@ -291,6 +291,8 @@ function detalle(id){
 let vista='rutinas';
 function ir(v){vista=v;document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('on',b.dataset.v===v);});render();scrollTo(0,0)}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ir(b.dataset.v)});
+const normN=x=>String(x||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+function importaFotos(F){let n=0;const no=[];for(const[k,f]of Object.entries(F)){const l=S.ejercicios.filter(e=>normN(e.nombre)===k);if(!l.length){no.push(k);continue}for(const e of l){e.foto=f[0]||'';e.foto2=f[1]||'';n++}}save();render();toast(n+' ejercicios con foto'+(no.length?' · '+no.length+' sin coincidencia':''))}
 function limpiaNombres(){let n=0;for(const e of S.ejercicios)if(/^BICICLETA ESTÁTICA entrada en calor$/i.test(e.nombre)){e.nombre='BICICLETA ESTÁTICA';n++}if(n&&edita())save()}
 function render(){limpiaNombres();const nu=$('nav-usu');if(nu)nu.hidden=!!(Nube.user&&Nube.rol==='lector');if(vista==='usuarios'&&Nube.user&&Nube.rol==='lector')vista='rutinas';$('view').innerHTML=V[vista]();}
 
@@ -357,6 +359,9 @@ https://www.youtube.com/watch?v=XXXXXXXXXXX</pre>
   <p class="muted">Si el nombre coincide con un ejercicio de la biblioteca que aún no tiene vídeo, el enlace se le añade a ese ejercicio en vez de crear uno nuevo. Si una línea solo tiene el enlace, el ejercicio se crea con un nombre provisional que luego puedes cambiar. Los enlaces repetidos se saltan. También puedes pegar columnas copiadas de una hoja de cálculo (nombre, grupo, enlace).</p>
   <label for="imp">Tus enlaces</label><textarea id="imp" placeholder="Una línea por ejercicio"></textarea>
   <div class="row" style="margin-top:10px"><button class="acc" data-a="importar">Importar</button></div>
+  <h2 style="margin-top:28px">Importar fotos</h2>
+  <p class="muted">Elige el archivo de fotos (.json) que te he preparado. Cada foto se pone en su ejercicio y se guarda en tu cuenta, sin publicarse en ningún sitio.</p>
+  <label class="ghost boton" style="margin:0">🖼 Elegir archivo de fotos<input type="file" id="imp-fotos" accept=".json,application/json" hidden></label>
   <h2 style="margin-top:28px">Copia de seguridad</h2>
   <p class="muted">Tus datos se guardan en este navegador. Copia este texto para pasarlos a otro dispositivo o guardarlos.</p>
   <div class="row"><button class="ghost" data-a="exportar">Copiar copia de seguridad</button><button class="ghost" data-a="restaurar">Restaurar desde texto</button></div>
@@ -371,7 +376,7 @@ const grupos=()=>[...new Set(S.ejercicios.map(e=>e.grupo).filter(Boolean))].sort
 function listaEj(){
   const q=filtro.toLowerCase();
   const l=S.ejercicios.filter(e=>(!fetq||(e.etiquetas||[]).includes(fetq))&&(!fgrupo||e.grupo===fgrupo)&&(!fmat||e.material===fmat)&&(!fvid||(fvid==='si')===!!e.url)&&(!forig||(forig==='fav'?!!e.fav:(forig==='bib')===!!e.bib))&&(!q||(e.nombre+' '+e.grupo+' '+(e.material||'')+' '+(e.etiquetas||[]).join(' ')).toLowerCase().includes(q)));
-  return l.length?l.map(e=>`<div class="card${multi?' mm':''}${multi&&selEj.has(e.id)?' sel':''}"${multi?' style="display:flex;gap:10px;align-items:center"':''}>${multi?`<input type="checkbox" class="selej" data-sel="${e.id}" ${selEj.has(e.id)?'checked':''} aria-label="Seleccionar"><div style="flex:1;min-width:0">`:''}<div class="ex"><div data-a="${multi?'tSel':'detalle'}" data-id="${e.id}" style="cursor:pointer"><b>${esc(e.nombre)}</b>${srcTag(e.url)}${e.foto?'<span class="src" style="background:#8a5a12">Foto</span>':''}<br><span class="tag">${esc([e.grupo,e.material,...(e.etiquetas||[])].filter(Boolean).join(' · ')||'Sin grupo')}${e.url||e.foto?'':' · sin vídeo'}</span></div><div class="row"><button class="ghost sm" ${edita()?'':'hidden'} data-a="favLista" data-id="${e.id}" aria-label="Favorito" style="${e.fav?'color:var(--acc)':''}">${e.fav?'★':'☆'}</button>${bDet(e.id,'Detalle')}<button class="ghost sm" data-a="editEj" data-id="${e.id}">Editar</button></div></div><div id="pv-${e.id}"></div>${multi?'</div>':''}</div>`).join(''):`<div class="empty">No hay ejercicios que coincidan.</div>`;
+  return l.length?l.map(e=>`<div class="card${multi?' mm':''}${multi&&selEj.has(e.id)?' sel':''}"${multi?' style="display:flex;gap:10px;align-items:center"':''}>${multi?`<input type="checkbox" class="selej" data-sel="${e.id}" ${selEj.has(e.id)?'checked':''} aria-label="Seleccionar"><div style="flex:1;min-width:0">`:''}<div class="ex"><div data-a="${multi?'tSel':'detalle'}" data-id="${e.id}" style="cursor:pointer"><b>${esc(e.nombre)}</b>${srcTag(e.url)}${e.foto||e.foto2?`<span class="src" style="background:#8a5a12">${e.foto&&e.foto2?'2 fotos':'Foto'}</span>`:''}<br><span class="tag">${esc([e.grupo,e.material,...(e.etiquetas||[])].filter(Boolean).join(' · ')||'Sin grupo')}${e.url||e.foto||e.foto2?'':' · sin vídeo'}</span></div><div class="row"><button class="ghost sm" ${edita()?'':'hidden'} data-a="favLista" data-id="${e.id}" aria-label="Favorito" style="${e.fav?'color:var(--acc)':''}">${e.fav?'★':'☆'}</button>${bDet(e.id,'Detalle')}<button class="ghost sm" data-a="editEj" data-id="${e.id}">Editar</button></div></div><div id="pv-${e.id}"></div>${multi?'</div>':''}</div>`).join(''):`<div class="empty">No hay ejercicios que coincidan.</div>`;
 }
 
 /* ---- sesión activa ---- */
@@ -415,9 +420,9 @@ function formEj(e){
   <label>Etiquetas</label><input type="hidden" id="f-t" value="${esc((e.etiquetas||[]).join(', '))}"><div id="f-etqs">${chipsEtq(e.etiquetas||[])}</div>
   <div class="row" style="margin-top:6px"><input id="f-new" class="grow" placeholder="Nueva etiqueta"><button class="ghost sm" data-a="nuevaEtq">Añadir</button></div>
   <label for="f-u">Enlace del vídeo (YouTube o Vimeo)</label><input id="f-u" value="${esc(e.url)}" placeholder="https://">
-  <label>Foto</label><input type="hidden" id="f-f" value="${esc(e.foto||'')}"><div id="f-fprev">${fotoHTML(e.foto)}</div>
-  <div class="row"><label class="ghost sm boton" style="margin:0">📷 Subir foto<input type="file" id="f-file" accept="image/*" hidden></label><button class="ghost sm" data-a="quitaFoto" ${e.foto?'':'hidden'} id="f-fq">Quitar foto</button></div>
-  <input id="f-fl" style="margin-top:6px" placeholder="…o pega el enlace de una imagen (https://…jpg)" value="${esc(e.foto&&!e.foto.startsWith('data:')?e.foto:'')}">
+  <label>Fotos (hasta 2)</label>${['','2'].map(k=>{const f=e['foto'+k]||'';return `<div class="card" style="margin:6px 0;padding:10px"><b>Foto ${k||1}</b><input type="hidden" id="f-f${k}" value="${esc(f)}"><div id="f-fprev${k}">${fotoHTML(f)}</div>
+  <div class="row"><label class="ghost sm boton" style="margin:0">📷 Subir foto<input type="file" data-foto="${k}" accept="image/*" hidden></label><button class="ghost sm" data-a="quitaFoto" data-k="${k}" ${f?'':'hidden'} id="f-fq${k}">Quitar</button></div>
+  <input id="f-fl${k}" style="margin-top:6px" placeholder="…o pega el enlace de una imagen" value="${esc(f&&!f.startsWith('data:')?f:'')}"></div>`}).join('')}
   <label for="f-o">Notas técnicas</label><textarea id="f-o" style="min-height:80px">${esc(e.notas)}</textarea>
   <div class="row" style="margin-top:14px;justify-content:space-between"><div class="row"><button class="acc" data-a="guardarEj" data-id="${e.id}">Guardar</button><button class="ghost" data-a="cerrar">Cancelar</button></div>${e.id?`<button class="ghost" data-a="borrarEj" data-id="${e.id}" style="color:var(--acc)">Borrar</button>`:''}</div>`);
 }
@@ -426,7 +431,7 @@ function formRutina(r){
   borrador=JSON.parse(JSON.stringify(r||{id:'',nombre:'',items:[]}));ordena(borrador);pintaRutina();
 }
 let rq='',rg='',rfav=false,rsust=null;
-const mini=e=>{const v=video(e.url);return e.foto&&v?.src!=='yt'?`<img class="mini" loading="lazy" alt="" src="${esc(e.foto)}">`:v?.src==='yt'?`<img class="mini" loading="lazy" alt="" src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'mini'}))">`:`<span class="mini">${v?.src==='vi'?'Vimeo':e.url?'Vídeo':'Sin vídeo'}</span>`};
+const mini=e=>{const v=video(e.url),fo=e.foto||e.foto2;return fo&&v?.src!=='yt'?`<img class="mini" loading="lazy" alt="" src="${esc(fo)}">`:v?.src==='yt'?`<img class="mini" loading="lazy" alt="" src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'mini'}))">`:`<span class="mini">${v?.src==='vi'?'Vimeo':e.url?'Vídeo':'Sin vídeo'}</span>`};
 const chips=e=>{const t=[e.grupo,e.material,...(e.etiquetas||[])].filter(Boolean);return t.slice(0,4).map(x=>`<span class="chip">${esc(x)}</span>`).join('')+(t.length>4?`<span class="chip">+${t.length-4}</span>`:'')};
 function libRutina(){
   const q=rq.toLowerCase();
@@ -514,9 +519,9 @@ function calcCarga(){
 }
 dlg.addEventListener('input',e=>{if(cb)calcCarga()});
 dlg.addEventListener('close',()=>{cb=null});
-dlg.addEventListener('change',e=>{if(e.target.id!=='f-file'||!e.target.files[0])return;const f=e.target.files[0],img=new Image(),u=URL.createObjectURL(f);
+dlg.addEventListener('change',e=>{if(e.target.dataset.foto==null||!e.target.files[0])return;const kf=e.target.dataset.foto;const f=e.target.files[0],img=new Image(),u=URL.createObjectURL(f);
   img.onload=()=>{const m=640,k=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
-    const d=c.toDataURL('image/jpeg',0.6);$('f-f').value=d;$('f-fl').value='';$('f-fprev').innerHTML=fotoHTML(d);$('f-fq').hidden=false;toast('Foto lista. Pulsa Guardar')};
+    const d=c.toDataURL('image/jpeg',0.6);$('f-f'+kf).value=d;$('f-fl'+kf).value='';$('f-fprev'+kf).innerHTML=fotoHTML(d);$('f-fq'+kf).hidden=false;toast('Foto lista. Pulsa Guardar')};
   img.onerror=()=>toast('No se pudo leer la imagen');img.src=u});
 dlg.addEventListener('change',e=>{if(cb&&e.target.id==='c-ent'){leeCarga();const s=S.sesiones.find(x=>x.id===cb.entreno);if(s){cb.fecha=s.fecha;let n=0;for(const z of FZ){const b=(cb.fis[z]=cb.fis[z]||{});if((b.ej||[]).length)continue;b.ej=s.items.filter(it=>it.bloque===z).map(it=>({n:exNom(it.ex),F:'',R:'',Me:'',P:'',E:'',min:''}));n+=b.ej.length}if(n){pintaCarga();return}$('c-fecha').value=s.fecha}calcCarga()}else if(cb)calcCarga()});
 /* ---- plantilla de bloques ---- */
@@ -626,7 +631,7 @@ document.addEventListener('click',async e=>{
     cerrar(){dlg.close();borrador=null;rsust=null;cb=null},
     nuevoEj(){formEj()},
     editEj(){formEj(exById(id))},
-    quitaFoto(){$('f-f').value='';$('f-fl').value='';$('f-fprev').innerHTML='';$('f-fq').hidden=true},
+    quitaFoto(){const k=b.dataset.k;$('f-f'+k).value='';$('f-fl'+k).value='';$('f-fprev'+k).innerHTML='';$('f-fq'+k).hidden=true},
     togEtq(){const t=b.dataset.t,l=etqForm(),k=l.indexOf(t);if(k<0)l.push(t);else l.splice(k,1);$('f-t').value=l.join(', ');b.classList.toggle('on',k<0);b.setAttribute('aria-pressed',k<0)},
     nuevaEtq(){const t=$('f-new').value.trim().replace(/,/g,' ');if(!t)return;const l=etqForm();if(!l.includes(t))l.push(t);$('f-t').value=l.join(', ');$('f-new').value='';const extra=[...new Set([...l])];$('f-etqs').innerHTML=chipsEtq(extra)},
     tSel(){const c=$('exl').querySelector(`[data-sel="${id}"]`);if(c){c.checked=!c.checked;c.dispatchEvent(new Event('change',{bubbles:true}))}},
@@ -636,7 +641,7 @@ document.addEventListener('click',async e=>{
     ponEtq(){const t=$('m-etq').value.trim().replace(/,/g,' ');if(!t){toast('Escribe o elige una etiqueta');return}if(!selEj.size){toast('Marca algún ejercicio');return}let n=0;for(const k of selEj){const e=exById(k);if(e&&!(e.etiquetas||[]).includes(t)){e.etiquetas=[...(e.etiquetas||[]),t];n++}}save();render();toast('«'+t+'» puesta en '+n+' ejercicios')},
     quitaEtq(){const t=$('m-etq').value.trim();if(!t){toast('Elige la etiqueta a quitar');return}let n=0;for(const k of selEj){const e=exById(k);if(e&&(e.etiquetas||[]).includes(t)){e.etiquetas=e.etiquetas.filter(x=>x!==t);n++}}save();render();toast('«'+t+'» quitada de '+n+' ejercicios')},
     verEj(){const p=$('pv-'+id);const e=exById(id);p.innerHTML=p.innerHTML?'':medios(e)+(e.notas?`<p class="muted">${esc(e.notas)}</p>`:'')},
-    guardarEj(){const fl=$('f-fl').value.trim();const d={foto:fl||$('f-f').value,nombre:$('f-n').value.trim()||'Sin nombre',grupo:$('f-g').value.trim(),material:$('f-m').value.trim(),etiquetas:$('f-t').value.split(',').map(x=>x.trim()).filter(Boolean),url:$('f-u').value.trim(),notas:$('f-o').value.trim()};
+    guardarEj(){const fo=['',''+2].map(k=>$('f-fl'+k).value.trim()||$('f-f'+k).value).filter(Boolean);const d={foto:fo[0]||'',foto2:fo[1]||'',nombre:$('f-n').value.trim()||'Sin nombre',grupo:$('f-g').value.trim(),material:$('f-m').value.trim(),etiquetas:$('f-t').value.split(',').map(x=>x.trim()).filter(Boolean),url:$('f-u').value.trim(),notas:$('f-o').value.trim()};
       if(id)Object.assign(exById(id),d);else S.ejercicios.push({id:uid(),...d});save();dlg.close();render();toast('Ejercicio guardado')},
     borrarEj(){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='¿Seguro? Pulsa otra vez';return}S.ejercicios=S.ejercicios.filter(x=>x.id!==id);S.rutinas.forEach(r=>r.items=r.items.filter(x=>x.ex!==id));save();dlg.close();render();toast('Ejercicio borrado')},
     nuevaRutina(){rbloque='activ';formRutina(plantilla())},
@@ -693,7 +698,7 @@ document.addEventListener('input',e=>{
   if(t.dataset.s&&S.activa){const[i,j,f]=t.dataset.s.split('.');const x=S.activa.items[i].sets[j];x[f]=f==='ok'?t.checked:t.value;save();
     if(f==='ok'&&t.checked)descanso(+S.activa.items[i].desc||60)}
 });
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.sel){if(t.checked)selEj.add(t.dataset.sel);else selEj.delete(t.dataset.sel);t.closest('.card').classList.toggle('sel',t.checked);const n=$('nsel');if(n)n.textContent=selEj.size+' seleccionados';return}if(t.id==='fe')fetq=t.value;else if(t.id==='fg')fgrupo=t.value;else if(t.id==='fm')fmat=t.value;else if(t.id==='fv')fvid=t.value;else if(t.id==='fo')forig=t.value;else return;$('exl').innerHTML=listaEj()});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='imp-fotos'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{importaFotos(JSON.parse(r.result))}catch(x){toast('Ese archivo no es de fotos')}};r.readAsText(t.files[0]);return}if(t.dataset&&t.dataset.sel){if(t.checked)selEj.add(t.dataset.sel);else selEj.delete(t.dataset.sel);t.closest('.card').classList.toggle('sel',t.checked);const n=$('nsel');if(n)n.textContent=selEj.size+' seleccionados';return}if(t.id==='fe')fetq=t.value;else if(t.id==='fg')fgrupo=t.value;else if(t.id==='fm')fmat=t.value;else if(t.id==='fv')fvid=t.value;else if(t.id==='fo')forig=t.value;else return;$('exl').innerHTML=listaEj()});
 /* ---- cuentas y datos compartidos con Firebase ---- */
 const edita=()=>!Nube.user||Nube.rol!=='lector';
 const Nube={
@@ -726,7 +731,7 @@ const Nube={
       if(!this.rol){this.sinAcceso=true;render();toast('Tu cuenta aún no tiene acceso');return}
       if(this.rol==='admin'){const v=await F.getDocs(F.query(F.collection(db,'ejercicios'),F.limit(1)));if(v.empty)await this.subirLocal()}
       if(CLAVE===KEY){try{localStorage.setItem(KEY+'.modo','nube')}catch(e){}CLAVE=KEY+'.nube';try{S=JSON.parse(localStorage.getItem(CLAVE))||nubeVacio()}catch(e){S=nubeVacio()}prev=foto();}
-      const oye=(c,q)=>this.subs.push(F.onSnapshot(q,sn=>{const arr=sn.docs.map(d=>d.data());if(c==='sesiones'||c==='cargas')arr.sort((a,b)=>(a.fecha>b.fecha)-(a.fecha<b.fecha));
+      const oye=(c,q)=>this.subs.push(F.onSnapshot(q,sn=>{const arr=sn.docs.map(d=>d.data());if(c==='ejercicios')this.exOk=true;if(c==='sesiones'||c==='cargas')arr.sort((a,b)=>(a.fecha>b.fecha)-(a.fecha<b.fecha));
         if(c==='usuarios'){this.usuarios=arr;if(vista==='importar'||vista==='usuarios')render();return}
         if(JSON.stringify(arr)===JSON.stringify(S[c]))return;S[c]=arr;save(true);if(!$('dlg').open)render()},e=>console.warn(c,e)));
       oye('ejercicios',F.collection(db,'ejercicios'));

@@ -32,5 +32,10 @@ service cloud.firestore {
       allow create: if esMiembro() && request.resource.data.de == correo();
       allow update, delete: if esAdmin() || (conCuenta() && resource.data.de == correo());
     }
+    match /cargas/{id} {
+      allow read: if esAdmin() || (conCuenta() && resource.data.de == correo());
+      allow create: if esMiembro() && request.resource.data.de == correo();
+      allow update, delete: if esAdmin() || (conCuenta() && resource.data.de == correo());
+    }
   }
 }

@@ -279,7 +279,8 @@ function detalle(id){
 let vista='entrenar';
 function ir(v){vista=v;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));render();scrollTo(0,0)}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ir(b.dataset.v)});
-function render(){$('view').innerHTML=V[vista]();}
+function limpiaNombres(){let n=0;for(const e of S.ejercicios)if(/^BICICLETA ESTÁTICA entrada en calor$/i.test(e.nombre)){e.nombre='BICICLETA ESTÁTICA';n++}if(n&&edita())save()}
+function render(){limpiaNombres();$('view').innerHTML=V[vista]();}
 
 const V={
 entrenar(){

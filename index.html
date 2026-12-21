@@ -208,7 +208,7 @@ function video(url){
 const srcTag=u=>{const v=video(u);return !v?'':v.src==='yt'?'<span class="src">YouTube</span>':v.src==='vi'?'<span class="src vi">Vimeo</span>':'<span class="src" style="background:#777">Enlace</span>'};
 function player(u){
   const v=video(u);if(!v)return '<p class="muted">Sin vídeo</p>';
-  return (v.embed?`<div class="vid"><iframe src="${esc(v.embed)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy" title="Vídeo"></iframe></div>`:'')+`<a href="${esc(u)}" target="_blank" rel="noopener">Abrir vídeo en una pestaña nueva</a>`;
+  return (v.embed?`<div class="vid"><iframe src="${esc(v.embed)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy" title="Vídeo"></iframe></div>`:'')+`<a href="${esc(u)}" target="_blank" rel="noopener">¿No se ve? Ábrelo en ${v.src==='yt'?'YouTube':v.src==='vi'?'Vimeo':'una pestaña nueva'}</a>`;
 }
 
 /* ---- navegación ---- */
@@ -267,7 +267,7 @@ const grupos=()=>[...new Set(S.ejercicios.map(e=>e.grupo).filter(Boolean))].sort
 function listaEj(){
   const q=filtro.toLowerCase();
   const l=S.ejercicios.filter(e=>(!fgrupo||e.grupo===fgrupo)&&(!fmat||e.material===fmat)&&(!fvid||(fvid==='si')===!!e.url)&&(!forig||(forig==='bib')===!!e.bib)&&(!q||(e.nombre+' '+e.grupo+' '+(e.material||'')+' '+(e.etiquetas||[]).join(' ')).toLowerCase().includes(q)));
-  return l.length?l.map(e=>`<div class="card"><div class="ex"><div><b>${esc(e.nombre)}</b>${srcTag(e.url)}<br><span class="tag">${esc([e.grupo,e.material,...(e.etiquetas||[])].filter(Boolean).join(' · ')||'Sin grupo')}${e.url?'':' · sin vídeo'}</span></div><div class="row"><button class="ghost sm" data-a="verEj" data-id="${e.id}">Ver</button><button class="ghost sm" data-a="editEj" data-id="${e.id}">Editar</button></div></div><div id="pv-${e.id}"></div></div>`).join(''):`<div class="empty">No hay ejercicios que coincidan.</div>`;
+  return l.length?l.map(e=>`<div class="card"><div class="ex"><div data-a="verEj" data-id="${e.id}" style="cursor:pointer"><b>${esc(e.nombre)}</b>${srcTag(e.url)}<br><span class="tag">${esc([e.grupo,e.material,...(e.etiquetas||[])].filter(Boolean).join(' · ')||'Sin grupo')}${e.url?'':' · sin vídeo'}</span></div><div class="row"><button class="ghost sm" data-a="verEj" data-id="${e.id}">${e.url?'Ver vídeo':'Ver'}</button><button class="ghost sm" data-a="editEj" data-id="${e.id}">Editar</button></div></div><div id="pv-${e.id}"></div></div>`).join(''):`<div class="empty">No hay ejercicios que coincidan.</div>`;
 }
 
 /* ---- sesión activa ---- */

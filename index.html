@@ -241,10 +241,25 @@ function save(desdeSync){
   if(!desdeSync){const now=Date.now(),m=foto();S.borrados=S.borrados||{};
     for(const c of COL)for(const r of S[c])if(prev[c+':'+r.id]!==m[c+':'+r.id]){r.t=now;cambios.push([c,r])}
     for(const k in prev)if(!(k in m)){const[c,id]=k.split(':');S.borrados[id]=now;borr.push([c,id])}
-    prev=m;S.mod=now}else prev=foto();
-  try{localStorage.setItem(CLAVE,JSON.stringify(S))}catch(e){if(!save.av){save.av=1;toast('La memoria del navegador está llena: usa fotos más pequeñas o la cuenta en la nube')}}
+    prev=m;S.mod=now;if(CLAVE!==KEY)Pend.apunta(cambios,borr)}else prev=foto();
+  guardaLocal();
   if(cambios.length||borr.length)Nube.escribir(cambios,borr);
 }
+function guardaLocal(){try{localStorage.setItem(CLAVE,JSON.stringify(S))}catch(e){if(!save.av){save.av=1;toast('La memoria del navegador está llena: usa fotos más pequeñas o la cuenta en la nube')}}}
+/* Cambios que la nube aún no ha confirmado, por cuenta. Se guardan en el dispositivo y se envían al volver la conexión. */
+const Pend={
+  de(){const m=Nube.mail||S.due||'';S.pend=S.pend||{};return S.pend[m]=S.pend[m]||{}},
+  apunta(cambios,borr){const P=this.de();for(const[c,r]of cambios)P[c+':'+r.id]={t:r.t,r:JSON.parse(JSON.stringify(r))};for(const[c,id]of borr)P[c+':'+id]={t:Date.now(),x:1}},
+  hecho(P,k,t){if(P[k]&&P[k].t===t){delete P[k];guardaLocal()}},
+  /* Al entrar: lo apuntado sin saber la cuenta pasa a esta, junto con los entrenos y cargas de versiones anteriores que nunca se subieron (no llevan «de»). */
+  adopta(mail){S.pend=S.pend||{};const P=S.pend[mail]=S.pend[mail]||{};
+    if(!S.due)for(const c of['sesiones','cargas'])for(const r of S[c])if(!r.de&&r.id)P[c+':'+r.id]={t:r.t||Date.now(),r:JSON.parse(JSON.stringify(r))};
+    if(S.pend['']){Object.assign(P,S.pend['']);delete S.pend['']}S.due=mail;guardaLocal()},
+  /* Pone los pendientes encima de lo que llega de la nube, salvo que allí haya algo más nuevo. */
+  junta(c,arr){const P=this.de();for(const k in P){if(!k.startsWith(c+':'))continue;const id=k.slice(c.length+1),i=arr.findIndex(x=>x.id===id),q=P[k];
+    if(i>=0&&(arr[i].t||0)>q.t){delete P[k];continue}
+    if(q.x){if(i>=0)arr.splice(i,1)}else if(i>=0)arr[i]=Nube.limpio(c,q.r);else arr.push(Nube.limpio(c,q.r))}return arr}
+};
 function migrar(){
   if(S.v2)return;const map={};
   for(const e of S.ejercicios){const n=e.bib?'b-'+slug(e.nombre):e.origen==='Harbiz'?hid(e):null;if(n&&n!==e.id){map[e.id]=n;e.id=n}}
@@ -257,7 +272,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function uid(){return Math.random().toString(36).slice(2,9)}
 const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)};
+const toast=(t,ms)=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',ms||2200)};
 const exById=id=>S.ejercicios.find(e=>e.id===id);
 
 function demo(){
@@ -342,10 +357,10 @@ progreso(){
   const tot=S.sesiones.length,series=S.sesiones.reduce((n,s)=>n+s.items.reduce((m,i)=>m+i.sets.filter(x=>x.ok).length,0),0);
   return `<h2>Progreso</h2><div class="row" style="margin-bottom:14px"><div class="card grow"><div style="font:800 36px Archivo">${tot}</div><span class="tag">entrenos</span></div><div class="card grow"><div style="font:800 36px Archivo">${series}</div><span class="tag">series completadas</span></div></div>`
   +ids.map(id=>{
-    const pts=S.sesiones.map(s=>{const it=s.items.find(i=>i.ex===id);if(!it)return null;const ok=it.sets.filter(x=>x.ok);if(!ok.length)return null;return{f:s.fecha,kg:Math.max(...ok.map(x=>+x.kg||0)),reps:ok.reduce((n,x)=>n+(+x.reps||0),0)}}).filter(Boolean).slice(-8);
+    const pts=S.sesiones.map(s=>{const it=s.items.find(i=>i.ex===id);if(!it)return null;const ok=it.sets.filter(x=>x.ok);if(!ok.length)return null;return{f:s.fecha,kg:Math.max(...ok.map(x=>num(x.kg))),reps:ok.reduce((n,x)=>n+num(x.reps),0)}}).filter(Boolean).slice(-8);
     if(!pts.length)return '';
     const max=Math.max(...pts.map(p=>p.kg),1);
-    return `<div class="card"><h3>${esc(exById(id)?.nombre||'(borrado)')}</h3><p class="muted" style="margin:0 0 8px">Mejor peso: <b>${max} kg</b></p><div class="bars">${pts.map(p=>`<span>${esc(p.f.slice(5))}</span><div><div class="bar" style="width:${Math.max(p.kg/max*100,12)}%">${p.kg} kg · ${p.reps} reps</div></div>`).join('')}</div></div>`}).join('');
+    return `<div class="card"><h3>${esc(exById(id)?.nombre||'(borrado)')}</h3><p class="muted" style="margin:0 0 8px">Mejor peso: <b>${Math.max(...pts.map(p=>p.kg)).toLocaleString('es-ES')} kg</b></p><div class="bars">${pts.map(p=>`<span>${esc(p.f.slice(5))}</span><div><div class="bar" style="width:${Math.max(p.kg/max*100,12)}%">${p.kg.toLocaleString('es-ES')} kg · ${p.reps} reps</div></div>`).join('')}</div></div>`}).join('');
 },
 usuarios(){
   if(!Nube.user)return `<h2>Usuarios</h2><div class="empty">Para ver a tus usuarios y lo que les has asignado, entra con tu cuenta de Google en Ajustes.</div>`;
@@ -389,7 +404,7 @@ https://www.youtube.com/watch?v=XXXXXXXXXXX</pre>
   <label class="ghost boton" style="margin:0">➕ Elegir archivo de ejercicios<input type="file" id="imp-ejs" accept=".json,application/json" hidden></label>
   <h2 style="margin-top:28px">Copia de seguridad</h2>
   <p class="muted">Tus datos se guardan en este navegador. Copia este texto para pasarlos a otro dispositivo o guardarlos.</p>
-  <div class="row"><button class="ghost" data-a="exportar">Copiar copia de seguridad</button><button class="ghost" data-a="restaurar">Restaurar desde texto</button></div>
+  <div class="row"><button class="ghost" data-a="exportar">Copiar copia de seguridad</button><button class="ghost" data-a="restaurar">Restaurar desde texto</button>${localStorage.getItem(KEY+'.antes')?'<button class="ghost" data-a="deshacerRest">Deshacer la última restauración</button>':''}</div>
   <textarea id="bk" style="margin-top:10px;min-height:90px" placeholder="Pega aquí una copia para restaurarla"></textarea>`:'');
 }
 };
@@ -428,7 +443,7 @@ function encuestaRPE(){
   <label for="rpe-min">Duración del entreno (minutos)</label><input id="rpe-min" inputmode="numeric" value="${min}">
   <div class="row" style="margin-top:14px"><button class="acc grow" data-a="finEntreno">Guardar entreno</button><button class="ghost" data-a="finEntreno" data-skip="1">Saltar</button></div>`);
 }
-function acaba(){S.activa.id=uid();if(S.activa.bloques){const c=S.activa.calor;S.activa.items=S.activa.items.filter((it,j)=>it.bloque!=='calor'||j===c)}S.sesiones.push(S.activa);S.activa=null;save();ir('progreso');toast('Entreno guardado')}
+function acaba(){S.activa.id=uid();if(S.activa.bloques){const c=S.activa.calor;S.activa.items=S.activa.items.filter((it,j)=>it.bloque!=='calor'||j===c)}S.sesiones.push(S.activa);S.activa=null;save();ir('progreso');toast(Nube.conectada()?'Entreno guardado':'Guardado en este dispositivo. Se subirá al volver la conexión',Nube.conectada()?0:5000)}
 const allSes=()=>[...S.sesiones,...(Nube.todas||[]).filter(s=>s.de&&s.de!==Nube.mail)];
 const srpeTxt=s=>s&&s.rpe!=null&&s.rpe!==''?`RPE ${s.rpe}${s.min?` · ${s.min} min · ${Math.round(s.rpe*s.min)} UA`:''}`:'';
 function ultimo(ex){for(let k=S.sesiones.length-1;k>=0;k--){const it=S.sesiones[k].items.find(i=>i.ex===ex);if(it)return it.sets}return []}
@@ -445,6 +460,17 @@ $('timer').addEventListener('click',()=>{clearInterval(tm);$('timer').style.disp
 
 /* ---- diálogos ---- */
 const dlg=$('dlg');
+/* Escape o el gesto «atrás» no cierran un formulario con cambios: antes se pregunta. */
+let ed=null;
+const vigila=firma=>{ed={firma,base:firma()}};
+const cambiado=()=>!!ed&&ed.firma()!==ed.base;
+function cierra(){ed=null;borrador=null;rsust=null;cb=null;dlg.close()}
+function avisoCambios(){if($('av-c'))return;const d=document.createElement('div');d.id='av-c';d.className='card';d.style.cssText='position:sticky;bottom:0;z-index:4;margin:12px 0 0;border:2px solid var(--acc)';d.setAttribute('role','alert');
+  d.innerHTML='<b>Tienes cambios sin guardar</b><div class="row" style="margin-top:8px"><button class="acc" data-a="seguirEd">Seguir editando</button><button class="ghost" data-a="cerrar">Cerrar sin guardar</button></div>';dlg.appendChild(d);d.querySelector('button').focus()}
+function intentaCerrar(){cambiado()?avisoCambios():cierra()}
+dlg.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();intentaCerrar()}});
+dlg.addEventListener('cancel',e=>{if(e.target!==dlg)return;e.preventDefault();intentaCerrar()});
+dlg.addEventListener('close',()=>{if(dlg.open||!ed)return;if(cambiado()){dlg.showModal();avisoCambios()}else cierra()});
 function abrir(html){dlg.classList.remove('ancho');dlg.innerHTML=html;if(!dlg.open)dlg.showModal()}
 function chipsEtq(sel){const all=[...new Set([...etiquetas(),...sel])].sort((a,b)=>(sel.includes(b)-sel.includes(a))||a.localeCompare(b,'es',{sensitivity:'base'}));return all.length?all.map(t=>`<button type="button" class="etq${sel.includes(t)?' on':''}" data-a="togEtq" data-t="${esc(t)}" aria-pressed="${sel.includes(t)}">${esc(t)}</button>`).join(''):'<span class="muted">Aún no hay etiquetas. Crea la primera aquí abajo.</span>'}
 const etqForm=()=>$('f-t').value.split(',').map(x=>x.trim()).filter(Boolean);
@@ -462,10 +488,23 @@ function formEj(e){
   <input id="f-fl${k}" style="margin-top:6px" placeholder="…o pega el enlace de una imagen" value="${esc(f&&!f.startsWith('data:')?f:'')}"></div>`}).join('')}
   <label for="f-o">Notas técnicas</label><textarea id="f-o" style="min-height:80px">${esc(e.notas)}</textarea>
   <div class="row" style="margin-top:14px;justify-content:space-between"><div class="row"><button class="acc" data-a="guardarEj" data-id="${e.id}">Guardar</button><button class="ghost" data-a="cerrar">Cancelar</button></div>${e.id?`<button class="ghost" data-a="borrarEj" data-id="${e.id}" style="color:var(--acc)">Borrar</button>`:''}</div>`);
+  vigila(()=>JSON.stringify([...dlg.querySelectorAll('input:not([type=file]),textarea')].map(i=>i.value)));
+}
+let restD=null;
+function descarga(txt,nombre){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.href=u;a.download=nombre;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+function confirmaRest(d){
+  if(!d||!Array.isArray(d.ejercicios)||COL.some(c=>d[c]!=null&&(!Array.isArray(d[c])||d[c].some(x=>!x||typeof x!=='object'))))return toast('Ese texto no es una copia válida');
+  d={...blank,...d};if(!d.ejercicios.length)return toast('Esa copia no tiene ejercicios. No se ha cambiado nada',4000);
+  restD=d;const N={ejercicios:'Ejercicios',rutinas:'Sesiones',sesiones:'Entrenos',cargas:'Valoraciones de carga'};let quita=0;
+  const filas=COL.map(c=>{const ids=new Set(d[c].map(x=>x.id)),q=S[c].filter(x=>!ids.has(x.id)).length;quita+=q;return `<tr><td>${N[c]}</td><td>${S[c].length}</td><td>${d[c].length}</td><td${q?' style="color:var(--acc);font-weight:700"':''}>${q}</td></tr>`}).join('');
+  abrir(`<h2>¿Restaurar esta copia?</h2><p style="margin-top:0">Lo que tienes ahora se cambia por lo que hay en la copia${CLAVE!==KEY?', también en la nube y para tus usuarios':''}.</p>
+  <div class="scroll"><table class="ctab"><thead><tr><th></th><th>Ahora</th><th>En la copia</th><th>Se borran</th></tr></thead><tbody>${filas}</tbody></table></div>
+  <p class="muted">Antes se guarda en este dispositivo una copia de lo que tienes ahora.</p>
+  <div class="row"><button class="ghost" data-a="cerrar">Cancelar</button><button class="acc" data-a="okRestaurar">${quita?'Restaurar y borrar '+quita:'Restaurar'}</button></div>`);
 }
 let borrador=null;
 function formRutina(r){
-  renG=null;borrador=JSON.parse(JSON.stringify(r||{id:'',nombre:'',items:[]}));if(!borrador.bloques&&!secciones(borrador).some(x=>x.id===rbloque))rbloque='';ordena(borrador);pintaRutina();
+  renG=null;borrador=JSON.parse(JSON.stringify(r||{id:'',nombre:'',items:[]}));if(!borrador.bloques&&!secciones(borrador).some(x=>x.id===rbloque))rbloque='';ordena(borrador);pintaRutina();vigila(()=>{leeRutina();return JSON.stringify(borrador)});
 }
 let rq='',rg='',rfav=false,rsust=null,rm='',re='',rv='',ro='';
 const mini=e=>{const v=video(e.url),fo=e.foto||e.foto2;return fo&&v?.src!=='yt'?`<img class="mini" loading="lazy" alt="" src="${esc(fo)}">`:v?.src==='yt'?`<img class="mini" loading="lazy" alt="" src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'mini'}))">`:`<span class="mini">${v?.src==='vi'?'Vimeo':e.url?'Vídeo':'Sin vídeo'}</span>`};
@@ -510,7 +549,7 @@ function semanas(){
 }
 let cb=null;
 function formCarga(c){
-  cb=JSON.parse(JSON.stringify(c||{id:'',fecha:hoy(),entreno:'',nombre:'',min:'',rpe:'',fis:{},pista:[],pmin:'',notas:''}));pintaCarga();
+  cb=JSON.parse(JSON.stringify(c||{id:'',fecha:hoy(),entreno:'',nombre:'',min:'',rpe:'',fis:{},pista:[],pmin:'',notas:''}));pintaCarga();vigila(()=>{leeCarga();return JSON.stringify(cb)});
 }
 const sel=(attr,v,ops)=>`<select ${attr} aria-label="puntos">${['',1,2,3].map(n=>`<option value="${n}" ${String(v??'')===String(n)?'selected':''} title="${n?esc(ops[n-1]):''}">${n||'–'}</option>`).join('')}</select>`;
 function pintaCarga(){
@@ -555,7 +594,7 @@ function calcCarga(){
   $('c-tot').innerHTML=`<div class="row" style="justify-content:space-between"><div><span class="tag">Física</span><br><b>${t.f} UC</b></div><div><span class="tag">Pista</span><br><b>${t.p} UC</b></div><div><span class="tag">Carga del día</span><br><b style="font-size:24px">${t.f+t.p} UC</b></div><div><span class="tag">sRPE</span><br><b>${c.rpe!==''&&num(c.min)?t.srpe+' UA':'–'}</b></div></div>${num(c.min)&&um?`<p class="muted" style="margin:6px 0 0">Trabajo útil físico: ${um} de ${num(c.min)} min (${Math.round(um/num(c.min)*100)} %).</p>`:''}`;
 }
 dlg.addEventListener('input',e=>{if(cb)calcCarga()});
-dlg.addEventListener('close',()=>{cb=null});
+
 dlg.addEventListener('change',e=>{if(e.target.dataset.foto==null||!e.target.files[0])return;const kf=e.target.dataset.foto;const f=e.target.files[0],img=new Image(),u=URL.createObjectURL(f);
   img.onload=()=>{const m=640,k=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
     const d=c.toDataURL('image/jpeg',0.6);$('f-f'+kf).value=d;$('f-fl'+kf).value='';$('f-fprev'+kf).innerHTML=fotoHTML(d);$('f-fq'+kf).hidden=false;toast('Foto lista. Pulsa Guardar')};
@@ -670,12 +709,13 @@ function importar(txt){
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id,i=+b.dataset.i;
   const A={
-    cerrar(){dlg.close();borrador=null;rsust=null;cb=null},
+    cerrar(){cierra()},
+    seguirEd(){$('av-c')?.remove()},
     nuevoEj(){formEj()},
     editEj(){formEj(exById(id))},
     addProp(){const sel=[...dlg.querySelectorAll('[data-prop]')].filter(x=>x.checked&&!x.disabled).map(x=>propuesta[+x.dataset.prop]);let n=0;
       for(const x of sel){if(existeEj(x))continue;const ok=f=>typeof f==='string'&&/^(data:image\/|https:\/\/)/.test(f)?f:'';S.ejercicios.push({id:String(x.id),nombre:String(x.nombre),grupo:x.grupo||'',material:x.material||'',notas:x.notas||'',etiquetas:Array.isArray(x.etiquetas)?x.etiquetas.map(String):[],url:x.url||'',foto:ok(x.foto),foto2:ok(x.foto2),origen:'Propuesta'});n++}
-      propuesta=null;save();dlg.close();render();toast(n?n+' ejercicios añadidos a tu biblioteca':'No has marcado ninguno nuevo')},
+      propuesta=null;save();cierra();render();toast(n?n+' ejercicios añadidos a tu biblioteca':'No has marcado ninguno nuevo')},
     quitaFoto(){const k=b.dataset.k;$('f-f'+k).value='';$('f-fl'+k).value='';$('f-fprev'+k).innerHTML='';$('f-fq'+k).hidden=true},
     togEtq(){const t=b.dataset.t,l=etqForm(),k=l.indexOf(t);if(k<0)l.push(t);else l.splice(k,1);$('f-t').value=l.join(', ');b.classList.toggle('on',k<0);b.setAttribute('aria-pressed',k<0)},
     nuevaEtq(){const t=$('f-new').value.trim().replace(/,/g,' ');if(!t)return;const l=etqForm();if(!l.includes(t))l.push(t);$('f-t').value=l.join(', ');$('f-new').value='';const extra=[...new Set([...l])];$('f-etqs').innerHTML=chipsEtq(extra)},
@@ -687,8 +727,8 @@ document.addEventListener('click',async e=>{
     quitaEtq(){const t=$('m-etq').value.trim();if(!t){toast('Elige la etiqueta a quitar');return}let n=0;for(const k of selEj){const e=exById(k);if(e&&(e.etiquetas||[]).includes(t)){e.etiquetas=e.etiquetas.filter(x=>x!==t);n++}}save();render();toast('«'+t+'» quitada de '+n+' ejercicios')},
     verEj(){const p=$('pv-'+id);const e=exById(id);p.innerHTML=p.innerHTML?'':medios(e)+(e.notas?`<p class="muted">${esc(e.notas)}</p>`:'')},
     guardarEj(){const fo=['',''+2].map(k=>$('f-fl'+k).value.trim()||$('f-f'+k).value).filter(Boolean);const d={foto:fo[0]||'',foto2:fo[1]||'',nombre:$('f-n').value.trim()||'Sin nombre',grupo:$('f-g').value.trim(),material:$('f-m').value.trim(),etiquetas:$('f-t').value.split(',').map(x=>x.trim()).filter(Boolean),url:$('f-u').value.trim(),notas:$('f-o').value.trim()};
-      if(id)Object.assign(exById(id),d);else S.ejercicios.push({id:uid(),...d});save();dlg.close();render();toast('Ejercicio guardado')},
-    borrarEj(){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='¿Seguro? Pulsa otra vez';return}S.ejercicios=S.ejercicios.filter(x=>x.id!==id);S.rutinas.forEach(r=>r.items=r.items.filter(x=>x.ex!==id));save();dlg.close();render();toast('Ejercicio borrado')},
+      if(id)Object.assign(exById(id),d);else S.ejercicios.push({id:uid(),...d});save();cierra();render();toast('Ejercicio guardado')},
+    borrarEj(){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='¿Seguro? Pulsa otra vez';return}S.ejercicios=S.ejercicios.filter(x=>x.id!==id);S.rutinas.forEach(r=>r.items=r.items.filter(x=>x.ex!==id));save();cierra();render();toast('Ejercicio borrado')},
     nuevaRutina(){rbloque='activ';formRutina(plantilla())},
     rutinaVacia(){rbloque='';formRutina()},
     rLimpia(){leeRutina();rg=rm=re=rv=ro='';rfav=false;pintaRutina()},
@@ -714,8 +754,8 @@ document.addEventListener('click',async e=>{
     añadirEx(){leeRutina();if(rsust!=null&&borrador.items[rsust]){borrador.items[rsust].ex=id;rsust=null;pintaRutina();toast('Sustituido por: '+(exById(id)?.nombre||''));return}const nb=conBloques(borrador)&&secciones(borrador).some(x=>x.id===rbloque)?rbloque:'',cal=nb==='calor';inserta(borrador,{ex:id,series:cal?1:3,reps:cal?'':'10',desc:0,notas:''},nb,1e9);pintaRutina();toast('Añadido: '+(exById(id)?.nombre||'')+(nb?' · '+(secciones(borrador)[bIdx(nb,borrador)]||{}).t:''))},
     subir(){leeRutina();const t=borrador.items;if(i>0&&(t[i-1].bloque||'')===(t[i].bloque||'')){[t[i-1],t[i]]=[t[i],t[i-1]]}pintaRutina()},
     quitar(){leeRutina();rsust=null;borrador.items.splice(i,1);pintaRutina()},
-    guardarRutina(){leeRutina();rsust=null;const r=borrador;r.nombre=r.nombre.trim()||'Sesión sin nombre';if(r.id)S.rutinas[S.rutinas.findIndex(x=>x.id===r.id)]=r;else S.rutinas.push({...r,id:uid()});save();dlg.close();borrador=null;render();toast('Sesión guardada')},
-    borrarRutina(){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='¿Seguro? Pulsa otra vez';return}S.rutinas=S.rutinas.filter(x=>x.id!==borrador.id);save();dlg.close();borrador=null;render()},
+    guardarRutina(){leeRutina();rsust=null;const r=borrador;r.nombre=r.nombre.trim()||'Sesión sin nombre';if(r.id)S.rutinas[S.rutinas.findIndex(x=>x.id===r.id)]=r;else S.rutinas.push({...r,id:uid()});save();cierra();borrador=null;render();toast('Sesión guardada')},
+    borrarRutina(){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='¿Seguro? Pulsa otra vez';return}S.rutinas=S.rutinas.filter(x=>x.id!==borrador.id);save();cierra();borrador=null;render()},
     empezar(){const r=S.rutinas.find(r=>r.id===id);S.activa={rutina:r.nombre,fecha:hoy(),ini:Date.now(),bloques:!!r.bloques,grupos:r.grupos||[],calor:null,items:r.items.map(it=>{const prev=ultimo(it.ex);return{...it,sets:Array.from({length:it.series},(_,j)=>({kg:prev[j]?.kg??'',reps:'',ok:false}))}})};save();render()},
     toggleVid(){const p=$('sv-'+i);p.innerHTML=p.innerHTML?'':medios(exById(S.activa.items[i].ex))},
     masSerie(){const s=S.activa.items[i].sets;s.push({kg:s.at(-1)?.kg??'',reps:'',ok:false});save();render()},
@@ -731,16 +771,20 @@ document.addEventListener('click',async e=>{
     quitaFz(){leeCarga();cb.fis[id].ej.splice(i,1);pintaCarga()},
     masPista(){leeCarga();cb.pista.push({n:'',E:'',R:'',A:'',C:'',min:''});pintaCarga()},
     quitaPista(){leeCarga();cb.pista.splice(i,1);pintaCarga()},
-    guardaCarga(){leeCarga();const c=cb;if(c.id)S.cargas[S.cargas.findIndex(x=>x.id===c.id)]=c;else S.cargas.push({...c,id:uid()});cb=null;save();dlg.close();ir('cargas');toast('Valoración guardada')},
-    borraCarga(){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='¿Seguro? Pulsa otra vez';return}S.cargas=S.cargas.filter(x=>x.id!==cb.id);cb=null;save();dlg.close();render()},
+    guardaCarga(){leeCarga();const c=cb;if(c.id)S.cargas[S.cargas.findIndex(x=>x.id===c.id)]=c;else S.cargas.push({...c,id:uid()});cb=null;save();cierra();ir('cargas');toast('Valoración guardada')},
+    borraCarga(){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='¿Seguro? Pulsa otra vez';return}S.cargas=S.cargas.filter(x=>x.id!==cb.id);cb=null;save();cierra();render()},
     eligeCalor(){S.activa.calor=i;save();render()},
     terminar(){encuestaRPE()},
     rpeSel(){$('rpe-v').value=b.dataset.v;dlg.querySelectorAll('.rpeb').forEach(x=>x.classList.toggle('on',x===b))},
-    finEntreno(){const v=$('rpe-v').value,m=$('rpe-min').value.trim();if(b.dataset.skip!=='1'&&v===''){toast('Toca un número del 0 al 10');return}if(b.dataset.skip!=='1'){S.activa.rpe=+v;S.activa.min=num(m)||''}dlg.close();acaba()},
+    finEntreno(){const v=$('rpe-v').value,m=$('rpe-min').value.trim();if(b.dataset.skip!=='1'&&v===''){toast('Toca un número del 0 al 10');return}if(b.dataset.skip!=='1'){S.activa.rpe=+v;S.activa.min=num(m)||''}cierra();acaba()},
     cancelar(){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='¿Descartar? Pulsa otra vez';return}S.activa=null;save();render()},
     importar(){const r=importar($('imp').value);$('imp').value='';toast(`${r.n} nuevos${r.vin?`, ${r.vin} vinculados a la biblioteca`:''}${r.dup?`, ${r.dup} repetidos`:''}${r.sin?`, ${r.sin} sin enlace`:''}`);if(r.n||r.vin)setTimeout(()=>ir('ejercicios'),600)},
     async exportar(){const t=JSON.stringify(S);$('bk').value=t;try{await navigator.clipboard.writeText(t);toast('Copiado')}catch(x){$('bk').select();toast('Selecciona y copia el texto')}},
-    restaurar(){try{const d=JSON.parse($('bk').value);if(!Array.isArray(d.ejercicios))throw 0;S={...blank,...d};migrar();save();toast('Datos restaurados');ir('ejercicios')}catch(x){toast('Ese texto no es una copia válida')}}
+    restaurar(){let d;try{d=JSON.parse($('bk').value)}catch(x){}confirmaRest(d)},
+    deshacerRest(){let d;try{d=JSON.parse(localStorage.getItem(KEY+'.antes'))}catch(x){}confirmaRest(d)},
+    okRestaurar(){const d=restD;if(!d)return;const antes=JSON.stringify(S);let copia=false;try{localStorage.setItem(KEY+'.antes',antes);copia=true}catch(x){}
+      if(!copia&&b.dataset.ok!=='1'){descarga(antes,'padel-protect-antes-de-restaurar-'+hoy()+'.json');b.dataset.ok='1';b.textContent='He descargado la copia. Restaurar';return}
+      S={...blank,...d,pend:S.pend,due:S.due};migrar();restD=null;save();cierra();ir('ejercicios');toast('Datos restaurados'+(copia?'. Puedes deshacerlo en Ajustes':''),4000)},
   };
   A[a]?.();
 });
@@ -758,7 +802,7 @@ const Nube={
   activo(){return !!FIREBASE.apiKey&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host)},
   boton(){const b=$('cuenta');if(!this.activo())return;b.style.display='';b.textContent=this.user?(this.user.displayName||this.mail).split(/[ @]/)[0]:'Entrar'},
   async init(){
-    if(!this.activo())return;this.boton();
+    if(!this.activo()||this.auth||this.iniciando)return;this.iniciando=true;this.boton();
     const V='10.12.2',G='https://www.gstatic.com/firebasejs/'+V+'/';
     try{
       const[app,au,fs]=self.__fbPrueba||await Promise.all(['firebase-app','firebase-auth','firebase-firestore'].map(m=>import(G+m+'.js')));
@@ -766,15 +810,18 @@ const Nube={
       this.auth=au.getAuth(a);
       try{this.db=fs.initializeFirestore(a,{localCache:fs.persistentLocalCache({tabManager:fs.persistentMultipleTabManager()})})}catch(e){this.db=fs.getFirestore(a)}
       au.onAuthStateChanged(this.auth,u=>this.cambio(u));
-    }catch(e){console.warn(e);toast('No se pudo conectar con el servidor')}
+    }catch(e){console.warn(e);this.auth=null;toast('No se pudo conectar con el servidor')}
+    this.iniciando=false;
   },
+  reintenta(){if(!this.activo()||navigator.onLine===false)return;if(!this.auth)this.init();else if(this.user&&!this.rol&&!this.sinAcceso&&!this.cargando)this.cambio(this.user)},
+  conectada(){return CLAVE===KEY||!!(this.user&&this.rol&&navigator.onLine!==false)},
   entrar(){if(!this.auth)return toast('Conectando, prueba en unos segundos');this.f.signInWithPopup(this.auth,new this.f.GoogleAuthProvider()).catch(e=>{if(e.code!=='auth/popup-closed-by-user')toast('No se pudo entrar: '+e.code)})},
   salir(){this.f&&this.f.signOut(this.auth)},
   async cambio(u){
     const F=this.f,db=this.db;
     this.subs.forEach(x=>x());this.subs=[];this.user=u;this.rol=null;this.sinAcceso=false;
     if(!u){if(CLAVE!==KEY){try{localStorage.removeItem(KEY+'.modo')}catch(e){}location.reload()}this.boton();render();return}
-    this.mail=(u.email||'').toLowerCase();this.boton();
+    this.mail=(u.email||'').toLowerCase();this.boton();this.cargando=true;
     try{
       const ca=F.doc(db,'config','admin');let adm=await F.getDoc(ca),nuevo=false;
       if(!adm.exists()){await F.setDoc(ca,{email:this.mail});nuevo=true;adm=await F.getDoc(ca)}
@@ -783,7 +830,10 @@ const Nube={
       if(!this.rol){this.sinAcceso=true;render();toast('Tu cuenta aún no tiene acceso');return}
       if(this.rol==='admin'){const v=await F.getDocs(F.query(F.collection(db,'ejercicios'),F.limit(1)));if(v.empty)await this.subirLocal()}
       if(CLAVE===KEY){try{localStorage.setItem(KEY+'.modo','nube')}catch(e){}CLAVE=KEY+'.nube';try{S=JSON.parse(localStorage.getItem(CLAVE))||nubeVacio()}catch(e){S=nubeVacio()}prev=foto();}
-      const oye=(c,q)=>this.subs.push(F.onSnapshot(q,sn=>{const arr=sn.docs.map(d=>d.data());if(c==='ejercicios')this.exOk=true;if(c==='sesiones'||c==='cargas')arr.sort((a,b)=>(a.fecha>b.fecha)-(a.fecha<b.fecha));
+      Pend.adopta(this.mail);const enviado={};
+      const oye=(c,q)=>this.subs.push(F.onSnapshot(q,{includeMetadataChanges:true},sn=>{const arr=sn.docs.map(d=>d.data());if(c==='ejercicios')this.exOk=true;
+        if(COL.includes(c)&&this.puede(c)){Pend.junta(c,arr);if(!enviado[c]&&!sn.metadata?.fromCache){enviado[c]=true;this.enviaPend(c)}}
+        if(c==='sesiones'||c==='cargas')arr.sort((a,b)=>(a.fecha>b.fecha)-(a.fecha<b.fecha));
         if(c==='usuarios'){this.usuarios=arr;if(vista==='importar'||vista==='usuarios')render();return}
         if(JSON.stringify(arr)===JSON.stringify(S[c]))return;S[c]=arr;save(true);if(!$('dlg').open)render()},e=>console.warn(c,e)));
       oye('ejercicios',F.collection(db,'ejercicios'));
@@ -793,8 +843,9 @@ const Nube={
       if(this.rol!=='lector')oye('usuarios',F.collection(db,'usuarios'));
       if(this.rol==='admin')this.subs.push(F.onSnapshot(F.collection(db,'sesiones'),sn=>{this.todas=sn.docs.map(d=>d.data());if(['usuarios','cargas'].includes(vista)&&!$('dlg').open)render()},e=>console.warn('todas',e)));
       render();toast(nuevo?'Eres el administrador. Tus datos se han subido a la nube':'Sesión iniciada');
-    }catch(e){console.warn(e);toast('Error al cargar tus datos: '+(e.code||e))}
+    }catch(e){console.warn(e);toast('Error al cargar tus datos: '+(e.code||e))}finally{this.cargando=false}
   },
+  puede(c){return c==='sesiones'||c==='cargas'||this.rol!=='lector'},
   limpio(c,r){const x=JSON.parse(JSON.stringify(r));if(c==='sesiones'||c==='cargas')x.de=x.de||this.mail;if(c==='rutinas')x.compartida=x.compartida||[];return x},
   async subirLocal(){
     let L;try{L=JSON.parse(localStorage.getItem(KEY))}catch(e){}L=L||S;const F=this.f,ops=[];
@@ -802,10 +853,16 @@ const Nube={
     for(let i=0;i<ops.length;i+=400){const b=F.writeBatch(this.db);for(const[c,r]of ops.slice(i,i+400))b.set(F.doc(this.db,c,r.id),this.limpio(c,r));await b.commit()}
   },
   escribir(cambios,borr){
-    if(!this.user||!this.rol)return;const F=this.f,db=this.db;
-    const ok=c=>c==='sesiones'||c==='cargas'||this.rol!=='lector';
-    for(const[c,r]of cambios)if(ok(c))F.setDoc(F.doc(db,c,r.id),this.limpio(c,r)).catch(e=>toast('No se pudo guardar: '+e.code));
-    for(const[c,id]of borr)if(ok(c))F.deleteDoc(F.doc(db,c,id)).catch(e=>toast('No se pudo borrar: '+e.code));
+    if(!this.user||!this.rol)return;const P=Pend.de();
+    for(const[c,r]of cambios)this.manda(P,c+':'+r.id);
+    for(const[c,id]of borr)this.manda(P,c+':'+id);
+  },
+  enviaPend(c){const P=Pend.de();for(const k of Object.keys(P))if(k.startsWith(c+':'))this.manda(P,k)},
+  /* Un pendiente solo se quita de la lista cuando la nube confirma que lo tiene. */
+  manda(P,k){
+    const q=P[k];if(!q)return;const n=k.indexOf(':'),c=k.slice(0,n),F=this.f,d=F.doc(this.db,c,k.slice(n+1));
+    if(!this.puede(c)){delete P[k];guardaLocal();return}
+    (q.x?F.deleteDoc(d):F.setDoc(d,this.limpio(c,q.r))).then(()=>Pend.hecho(P,k,q.t)).catch(e=>toast((q.x?'No se pudo borrar: ':'No se pudo guardar: ')+e.code));
   },
   async usuario(mail,rol){mail=mail.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail))return toast('Escribe un correo válido');
     try{await this.f.setDoc(this.f.doc(this.db,'usuarios',mail),{email:mail,rol});toast(mail+' ahora es '+(rol==='editor'?'editor':'lector')+'. Envíale la invitación con WhatsApp o Correo')}catch(e){toast('No se pudo guardar: '+e.code)}},
@@ -829,13 +886,8 @@ function cuentaHTML(){
 }
 ir(S.activa?'entrenar':'rutinas');
 Nube.init();
-if(!S.harbiz&&CLAVE===KEY)fetch('mis-ejercicios.json').then(r=>r.ok?r.json():Promise.reject()).then(l=>{
-  const ya=new Set(S.ejercicios.map(e=>e.nombre.toLowerCase()+'|'+(e.url||'')));
-  for(const x of l){const k=x.nombre.toLowerCase()+'|'+(x.url||'');if(ya.has(k))continue;ya.add(k);
-    const e={nombre:x.nombre,grupo:'',material:'',url:x.url||'',notas:x.notas||'',etiquetas:x.etiquetas||[],origen:'Harbiz'};e.id=hid(e);if(!exById(e.id)&&!(S.borrados||{})[e.id])S.ejercicios.push(e)}
-  S.harbiz=1;save();render();toast(l.length+' ejercicios tuyos cargados');
-}).catch(()=>{});
-if(location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host))try{const sw=navigator.serviceWorker;if(sw){const habia=!!sw.controller;sw.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{});let ya=false;sw.addEventListener('controllerchange',()=>{if(habia&&!ya&&!S.activa){ya=true;location.reload()}})}}catch(e){}
+addEventListener('online',()=>Nube.reintenta());document.addEventListener('visibilitychange',()=>{if(!document.hidden)Nube.reintenta()});
+if(location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host))try{const sw=navigator.serviceWorker;if(sw){const habia=!!sw.controller;sw.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{});let ya=false;sw.addEventListener('controllerchange',()=>{if(habia&&!ya&&!S.activa&&!ed){ya=true;location.reload()}})}}catch(e){}
 }
 </script>
 </body>

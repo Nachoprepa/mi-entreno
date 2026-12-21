@@ -51,6 +51,16 @@ label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
 .toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:9;display:none}
 dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);width:min(560px,94vw);padding:18px}
 dialog::backdrop{background:#0008}
+dialog.ancho{width:min(1100px,96vw);max-height:92vh}
+.redit{display:grid;gap:4px 18px}
+@media(min-width:820px){.redit{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.rpanel{position:sticky;top:0;align-self:start}#rlib{max-height:60vh;overflow:auto}}
+#rlib{max-height:50vh;overflow:auto;gap:6px}
+.litem{display:flex;gap:8px;align-items:center;background:var(--card);border-radius:12px;padding:6px 8px}
+.handle{cursor:grab;touch-action:none;user-select:none;font-size:22px;line-height:1;padding:8px 6px;color:var(--mut)}
+.fantasma{position:fixed;z-index:50;pointer-events:none;opacity:.9;box-shadow:0 10px 30px #0006;margin:0}
+.origen{opacity:.35}
+.dropzone{border:2px dashed var(--line);border-radius:12px;padding:14px;text-align:center;color:var(--mut);font-size:14px}
+.ins{box-shadow:0 -4px 0 var(--acc)}
 </style>
 </head>
 <body>
@@ -298,7 +308,7 @@ $('timer').addEventListener('click',()=>{clearInterval(tm);$('timer').style.disp
 
 /* ---- diálogos ---- */
 const dlg=$('dlg');
-function abrir(html){dlg.innerHTML=html;dlg.showModal()}
+function abrir(html){dlg.classList.remove('ancho');dlg.innerHTML=html;if(!dlg.open)dlg.showModal()}
 function formEj(e){
   e=e||{id:'',nombre:'',grupo:'',material:'',url:'',notas:''};
   abrir(`<h2>${e.id?'Editar':'Nuevo'} ejercicio</h2>
@@ -314,16 +324,57 @@ let borrador=null;
 function formRutina(r){
   borrador=JSON.parse(JSON.stringify(r||{id:'',nombre:'',items:[]}));pintaRutina();
 }
+let rq='',rg='';
+function libRutina(){
+  const q=rq.toLowerCase();
+  const l=S.ejercicios.filter(e=>(!rg||e.grupo===rg||(e.etiquetas||[]).includes(rg))&&(!q||(e.nombre+' '+e.grupo+' '+(e.etiquetas||[]).join(' ')).toLowerCase().includes(q)));
+  return l.slice(0,120).map(e=>`<div class="litem"><span class="handle" data-drag="e:${e.id}" aria-hidden="true">⠿</span><div class="grow"><b>${esc(e.nombre)}</b><br><span class="tag">${esc([e.grupo,e.material].filter(Boolean).join(' · ')||'')}${e.url?'':' · sin vídeo'}</span></div><button class="ghost sm" data-a="añadirEx" data-id="${e.id}" aria-label="Añadir ${esc(e.nombre)}">+</button></div>`).join('')+(l.length>120?`<p class="muted">Hay ${l.length-120} más: afina la búsqueda.</p>`:'')+(l.length?'':'<p class="muted">Ningún ejercicio coincide.</p>');
+}
 function pintaRutina(){
-  const r=borrador;
+  const r=borrador,top=dlg.scrollTop,lt=$('rlib')?.scrollTop||0;
   abrir(`<h2>${r.id?'Editar':'Nueva'} rutina</h2>
   <label for="r-n">Nombre</label><input id="r-n" value="${esc(r.nombre)}" placeholder="Ej. Fuerza tren superior">
-  <div class="list" style="margin-top:12px">${r.items.map((it,i)=>`<div class="card"><div class="ex"><b>${i+1}. ${esc(exById(it.ex)?.nombre||'(borrado)')}</b><div class="row"><button class="ghost sm" data-a="subir" data-i="${i}" aria-label="Subir">↑</button><button class="ghost sm" data-a="quitar" data-i="${i}" aria-label="Quitar">✕</button></div></div>
+  <div class="redit"><div><h3 style="margin-top:14px">Ejercicios de la rutina (${r.items.length})</h3>
+  <div id="rlist" class="list">${r.items.map((it,i)=>`<div class="card ritem" data-i="${i}"><div class="ex"><div class="row" style="flex-wrap:nowrap"><span class="handle" data-drag="i:${i}" aria-hidden="true">⠿</span><b>${i+1}. ${esc(exById(it.ex)?.nombre||'(borrado)')}</b></div><div class="row"><button class="ghost sm" data-a="subir" data-i="${i}" aria-label="Subir">↑</button><button class="ghost sm" data-a="quitar" data-i="${i}" aria-label="Quitar">✕</button></div></div>
   <div class="row" style="margin-top:6px"><label style="margin:0">Series<input data-r="${i}.series" inputmode="numeric" value="${it.series}" style="width:70px"></label><label style="margin:0">Reps<input data-r="${i}.reps" value="${esc(it.reps)}" style="width:90px"></label><label style="margin:0">Descanso (s)<input data-r="${i}.desc" inputmode="numeric" value="${it.desc}" style="width:90px"></label></div>
-  <label>Notas<input data-r="${i}.notas" value="${esc(it.notas)}"></label></div>`).join('')}</div>
-  <label for="r-add">Añadir ejercicio</label><div class="row"><select id="r-add" class="grow">${S.ejercicios.map(e=>`<option value="${e.id}">${esc(e.nombre)}${e.grupo?' · '+esc(e.grupo):''}</option>`).join('')}</select><button class="ghost" data-a="añadir">Añadir</button></div>
+  <label>Notas<input data-r="${i}.notas" value="${esc(it.notas)}"></label></div>`).join('')}<div class="dropzone">Arrastra aquí ejercicios de la biblioteca${r.items.length?'':' o pulsa + para añadirlos'}</div></div></div>
+  <div class="rpanel"><h3 style="margin-top:14px">Biblioteca</h3><div class="row"><input id="r-q" class="grow" placeholder="Buscar ejercicio" value="${esc(rq)}"><select id="r-g" style="width:auto">${['',...grupos()].map(g=>`<option ${g===rg?'selected':''} value="${esc(g)}">${g?esc(g):'Todos'}</option>`).join('')}</select></div>
+  <p class="muted" style="margin:6px 0">Arrastra con ⠿ o pulsa +.</p><div id="rlib" class="list">${libRutina()}</div></div></div>
   <div class="row" style="margin-top:16px;justify-content:space-between"><div class="row"><button class="acc" data-a="guardarRutina">Guardar</button><button class="ghost" data-a="cerrar">Cancelar</button></div>${r.id?`<button class="ghost" data-a="borrarRutina" style="color:var(--acc)">Borrar</button>`:''}</div>`);
+  dlg.classList.add('ancho');dlg.scrollTop=top;if($('rlib'))$('rlib').scrollTop=lt;
 }
+/* arrastrar y soltar (ratón y dedo) */
+let drag=null;
+dlg.addEventListener('pointerdown',e=>{
+  const h=e.target.closest('[data-drag]');if(!h||!borrador)return;e.preventDefault();
+  const card=h.closest('.ritem,.litem'),rc=card.getBoundingClientRect(),g=card.cloneNode(true);
+  g.classList.add('fantasma');g.style.width=rc.width+'px';g.style.left=rc.left+'px';g.style.top=rc.top+'px';dlg.appendChild(g);
+  card.classList.add('origen');drag={src:h.dataset.drag,g,card,dx:e.clientX-rc.left,dy:e.clientY-rc.top,idx:null};
+  try{h.setPointerCapture(e.pointerId)}catch(x){}
+});
+function marca(idx){dlg.querySelectorAll('.ins').forEach(x=>x.classList.remove('ins'));if(idx==null)return;const it=dlg.querySelectorAll('#rlist .ritem');(it[idx]||dlg.querySelector('#rlist .dropzone')).classList.add('ins')}
+dlg.addEventListener('pointermove',e=>{
+  if(!drag)return;e.preventDefault();
+  drag.g.style.left=(e.clientX-drag.dx)+'px';drag.g.style.top=(e.clientY-drag.dy)+'px';
+  const L=$('rlist'),lr=L.getBoundingClientRect(),dentro=e.clientY>lr.top-40&&e.clientY<lr.bottom+40&&e.clientX>lr.left-40&&e.clientX<lr.right+40;
+  let idx=null;
+  if(dentro||drag.src[0]==='i'){const it=[...L.querySelectorAll('.ritem')];idx=it.findIndex(x=>{const b=x.getBoundingClientRect();return e.clientY<b.top+b.height/2});if(idx<0)idx=it.length}
+  drag.idx=idx;marca(idx);
+  const dr=dlg.getBoundingClientRect();clearInterval(drag.sc);
+  const v=e.clientY<dr.top+70?-14:e.clientY>dr.bottom-70?14:0;
+  if(v)drag.sc=setInterval(()=>{dlg.scrollTop+=v},16);
+});
+function suelta(ok){
+  if(!drag)return;const d=drag;drag=null;clearInterval(d.sc);d.g.remove();d.card.classList.remove('origen');marca(null);
+  if(!ok||d.idx==null)return;leeRutina();const t=borrador.items;let idx=d.idx;
+  if(d.src[0]==='i'){const k=+d.src.slice(2);const[x]=t.splice(k,1);if(k<idx)idx--;t.splice(idx,0,x)}
+  else t.splice(idx,0,{ex:d.src.slice(2),series:3,reps:'10',desc:60,notas:''});
+  pintaRutina();
+}
+dlg.addEventListener('pointerup',()=>suelta(true));
+dlg.addEventListener('pointercancel',()=>suelta(false));
+dlg.addEventListener('input',e=>{if(e.target.id==='r-q'){rq=e.target.value;$('rlib').innerHTML=libRutina()}});
+dlg.addEventListener('change',e=>{if(e.target.id==='r-g'){rg=e.target.value;$('rlib').innerHTML=libRutina()}});
 function leeRutina(){
   if(!borrador)return;const n=$('r-n');if(n)borrador.nombre=n.value;
   dlg.querySelectorAll('[data-r]').forEach(i=>{const[k,f]=i.dataset.r.split('.');let v=i.value;if(f==='series'||f==='desc')v=Math.max(+v||0,f==='series'?1:0);borrador.items[k][f]=v});
@@ -359,7 +410,7 @@ document.addEventListener('click',async e=>{
     nuevaRutina(){formRutina()},
     editRutina(){formRutina(S.rutinas.find(r=>r.id===id))},
     dupRutina(){const r=S.rutinas.find(r=>r.id===id);S.rutinas.push({...JSON.parse(JSON.stringify(r)),id:uid(),nombre:r.nombre+' (copia)'});save();render()},
-    añadir(){leeRutina();const v=$('r-add').value;if(!v)return;borrador.items.push({ex:v,series:3,reps:'10',desc:60,notas:''});pintaRutina()},
+    añadirEx(){leeRutina();borrador.items.push({ex:id,series:3,reps:'10',desc:60,notas:''});pintaRutina();toast('Añadido: '+(exById(id)?.nombre||''))},
     subir(){leeRutina();if(i>0){const t=borrador.items;[t[i-1],t[i]]=[t[i],t[i-1]]}pintaRutina()},
     quitar(){leeRutina();borrador.items.splice(i,1);pintaRutina()},
     guardarRutina(){leeRutina();const r=borrador;r.nombre=r.nombre.trim()||'Rutina sin nombre';if(r.id)S.rutinas[S.rutinas.findIndex(x=>x.id===r.id)]=r;else S.rutinas.push({...r,id:uid()});save();dlg.close();borrador=null;render();toast('Rutina guardada')},

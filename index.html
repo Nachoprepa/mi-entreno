@@ -73,6 +73,12 @@ dialog.ancho{width:98vw;max-width:1500px;height:96vh;max-height:96vh}
 .rcampos label{margin:0;font-size:13px}.rcampos input{min-height:38px;padding:6px 8px}
 .rcampos .ins-ad{grid-column:1/-1}
 @media(min-width:1100px){.rcampos{grid-template-columns:70px 1fr 90px 2fr}.rcampos .ins-ad{grid-column:auto}}
+.blq{border-radius:14px;padding:4px 0 8px}
+.blq-h{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--verde);color:#fff;border-radius:10px;padding:8px 12px;margin:10px 0 8px;cursor:pointer}
+.blq-h .tag{color:#ffffffcc}
+.blq.activo .blq-h{box-shadow:0 0 0 3px var(--acc)}
+.blq .dropzone{min-height:52px;padding:8px}
+.blq-s{background:var(--verde);color:#fff;border-radius:10px;padding:8px 12px;margin:18px 0 10px;font-size:17px}
 .dropzone{border:2px dashed var(--line);border-radius:12px;padding:14px;min-height:140px;display:grid;place-items:center;text-align:center;color:var(--mut);font-size:14px}
 .ins{box-shadow:0 -4px 0 var(--acc)}
 </style>
@@ -268,9 +274,9 @@ entrenar(){
   +(S.sesiones.length?`<h2 style="margin-top:24px">Últimas sesiones</h2>`+S.sesiones.slice(-5).reverse().map(s=>`<div class="card"><b>${esc(s.rutina)}</b> <span class="tag">· ${esc(s.fecha)} · ${s.items.reduce((n,i)=>n+i.sets.filter(x=>x.ok).length,0)} series hechas</span></div>`).join(''):'');
 },
 rutinas(){
-  return `<div class="row" style="justify-content:space-between"><h2>Rutinas</h2>${edita()?'<button class="acc" data-a="nuevaRutina">Nueva rutina</button>':''}</div>`
-  +(S.rutinas.length?S.rutinas.map(r=>`<div class="card"><div class="ex"><div><h3>${esc(r.nombre)}</h3><span class="tag">${r.items.length} ejercicios</span></div><div class="row">${edita()?'':'<span class="tag">Compartida contigo</span>'}<button class="ghost sm" ${edita()?'':'hidden'} data-a="editRutina" data-id="${r.id}">Editar</button><button class="ghost sm" ${edita()?'':'hidden'} data-a="dupRutina" data-id="${r.id}">Duplicar</button></div></div>
-  <ol class="muted" style="margin:8px 0 0;padding-left:20px">${r.items.map(i=>`<li>${esc(exById(i.ex)?.nombre||'(borrado)')} · ${i.series}×${esc(i.reps)} · ${i.desc}s</li>`).join('')}</ol></div>`).join(''):`<div class="empty">${edita()?'Sin rutinas todavía.':'Aún no te han compartido ninguna rutina.'}</div>`);
+  return `<div class="row" style="justify-content:space-between"><h2>Rutinas</h2>${edita()?'<div class="row"><button class="acc" data-a="nuevaRutina">Nueva rutina (5 bloques)</button><button class="ghost" data-a="rutinaVacia">En blanco</button></div>':''}</div>`
+  +(S.rutinas.length?S.rutinas.map(r=>`<div class="card"><div class="ex"><div><h3>${esc(r.nombre)}</h3><span class="tag">${r.items.length} ejercicios${Nube.user&&edita()?' · '+((r.compartida||[]).length?'asignada a '+esc(r.compartida.join(', ')):'sin asignar'):''}</span></div><div class="row">${edita()?'':'<span class="tag">Asignada a ti</span>'}${Nube.user&&edita()?`<button class="ghost sm" data-a="asignar" data-id="${r.id}">Asignar</button>`:''}<button class="ghost sm" ${edita()?'':'hidden'} data-a="editRutina" data-id="${r.id}">Editar</button><button class="ghost sm" ${edita()?'':'hidden'} data-a="dupRutina" data-id="${r.id}">Duplicar</button></div></div>
+  ${secciones(r).map(sec=>{const its=r.items.filter(i=>(i.bloque||'')===sec.id);if(!its.length)return '';return `${sec.t?`<div class="tag" style="margin-top:8px;font-weight:600;color:var(--verde)">${sec.t}${sec.elige?' (elegir una)':''}</div>`:''}<ol class="muted" style="margin:4px 0 0;padding-left:20px">${its.map(i=>`<li>${esc(exById(i.ex)?.nombre||'(borrado)')} · ${sec.elige?esc(i.reps):`${i.series}×${esc(i.reps)} · ${i.desc}s`}</li>`).join('')}</ol>`}).join('')}</div>`).join(''):`<div class="empty">${edita()?'Sin rutinas todavía.':'Aún no te han compartido ninguna rutina.'}</div>`);
 },
 ejercicios(){
   return `<div class="row" style="justify-content:space-between"><h2>Ejercicios (${S.ejercicios.length})</h2>${edita()?'<button class="acc" data-a="nuevoEj">Añadir</button>':''}</div>
@@ -316,12 +322,16 @@ function listaEj(){
 /* ---- sesión activa ---- */
 function sesionActiva(){
   const s=S.activa;
-  return `<div class="row" style="justify-content:space-between"><h2>${esc(s.rutina)}</h2><span class="tag">${esc(s.fecha)}</span></div>`+
-  s.items.map((it,i)=>{const e=exById(it.ex)||{nombre:'(borrado)'};return `<div class="card"><div class="ex"><div><h3>${i+1}. ${esc(e.nombre)}</h3><span class="tag">${it.sets.length}×${esc(it.reps)} · descanso ${it.desc}s</span>${it.notas?`<p class="muted" style="margin:4px 0 0">${esc(it.notas)}</p>`:''}</div>${bDet(it.ex,'Detalle')}</div>
+  const tarjeta=(it,i,k)=>{const e=exById(it.ex)||{nombre:'(borrado)'};return `<div class="card"><div class="ex"><div><h3>${k+1}. ${esc(e.nombre)}</h3><span class="tag">${it.sets.length}×${esc(it.reps)} · descanso ${it.desc}s</span>${it.notas?`<p class="muted" style="margin:4px 0 0">${esc(it.notas)}</p>`:''}</div>${bDet(it.ex,'Detalle')}</div>
   <div id="sv-${i}"></div>
   <div class="sets"><span class="tag">Serie</span><span class="tag">kg</span><span class="tag">reps</span><span class="tag">Hecha</span>
   ${it.sets.map((x,j)=>`<span>${j+1}</span><input inputmode="decimal" data-s="${i}.${j}.kg" value="${esc(x.kg)}" aria-label="kg serie ${j+1}"><input inputmode="numeric" data-s="${i}.${j}.reps" value="${esc(x.reps)}" placeholder="${esc(it.reps)}" aria-label="reps serie ${j+1}"><input type="checkbox" data-s="${i}.${j}.ok" ${x.ok?'checked':''} aria-label="serie ${j+1} hecha">`).join('')}</div>
-  <div class="row" style="margin-top:8px"><button class="ghost sm" data-a="masSerie" data-i="${i}">+ Serie</button><button class="ghost sm" data-a="descanso" data-i="${i}">Descanso ${it.desc}s</button></div></div>`}).join('')+
+  <div class="row" style="margin-top:8px"><button class="ghost sm" data-a="masSerie" data-i="${i}">+ Serie</button><button class="ghost sm" data-a="descanso" data-i="${i}">Descanso ${it.desc}s</button></div></div>`};
+  return `<div class="row" style="justify-content:space-between"><h2>${esc(s.rutina)}</h2><span class="tag">${esc(s.fecha)}</span></div>`+
+  secciones(s).map(sec=>{const its=s.items.map((it,i)=>[it,i]).filter(([it])=>(it.bloque||'')===sec.id);if(!its.length)return '';
+    const cab=sec.t?`<h3 class="blq-s">${sec.t}</h3>`:'';
+    if(sec.elige){const c=s.calor;return cab+`<div class="row" style="margin-bottom:10px">${its.map(([it,i])=>`<button class="${c===i?'acc':'ghost'}" data-a="eligeCalor" data-i="${i}">${esc(exById(it.ex)?.nombre||'?')}</button>`).join('')}</div>`+(c!=null&&s.items[c]?tarjeta(s.items[c],c,0):'<p class="muted">Elige con qué calientas hoy.</p>')}
+    return cab+its.map(([it,i],k)=>tarjeta(it,i,k)).join('')}).join('')+
   `<div class="row"><button class="acc grow" data-a="terminar">Terminar y guardar</button><button class="ghost" data-a="cancelar">Descartar</button></div>`;
 }
 function ultimo(ex){for(let k=S.sesiones.length-1;k>=0;k--){const it=S.sesiones[k].items.find(i=>i.ex===ex);if(it)return it.sets}return []}
@@ -352,7 +362,7 @@ function formEj(e){
 }
 let borrador=null;
 function formRutina(r){
-  borrador=JSON.parse(JSON.stringify(r||{id:'',nombre:'',items:[]}));pintaRutina();
+  borrador=JSON.parse(JSON.stringify(r||{id:'',nombre:'',items:[]}));ordena(borrador);pintaRutina();
 }
 let rq='',rg='',rfav=false,rsust=null;
 const mini=e=>{const v=video(e.url);return v?.src==='yt'?`<img class="mini" loading="lazy" alt="" src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'mini'}))">`:`<span class="mini">${v?.src==='vi'?'Vimeo':e.url?'Vídeo':'Sin vídeo'}</span>`};
@@ -363,16 +373,39 @@ function libRutina(){
   const c=$('r-cnt');if(c)c.textContent=l.length+' ejercicios';
   return l.slice(0,120).map(e=>`<div class="litem"><span class="handle" data-drag="e:${e.id}" aria-hidden="true">⠿</span>${mini(e)}<div class="grow"><b>${esc(e.nombre)}</b><div>${chips(e)}</div></div><div class="lbtn"><button class="ghost sm" data-a="favEx" data-id="${e.id}" aria-label="Favorito" aria-pressed="${!!e.fav}" style="${e.fav?'color:var(--acc)':''}">${e.fav?'★':'☆'}</button>${bDet(e.id)}<button class="ghost sm" data-a="añadirEx" data-id="${e.id}" aria-label="Añadir ${esc(e.nombre)}">+</button></div></div>`).join('')+(l.length>120?`<p class="muted">Hay ${l.length-120} más: afina la búsqueda.</p>`:'')+(l.length?'':'<p class="muted">Ningún ejercicio coincide.</p>');
 }
+/* ---- plantilla de bloques ---- */
+const BLQ=[
+ {id:'calor',t:'Bloque 1 · Entrada en calor',sub:'una opción a elegir el día del entreno',elige:true},
+ {id:'activ',t:'Bloque 2 · Activación'},
+ {id:'f1',t:'Bloque 3 · Fuerza 1'},{id:'f2',t:'Bloque 3 · Fuerza 2'},{id:'f3',t:'Bloque 3 · Fuerza 3'},{id:'f4',t:'Bloque 3 · Fuerza 4'},
+ {id:'transf',t:'Bloque 4 · Transferencias / integrados'},
+ {id:'prev',t:'Bloque 5 · Protocolos preventivos'}];
+const bIdx=b=>{const k=BLQ.findIndex(x=>x.id===b);return k<0?99:k};
+const secciones=r=>r.bloques?BLQ:[{id:'',t:''}];
+function ordena(r){if(!r.bloques)return;r.items.forEach(it=>{if(bIdx(it.bloque)===99)it.bloque='f1'});r.items=r.items.map((it,j)=>[it,j]).sort((a,b)=>bIdx(a[0].bloque)-bIdx(b[0].bloque)||a[1]-b[1]).map(x=>x[0])}
+function inserta(r,x,b,k){
+  const t=r.items;if(b)x.bloque=b;else delete x.bloque;
+  const pos=t.map((it,j)=>[it,j]).filter(([it])=>(it.bloque||'')===(b||'')).map(([,j])=>j);
+  let g;if(k<pos.length)g=pos[k];else if(pos.length)g=pos[pos.length-1]+1;else{g=t.findIndex(it=>bIdx(it.bloque)>bIdx(b));if(g<0)g=t.length}
+  t.splice(g,0,x);ordena(r);
+}
+function exCalor(nombre,re){
+  let e=S.ejercicios.find(x=>re.test(x.nombre));
+  if(!e){e={id:'c-'+slug(nombre),nombre,grupo:'Entrada en calor',material:'Cardio',url:'',notas:''};if(!exById(e.id)){S.ejercicios.push(e);save()}}
+  return {ex:e.id,series:1,reps:'8-10 min',desc:0,notas:'',bloque:'calor'};
+}
+function plantilla(){return{id:'',nombre:'',bloques:true,items:[exCalor('Bicicleta',/bicicleta/i),exCalor('Air bike',/air ?bike/i),exCalor('Cinta',/cinta/i)]}}
+let rbloque='activ';
 function pintaRutina(){
   const r=borrador,top=dlg.scrollTop,lt=$('rlib')?.scrollTop||0;
   abrir(`<h2>${r.id?'Editar':'Nueva'} rutina</h2>
   <label for="r-n">Nombre</label><input id="r-n" value="${esc(r.nombre)}" placeholder="Ej. Fuerza tren superior">
-  <div class="redit"><div><h3 style="margin-top:14px">Ejercicios de la rutina (${r.items.length})</h3>
-  <div id="rlist" class="list">${r.items.map((it,i)=>`<div class="card ritem" data-i="${i}"><div class="ex"><div class="row" style="flex-wrap:nowrap"><span class="handle" data-drag="i:${i}" aria-hidden="true">⠿</span><b>${i+1}. ${esc(exById(it.ex)?.nombre||'(borrado)')}</b></div><div class="row">${bDet(it.ex)}<button class="ghost sm${rsust===i?' acc':''}" data-a="sustituir" data-i="${i}" aria-label="Sustituir ejercicio" title="Sustituir">⇄</button><button class="ghost sm" data-a="subir" data-i="${i}" aria-label="Subir">↑</button><button class="ghost sm" data-a="quitar" data-i="${i}" aria-label="Quitar">✕</button></div></div>
-  <div class="rcampos"><label>Series<input data-r="${i}.series" inputmode="numeric" value="${it.series}"></label><label>Objetivo<input data-r="${i}.reps" value="${esc(it.reps)}" placeholder="10 reps, 30 s…"></label><label>Descanso (s)<input data-r="${i}.desc" inputmode="numeric" value="${it.desc}"></label><label class="ins-ad">Instrucciones<input data-r="${i}.notas" value="${esc(it.notas)}" placeholder="Tempo, carga, RIR…"></label></div></div>`).join('')}<div class="dropzone">Arrastra aquí ejercicios de la biblioteca${r.items.length?'':' o pulsa + para añadirlos'}</div></div></div>
+  <div class="redit"><div><h3 style="margin-top:14px">Ejercicios de la rutina (${r.items.length})${r.bloques?' · plantilla de 5 bloques':''}</h3>
+  <div id="rlist" class="list">${secciones(r).map(sec=>{const its=r.items.map((it,i)=>[it,i]).filter(([it])=>(it.bloque||'')===sec.id);return `<div class="blq${r.bloques&&rbloque===sec.id?' activo':''}" data-b="${sec.id}">${sec.t?`<div class="blq-h" data-a="blqActivo" data-b="${sec.id}"><div><b>${sec.t}</b>${sec.sub?`<br><span class="tag">${sec.sub}</span>`:''}</div><span class="tag">${rbloque===sec.id?'+ añade aquí':'Pulsa para añadir aquí con +'}</span></div>`:''}${its.map(([it,i],k)=>`<div class="card ritem" data-i="${i}"><div class="ex"><div class="row" style="flex-wrap:nowrap"><span class="handle" data-drag="i:${i}" aria-hidden="true">⠿</span><b>${k+1}. ${esc(exById(it.ex)?.nombre||'(borrado)')}</b></div><div class="row">${bDet(it.ex)}<button class="ghost sm${rsust===i?' acc':''}" data-a="sustituir" data-i="${i}" aria-label="Sustituir ejercicio" title="Sustituir">⇄</button><button class="ghost sm" data-a="subir" data-i="${i}" aria-label="Subir">↑</button><button class="ghost sm" data-a="quitar" data-i="${i}" aria-label="Quitar">✕</button></div></div>
+  <div class="rcampos"><label>Series<input data-r="${i}.series" inputmode="numeric" value="${it.series}"></label><label>Objetivo<input data-r="${i}.reps" value="${esc(it.reps)}" placeholder="10 reps, 30 s…"></label><label>Descanso (s)<input data-r="${i}.desc" inputmode="numeric" value="${it.desc}"></label><label class="ins-ad">Instrucciones<input data-r="${i}.notas" value="${esc(it.notas)}" placeholder="Tempo, carga, RIR…"></label></div></div>`).join('')}<div class="dropzone">${sec.id?'Arrastra aquí':'Arrastra aquí ejercicios de la biblioteca'+(r.items.length?'':' o pulsa + para añadirlos')}</div></div>`}).join('')}</div></div>
   <div class="rpanel"><h3 style="margin-top:14px">Biblioteca</h3><div class="row"><input id="r-q" class="grow" placeholder="Buscar ejercicio" value="${esc(rq)}"><select id="r-g" style="width:auto">${['',...grupos()].map(g=>`<option ${g===rg?'selected':''} value="${esc(g)}">${g?esc(g):'Todos'}</option>`).join('')}</select></div>
   <div class="row" style="justify-content:space-between;margin:8px 0"><label style="margin:0;display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="r-fav" ${rfav?'checked':''} style="width:22px;min-height:0;height:22px;accent-color:var(--acc)">Solo mis favoritos</label><span class="tag" id="r-cnt"></span></div><p class="muted" style="margin:0 0 6px">Arrastra con ⠿ o pulsa +. ★ marca favoritos.</p><div id="rlib" class="list">${libRutina()}</div></div></div>
-  ${Nube.user&&Nube.rol!=='lector'?`<h3 style="margin-top:18px">Compartir con</h3>${Nube.usuarios.filter(u=>u.rol!=='editor').length?`<div class="row">${Nube.usuarios.filter(u=>u.rol!=='editor').map(u=>`<label style="margin:0;display:flex;gap:6px;align-items:center;font-weight:400" class="card"><input type="checkbox" data-comp="${esc(u.email)}" ${(r.compartida||[]).includes(u.email)?'checked':''} style="width:22px;height:22px;min-height:0;accent-color:var(--acc)">${esc(u.email)}</label>`).join('')}</div>`:'<p class="muted">Añade lectores en Ajustes para poder compartir esta rutina. Los editores ya ven todas.</p>'}`:''}
+  ${Nube.user&&Nube.rol!=='lector'?`<h3 style="margin-top:18px">Asignar a</h3>${Nube.usuarios.filter(u=>u.rol!=='editor').length?`<div class="row">${Nube.usuarios.filter(u=>u.rol!=='editor').map(u=>`<label style="margin:0;display:flex;gap:6px;align-items:center;font-weight:400" class="card"><input type="checkbox" data-comp="${esc(u.email)}" ${(r.compartida||[]).includes(u.email)?'checked':''} style="width:22px;height:22px;min-height:0;accent-color:var(--acc)">${esc(u.email)}</label>`).join('')}</div>`:'<p class="muted">Añade usuarios lectores en Ajustes para poder asignarles esta rutina. Los editores ya ven todas.</p>'}`:''}
   <div class="row" style="margin-top:16px;justify-content:space-between"><div class="row"><button class="acc" data-a="guardarRutina">Guardar</button><button class="ghost" data-a="cerrar">Cancelar</button></div>${r.id?`<button class="ghost" data-a="borrarRutina" style="color:var(--acc)">Borrar</button>`:''}</div>`);
   dlg.classList.add('ancho');dlg.scrollTop=top;if($('rlib'))$('rlib').scrollTop=lt;
 }
@@ -387,23 +420,31 @@ dlg.addEventListener('pointerdown',e=>{
   card.classList.add('origen');drag={src:h.dataset.drag,g,card,dx:e.clientX-rc.left,dy:e.clientY-rc.top,idx:null};
   try{h.setPointerCapture(e.pointerId)}catch(x){}
 });
-function marca(idx){dlg.querySelectorAll('.ins').forEach(x=>x.classList.remove('ins'));if(idx==null)return;const it=dlg.querySelectorAll('#rlist .ritem');(it[idx]||dlg.querySelector('#rlist .dropzone')).classList.add('ins')}
+function marca(el){dlg.querySelectorAll('.ins').forEach(x=>x.classList.remove('ins'));el&&el.classList.add('ins')}
 dlg.addEventListener('pointermove',e=>{
   if(!drag)return;e.preventDefault();
   drag.g.style.left=(e.clientX-drag.dx)+'px';drag.g.style.top=(e.clientY-drag.dy)+'px';
   const L=$('rlist'),lr=L.getBoundingClientRect(),dentro=e.clientY>lr.top-80&&e.clientY<lr.bottom+80&&e.clientX>lr.left-80&&e.clientX<lr.right+80;
-  let idx=null;
-  if(dentro||drag.src[0]==='i'){const it=[...L.querySelectorAll('.ritem')];idx=it.findIndex(x=>{const b=x.getBoundingClientRect();return e.clientY<b.top+b.height/2});if(idx<0)idx=it.length}
-  drag.idx=idx;marca(idx);
+  drag.tgt=null;let el=null;
+  if(dentro||drag.src[0]==='i'){
+    const secs=[...L.querySelectorAll('.blq')];
+    let sec=secs.find(x=>{const b=x.getBoundingClientRect();return e.clientY>=b.top&&e.clientY<=b.bottom});
+    if(!sec)sec=e.clientY<(secs[0]?.getBoundingClientRect().top??0)?secs[0]:secs[secs.length-1];
+    if(sec){const its=[...sec.querySelectorAll('.ritem')].filter(x=>x!==drag.card);let k=its.findIndex(x=>{const b=x.getBoundingClientRect();return e.clientY<b.top+b.height/2});if(k<0)k=its.length;
+      drag.tgt={b:sec.dataset.b,k};el=its[k]||sec.querySelector('.dropzone')}
+  }
+  marca(el);
   const dr=dlg.getBoundingClientRect();clearInterval(drag.sc);
   const v=e.clientY<dr.top+70?-14:e.clientY>dr.bottom-70?14:0;
   if(v)drag.sc=setInterval(()=>{dlg.scrollTop+=v},16);
 });
 function suelta(ok){
   if(!drag)return;const d=drag;drag=null;clearInterval(d.sc);d.g.remove();d.card.classList.remove('origen');marca(null);
-  if(!ok||d.idx==null)return;leeRutina();const t=borrador.items;let idx=d.idx;
-  if(d.src[0]==='i'){const k=+d.src.slice(2);const[x]=t.splice(k,1);if(k<idx)idx--;t.splice(idx,0,x)}
-  else t.splice(idx,0,{ex:d.src.slice(2),series:3,reps:'10',desc:60,notas:''});
+  if(!ok||!d.tgt)return;leeRutina();const t=borrador.items;let x;
+  if(d.src[0]==='i')x=t.splice(+d.src.slice(2),1)[0];else x={ex:d.src.slice(2),series:3,reps:'10',desc:60,notas:''};
+  if(x.bloque==='calor'&&d.tgt.b!=='calor'){x.series=3;x.reps='10';x.desc=60}
+  if(d.tgt.b==='calor'&&d.src[0]==='e'){x.series=1;x.reps='8-10 min';x.desc=0}
+  inserta(borrador,x,d.tgt.b,d.tgt.k);
   pintaRutina();
 }
 dlg.addEventListener('pointerup',()=>suelta(true));
@@ -443,7 +484,9 @@ document.addEventListener('click',async e=>{
     guardarEj(){const d={nombre:$('f-n').value.trim()||'Sin nombre',grupo:$('f-g').value.trim(),material:$('f-m').value.trim(),etiquetas:$('f-t').value.split(',').map(x=>x.trim()).filter(Boolean),url:$('f-u').value.trim(),notas:$('f-o').value.trim()};
       if(id)Object.assign(exById(id),d);else S.ejercicios.push({id:uid(),...d});save();dlg.close();render();toast('Ejercicio guardado')},
     borrarEj(){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='¿Seguro? Pulsa otra vez';return}S.ejercicios=S.ejercicios.filter(x=>x.id!==id);S.rutinas.forEach(r=>r.items=r.items.filter(x=>x.ex!==id));save();dlg.close();render();toast('Ejercicio borrado')},
-    nuevaRutina(){formRutina()},
+    nuevaRutina(){rbloque='activ';formRutina(plantilla())},
+    rutinaVacia(){formRutina()},
+    blqActivo(){leeRutina();rbloque=b.dataset.b;pintaRutina()},
     editRutina(){formRutina(S.rutinas.find(r=>r.id===id))},
     dupRutina(){const r=S.rutinas.find(r=>r.id===id);S.rutinas.push({...JSON.parse(JSON.stringify(r)),id:uid(),nombre:r.nombre+' (copia)'});save();render()},
     detalle(){detalle(id)},
@@ -458,16 +501,20 @@ document.addEventListener('click',async e=>{
     sustituir(){leeRutina();rsust=rsust===i?null:i;pintaRutina();if(rsust!=null)toast('Elige en la biblioteca el ejercicio que lo sustituye (pulsa +)')},
     favEx(){const e=exById(id);e.fav=!e.fav;save();$('rlib').innerHTML=libRutina()},
     favLista(){const e=exById(id);e.fav=!e.fav;save();$('exl').innerHTML=listaEj()},
-    añadirEx(){leeRutina();if(rsust!=null&&borrador.items[rsust]){borrador.items[rsust].ex=id;rsust=null;pintaRutina();toast('Sustituido por: '+(exById(id)?.nombre||''));return}borrador.items.push({ex:id,series:3,reps:'10',desc:60,notas:''});pintaRutina();toast('Añadido: '+(exById(id)?.nombre||''))},
-    subir(){leeRutina();if(i>0){const t=borrador.items;[t[i-1],t[i]]=[t[i],t[i-1]]}pintaRutina()},
+    añadirEx(){leeRutina();if(rsust!=null&&borrador.items[rsust]){borrador.items[rsust].ex=id;rsust=null;pintaRutina();toast('Sustituido por: '+(exById(id)?.nombre||''));return}const nb=borrador.bloques?rbloque:'',cal=nb==='calor';inserta(borrador,{ex:id,series:cal?1:3,reps:cal?'8-10 min':'10',desc:cal?0:60,notas:''},nb,1e9);pintaRutina();toast('Añadido: '+(exById(id)?.nombre||'')+(nb?' · '+BLQ[bIdx(nb)].t.replace(/^Bloque \d · /,''):''))},
+    subir(){leeRutina();const t=borrador.items;if(i>0&&(t[i-1].bloque||'')===(t[i].bloque||'')){[t[i-1],t[i]]=[t[i],t[i-1]]}pintaRutina()},
     quitar(){leeRutina();rsust=null;borrador.items.splice(i,1);pintaRutina()},
     guardarRutina(){leeRutina();rsust=null;const r=borrador;r.nombre=r.nombre.trim()||'Rutina sin nombre';if(r.id)S.rutinas[S.rutinas.findIndex(x=>x.id===r.id)]=r;else S.rutinas.push({...r,id:uid()});save();dlg.close();borrador=null;render();toast('Rutina guardada')},
     borrarRutina(){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='¿Seguro? Pulsa otra vez';return}S.rutinas=S.rutinas.filter(x=>x.id!==borrador.id);save();dlg.close();borrador=null;render()},
-    empezar(){const r=S.rutinas.find(r=>r.id===id);S.activa={rutina:r.nombre,fecha:hoy(),items:r.items.map(it=>{const prev=ultimo(it.ex);return{...it,sets:Array.from({length:it.series},(_,j)=>({kg:prev[j]?.kg??'',reps:'',ok:false}))}})};save();render()},
+    empezar(){const r=S.rutinas.find(r=>r.id===id);S.activa={rutina:r.nombre,fecha:hoy(),bloques:!!r.bloques,calor:null,items:r.items.map(it=>{const prev=ultimo(it.ex);return{...it,sets:Array.from({length:it.series},(_,j)=>({kg:prev[j]?.kg??'',reps:'',ok:false}))}})};save();render()},
     toggleVid(){const p=$('sv-'+i);p.innerHTML=p.innerHTML?'':player(exById(S.activa.items[i].ex)?.url)},
     masSerie(){const s=S.activa.items[i].sets;s.push({kg:s.at(-1)?.kg??'',reps:'',ok:false});save();render()},
     descanso(){descanso(+S.activa.items[i].desc||60)},
-    terminar(){S.activa.id=uid();S.sesiones.push(S.activa);S.activa=null;save();ir('progreso');toast('Sesión guardada')},
+    asignar(){const r=S.rutinas.find(x=>x.id===id),d=$('det'),L=Nube.usuarios.filter(u=>u.rol!=='editor');
+      d.innerHTML=`<h2>Asignar «${esc(r.nombre)}»</h2><p class="muted">Marca a quién se la asignas. Le aparecerá en su app al entrar con su correo. Los editores ya ven todas las rutinas.</p>${L.length?`<div class="list">${L.map(u=>`<label class="card" style="display:flex;gap:10px;align-items:center;margin:0;font-weight:400"><input type="checkbox" data-asig="${esc(u.email)}" ${(r.compartida||[]).includes(u.email)?'checked':''} style="width:22px;height:22px;min-height:0;accent-color:var(--acc)">${esc(u.email)}</label>`).join('')}</div>`:'<div class="empty">Aún no tienes usuarios. Añádelos en Ajustes → Usuarios.</div>'}<div class="row" style="margin-top:14px"><button class="acc" data-a="guardaAsig" data-id="${r.id}">Guardar</button><button class="ghost" data-a="cerrarDet">Cancelar</button></div>`;if(!d.open)d.showModal()},
+    guardaAsig(){const r=S.rutinas.find(x=>x.id===id);r.compartida=[...$('det').querySelectorAll('[data-asig]')].filter(x=>x.checked).map(x=>x.dataset.asig);save();$('det').close();render();toast(r.compartida.length?'Rutina asignada':'Rutina sin asignar')},
+    eligeCalor(){S.activa.calor=i;save();render()},
+    terminar(){S.activa.id=uid();if(S.activa.bloques){const c=S.activa.calor;S.activa.items=S.activa.items.filter((it,j)=>it.bloque!=='calor'||j===c)}S.sesiones.push(S.activa);S.activa=null;save();ir('progreso');toast('Sesión guardada')},
     cancelar(){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='¿Descartar? Pulsa otra vez';return}S.activa=null;save();render()},
     importar(){const r=importar($('imp').value);$('imp').value='';toast(`${r.n} nuevos${r.vin?`, ${r.vin} vinculados a la biblioteca`:''}${r.dup?`, ${r.dup} repetidos`:''}${r.sin?`, ${r.sin} sin enlace`:''}`);if(r.n||r.vin)setTimeout(()=>ir('ejercicios'),600)},
     async exportar(){const t=JSON.stringify(S);$('bk').value=t;try{await navigator.clipboard.writeText(t);toast('Copiado')}catch(x){$('bk').select();toast('Selecciona y copia el texto')}},

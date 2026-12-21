@@ -4,11 +4,11 @@ Unos 10 minutos. Todo se hace en el navegador con tu cuenta de Google. El plan g
 
 ## 1. Crear el proyecto
 1. Entra en https://console.firebase.google.com y pulsa **Crear un proyecto**.
-2. Nombre: `mi-entreno`. Si pregunta por Google Analytics o Gemini, desactívalos. Pulsa **Crear proyecto**.
+2. Nombre: `padel-protect`. Si pregunta por Google Analytics o Gemini, desactívalos. Pulsa **Crear proyecto**.
 
 ## 2. Registrar la app web
 1. En la página del proyecto, pulsa el icono **</>** (Web).
-2. Apodo: `Mi entreno`. No marques "Firebase Hosting". Pulsa **Registrar app**.
+2. Apodo: `Padel Protect`. No marques "Firebase Hosting". Pulsa **Registrar app**.
 3. Aparece un bloque `const firebaseConfig = { apiKey: ..., authDomain: ..., projectId: ..., ... }`. **Cópialo entero y pásaselo a Claude.** No es secreto: la seguridad está en las reglas del paso 5.
 
 ## 3. Activar el inicio de sesión con Google

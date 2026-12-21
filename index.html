@@ -55,6 +55,7 @@ dialog::backdrop{background:#0008}
 </head>
 <body>
 <header><div class="row" style="justify-content:space-between;align-items:flex-start"><h1>Mi entreno</h1><button id="sync" class="sm" style="background:#fff;color:#151515;display:none">Sincronizar</button></div><p id="sub">Tus ejercicios, tus rutinas, tu progreso.</p></header>
+<div id="aviso" style="display:none;background:#1f3bd6;color:#fff;padding:12px 16px;font-weight:600">Estás en la vista previa: aquí los vídeos no se reproducen. Abre la app en <a style="color:#fff" href="https://nachoprepa.github.io/mi-entreno/" target="_blank" rel="noopener">nachoprepa.github.io/mi-entreno</a></div>
 <main id="view"></main>
 <div class="timer" id="timer"></div>
 <div class="toast" id="toast"></div>
@@ -426,6 +427,7 @@ const Sync={
     this.ocupado=false;
   }
 };
+if(!/github\.io$/.test(location.host)&&location.protocol!=='file:')$('aviso').style.display='block';
 ir('entrenar');
 Sync.init();
 if(!S.harbiz)fetch('mis-ejercicios.json').then(r=>r.ok?r.json():Promise.reject()).then(l=>{

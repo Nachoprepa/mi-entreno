@@ -1,0 +1,34 @@
+# Activar las cuentas de usuario (Firebase, gratis)
+
+Unos 10 minutos. Todo se hace en el navegador con tu cuenta de Google. El plan gratuito (Spark) no pide tarjeta.
+
+## 1. Crear el proyecto
+1. Entra en https://console.firebase.google.com y pulsa **Crear un proyecto**.
+2. Nombre: `mi-entreno`. Si pregunta por Google Analytics o Gemini, desactívalos. Pulsa **Crear proyecto**.
+
+## 2. Registrar la app web
+1. En la página del proyecto, pulsa el icono **</>** (Web).
+2. Apodo: `Mi entreno`. No marques "Firebase Hosting". Pulsa **Registrar app**.
+3. Aparece un bloque `const firebaseConfig = { apiKey: ..., authDomain: ..., projectId: ..., ... }`. **Cópialo entero y pásaselo a Claude.** No es secreto: la seguridad está en las reglas del paso 5.
+
+## 3. Activar el inicio de sesión con Google
+1. Menú izquierdo: **Compilación → Authentication → Comenzar**.
+2. Pestaña **Método de inicio de sesión** → **Google** → **Habilitar**, elige tu correo de asistencia y **Guardar**.
+3. Pestaña **Configuración → Dominios autorizados → Agregar dominio**: escribe `nachoprepa.github.io` y guarda.
+
+## 4. Crear la base de datos
+1. Menú izquierdo: **Compilación → Firestore Database → Crear base de datos**.
+2. Ubicación: una de Europa (por ejemplo `eur3` o `europe-southwest1`, Madrid). Modo: **producción**. Pulsa **Crear**.
+
+## 5. Pegar las reglas de seguridad
+1. En Firestore, pestaña **Reglas**.
+2. Borra lo que haya, pega todo el contenido de [firestore.rules](firestore.rules) y pulsa **Publicar**.
+
+## 6. Primer acceso
+Cuando Claude ponga tu configuración en la app, abre https://nachoprepa.github.io/mi-entreno/, ve a **Ajustes → Entrar con Google** y entra **tú primero**: la primera cuenta que entra queda como administrador, y tus ejercicios y rutinas se suben a la nube.
+
+Después, en **Ajustes → Usuarios**, añade el correo de Google de cada persona:
+- **Lector**: ve las rutinas que le compartas y apunta sus entrenos.
+- **Editor**: además puede crear y editar ejercicios y rutinas.
+
+Para compartir una rutina con un lector: edita la rutina y marca su correo en **Compartir con**.

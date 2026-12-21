@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function conCuenta() { return request.auth != null && request.auth.token.email != null; }
+    function correo() { return request.auth.token.email.lower(); }
+    function esAdmin() {
+      return conCuenta() && exists(/databases/$(db)/documents/config/admin)
+        && get(/databases/$(db)/documents/config/admin).data.email == correo();
+    }
+    function esMiembro() { return esAdmin() || (conCuenta() && exists(/databases/$(db)/documents/usuarios/$(correo()))); }
+    function esEditor() { return esAdmin() || (esMiembro() && get(/databases/$(db)/documents/usuarios/$(correo())).data.rol == 'editor'); }
+
+    // La primera persona que entra queda como administrador.
+    match /config/admin {
+      allow read: if conCuenta();
+      allow create: if conCuenta() && request.resource.data.email == correo();
+    }
+    match /usuarios/{m} {
+      allow read: if esEditor() || (conCuenta() && m == correo());
+      allow write: if esAdmin();
+    }
+    match /ejercicios/{id} {
+      allow read: if esMiembro();
+      allow write: if esEditor();
+    }
+    match /rutinas/{id} {
+      allow read: if esEditor() || (esMiembro() && correo() in resource.data.compartida);
+      allow write: if esEditor();
+    }
+    match /sesiones/{id} {
+      allow read: if esAdmin() || (conCuenta() && resource.data.de == correo());
+      allow create: if esMiembro() && request.resource.data.de == correo();
+      allow update, delete: if esAdmin() || (conCuenta() && resource.data.de == correo());
+    }
+  }
+}

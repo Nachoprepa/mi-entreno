@@ -15,6 +15,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--card:light-dark(#f4f4f2,#1d1d1d);--ink:light-dark(#151515,#f2f2f0);--mut:light-dark(#5e5e5a,#a5a5a0);--line:light-dark(#e2e2de,#2e2e2e);--acc:#ff4d2e;--acc2:#1f3bd6}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
 h1,h2,h3{font-weight:800;line-height:1.05;margin:0 0 12px}
 h1{font-size:clamp(32px,7vw,48px)}h2{font-size:26px}h3{font-size:19px}
@@ -74,7 +75,7 @@ dialog.ancho{width:min(1100px,96vw);max-height:92vh}
 </style>
 </head>
 <body>
-<header><div class="row" style="justify-content:space-between;align-items:flex-start"><h1>Mi entreno</h1><button id="sync" class="sm" style="background:#fff;color:#151515;display:none">Sincronizar</button></div><p id="sub">Tus ejercicios, tus rutinas, tu progreso.</p></header>
+<header><div class="row" style="justify-content:space-between;align-items:flex-start"><h1>Mi entreno</h1><button id="cuenta" class="sm" data-v2="cuenta" style="background:#fff;color:#151515;display:none">Entrar</button></div><p id="sub">Tus ejercicios, tus rutinas, tu progreso.</p></header>
 <div id="aviso" style="display:none;background:#1f3bd6;color:#fff;padding:12px 16px;font-weight:600">Estás en la vista previa: aquí los vídeos no se reproducen. Abre la app en <a style="color:#fff" href="https://nachoprepa.github.io/mi-entreno/" target="_blank" rel="noopener">nachoprepa.github.io/mi-entreno</a></div>
 <main id="view"></main>
 <div class="timer" id="timer"></div>
@@ -86,13 +87,13 @@ dialog.ancho{width:min(1100px,96vw);max-height:92vh}
 <button data-v="rutinas">Rutinas</button>
 <button data-v="ejercicios">Ejercicios</button>
 <button data-v="progreso">Progreso</button>
-<button data-v="importar">Importar</button>
+<button data-v="importar">Ajustes</button>
 </nav>
 <script>
 {
 const KEY='entreno.v1';
-/* Identificador de cliente OAuth de Google (no es secreto). Ver GOOGLE-DRIVE.md */
-const GOOGLE_CLIENT_ID='';
+/* Configuración de Firebase (no es secreta; la seguridad está en las reglas). Ver FIREBASE.md */
+const FIREBASE={};
 const BIB=[
 /* nombre | grupo | material | claves técnicas */
 ['Sentadilla trasera','Pierna','Barra','Barra sobre trapecios, pies a la anchura de hombros, rodillas en la línea de los pies, bajar al menos hasta paralelo con la espalda neutra.'],
@@ -177,11 +178,13 @@ const BIB=[
 const VID={"Sentadilla trasera": "xkcMxMf1X9A", "Pallof press": "SsQWYNxlYsQ", "Sentadilla frontal": "yyIpwHq_eE8", "Sentadilla goblet": "5GPTVI5MqQ8", "Sentadilla búlgara": "l5c49YVRYjM", "Zancada caminando": "Tw_HRwVMLxE", "Zancada inversa": "kC1-fxLUt0g", "Prensa de piernas": "xR5GRg_E6kk", "Sentadilla hack": "VNpkYdex6Yc", "Extensión de cuádriceps": "rf5Nxw0vaOc", "Step-up al cajón": "E88WpLYnnSk", "Peso muerto convencional": "0XL4cZR2Ink", "Peso muerto rumano": "NIng2JWF1Rs", "Peso muerto sumo": "aMbhhzzP24A", "Peso muerto a una pierna": "Sb-qJslEzBM", "Buenos días": "Yti49lp8isU", "Curl femoral tumbado": "u5tCwZCC7No", "Curl femoral sentado": "btw83p9ffTU", "Curl nórdico": "2DIg7IfiLQA", "Hip thrust": "2DVaazHpotc", "Puente de glúteo": "xGzXTn4o0wE", "Patada de glúteo en polea": "6-a_G1_2GoI", "Abducción de cadera": "1nabNRrKUyU", "Elevación de gemelos de pie": "XvHhG4E4tDo", "Elevación de gemelos sentado": "Hq7ZnmkuZWM", "Press de banca": "FMpwElqKC6Q", "Press de banca inclinado": "swMjJqFzxCQ", "Press con mancuernas plano": "hI4Ckjx2L5Y", "Press con mancuernas inclinado": "oTD5g77GgSA", "Fondos en paralelas": "OgjaUueRiII", "Flexiones": "5Mirxt72nLw", "Aperturas con mancuernas": "wtiR55hCv40", "Cruce de poleas": "TmYsga_aOfo", "Press de pecho en máquina": "iBAUNsrwWdI", "Dominadas": "Eo0vln_clgo", "Dominadas supinas": "srpQDHDtEZA", "Jalón al pecho": "E2-LxxwhZiw", "Jalón agarre estrecho": "IgzxdPVZmyw", "Remo con barra": "fewvaEZMfOg", "Remo Pendlay": "IClD2aEUrDE", "Remo con mancuerna a una mano": "Vvnw0EYAlgc", "Remo en polea baja": "nwdptbhYjTw", "Remo en máquina": "W7OTUYrfswg", "Remo invertido": "bEbh0uB94Bc", "Pullover en polea": "i_mIea-kM_g", "Encogimientos de hombros": "lsWCVukYaPA", "Press militar": "WREUHExSxDc", "Press de hombros con mancuernas": "SYA1r1J49R8", "Press Arnold": "JdMgGoAPKjg", "Elevaciones laterales": "V3LaKO8iZUE", "Elevaciones laterales en polea": "OXLuvI4GF7E", "Elevaciones frontales": "kLbvYQ-l4BA", "Pájaros": "O2PCdfmRhOA", "Face pull": "BwFDZGcM0Hc", "Curl con barra": "z5RwgAMUEQo", "Curl con mancuernas": "F1YNVi23UC4", "Curl martillo": "mPvlpDWIoDA", "Curl inclinado": "ysEVZPMY0Y8", "Curl en predicador": "1wBSN5xLzt0", "Curl en polea": "ZzjMo9mzrHg", "Press francés": "pH3V8KwFmZA", "Extensión de tríceps en polea": "FZ_HXkLtyYA", "Extensión sobre la cabeza": "QgbZ8DzWOsM", "Press de banca agarre cerrado": "lTZkcejjFl0", "Fondos en banco": "V1K9BFx9OeM", "Plancha": "Bsof_3XO2Tg", "Plancha lateral": "NSKMSEb3za8", "Rueda abdominal": "b01FmYynI2o", "Elevación de piernas colgado": "yJW8Gsovjfo", "Crunch en polea": "LsuqpN04CJ0", "Dead bug": "_og_AlSerhU", "Paseo del granjero": "69hTPgHwA08", "Swing con kettlebell": "8gGn_4bJgFs", "Cargada de potencia": "I31BobyRSWc", "Thruster": "LETslay1jXY", "Salto al cajón": "NYLOoumdJ1Y", "Lanzamiento de balón medicinal": "FqtCUCfzV5I", "Turkish get-up": "ZkFWN88F9Qg"};
 const blank={ejercicios:[],rutinas:[],sesiones:[],activa:null};
 let S;
-try{S=JSON.parse(localStorage.getItem(KEY))||null}catch(e){S=null}
+let CLAVE=KEY;try{if(localStorage.getItem(KEY+'.modo')==='nube')CLAVE=KEY+'.nube'}catch(e){}
+try{S=JSON.parse(localStorage.getItem(CLAVE))||null}catch(e){S=null}
 const slug=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const hash=t=>{let h=0;for(const c of String(t))h=(h*31+c.charCodeAt(0))|0;return (h>>>0).toString(36)};
 const hid=x=>'h-'+slug(x.nombre)+'-'+hash(x.url||'');
-if(!S){S=JSON.parse(JSON.stringify(blank));cargaBib();demo()}
+const nubeVacio=()=>({...JSON.parse(JSON.stringify(blank)),bib:1,harbiz:1,vidBib:1,v2:1});
+if(!S){if(CLAVE===KEY){S=JSON.parse(JSON.stringify(blank));cargaBib();demo()}else S=nubeVacio()}
 else if(!S.bib)cargaBib();
 migrar();
 if(!S.vidBib)vidBib();
@@ -191,12 +194,13 @@ let prev={};
 const foto=()=>{const m={};for(const c of COL)for(const r of S[c]){const{t,...x}=r;m[c+':'+r.id]=JSON.stringify(x)}return m};
 prev=foto();
 function save(desdeSync){
+  const cambios=[],borr=[];
   if(!desdeSync){const now=Date.now(),m=foto();S.borrados=S.borrados||{};
-    for(const c of COL)for(const r of S[c])if(prev[c+':'+r.id]!==m[c+':'+r.id])r.t=now;
-    for(const k in prev)if(!(k in m))S.borrados[k.split(':')[1]]=now;
+    for(const c of COL)for(const r of S[c])if(prev[c+':'+r.id]!==m[c+':'+r.id]){r.t=now;cambios.push([c,r])}
+    for(const k in prev)if(!(k in m)){const[c,id]=k.split(':');S.borrados[id]=now;borr.push([c,id])}
     prev=m;S.mod=now}else prev=foto();
-  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
-  if(!desdeSync)Sync.pronto();
+  try{localStorage.setItem(CLAVE,JSON.stringify(S))}catch(e){}
+  if(cambios.length||borr.length)Nube.escribir(cambios,borr);
 }
 function migrar(){
   if(S.v2)return;const map={};
@@ -244,7 +248,7 @@ function detalle(id){
   <div style="margin:6px 0">${[e.grupo,e.material,...(e.etiquetas||[])].filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>
   ${e.url?player(e.url):'<div class="empty" style="margin:10px 0">Este ejercicio aún no tiene vídeo. Pulsa Editar para añadirlo.</div>'}
   ${e.notas?`<h3 style="margin-top:14px">Instrucciones</h3><p style="white-space:pre-line;margin:0">${esc(e.notas)}</p>`:''}
-  <div class="row" style="margin-top:16px"><button class="ghost" data-a="editDesdeDet" data-id="${e.id}">Editar ejercicio</button><button data-a="cerrarDet">Cerrar</button></div>`;
+  <div class="row" style="margin-top:16px"><button class="ghost" ${edita()?'':'hidden'} data-a="editDesdeDet" data-id="${e.id}">Editar ejercicio</button><button data-a="cerrarDet">Cerrar</button></div>`;
   if(!d.open)d.showModal();
 }
 /* ---- navegación ---- */
@@ -261,12 +265,12 @@ entrenar(){
   +(S.sesiones.length?`<h2 style="margin-top:24px">Últimas sesiones</h2>`+S.sesiones.slice(-5).reverse().map(s=>`<div class="card"><b>${esc(s.rutina)}</b> <span class="tag">· ${esc(s.fecha)} · ${s.items.reduce((n,i)=>n+i.sets.filter(x=>x.ok).length,0)} series hechas</span></div>`).join(''):'');
 },
 rutinas(){
-  return `<div class="row" style="justify-content:space-between"><h2>Rutinas</h2><button class="acc" data-a="nuevaRutina">Nueva rutina</button></div>`
-  +(S.rutinas.length?S.rutinas.map(r=>`<div class="card"><div class="ex"><div><h3>${esc(r.nombre)}</h3><span class="tag">${r.items.length} ejercicios</span></div><div class="row"><button class="ghost sm" data-a="editRutina" data-id="${r.id}">Editar</button><button class="ghost sm" data-a="dupRutina" data-id="${r.id}">Duplicar</button></div></div>
-  <ol class="muted" style="margin:8px 0 0;padding-left:20px">${r.items.map(i=>`<li>${esc(exById(i.ex)?.nombre||'(borrado)')} · ${i.series}×${esc(i.reps)} · ${i.desc}s</li>`).join('')}</ol></div>`).join(''):`<div class="empty">Sin rutinas todavía.</div>`);
+  return `<div class="row" style="justify-content:space-between"><h2>Rutinas</h2>${edita()?'<button class="acc" data-a="nuevaRutina">Nueva rutina</button>':''}</div>`
+  +(S.rutinas.length?S.rutinas.map(r=>`<div class="card"><div class="ex"><div><h3>${esc(r.nombre)}</h3><span class="tag">${r.items.length} ejercicios</span></div><div class="row">${edita()?'':'<span class="tag">Compartida contigo</span>'}<button class="ghost sm" ${edita()?'':'hidden'} data-a="editRutina" data-id="${r.id}">Editar</button><button class="ghost sm" ${edita()?'':'hidden'} data-a="dupRutina" data-id="${r.id}">Duplicar</button></div></div>
+  <ol class="muted" style="margin:8px 0 0;padding-left:20px">${r.items.map(i=>`<li>${esc(exById(i.ex)?.nombre||'(borrado)')} · ${i.series}×${esc(i.reps)} · ${i.desc}s</li>`).join('')}</ol></div>`).join(''):`<div class="empty">${edita()?'Sin rutinas todavía.':'Aún no te han compartido ninguna rutina.'}</div>`);
 },
 ejercicios(){
-  return `<div class="row" style="justify-content:space-between"><h2>Ejercicios (${S.ejercicios.length})</h2><button class="acc" data-a="nuevoEj">Añadir</button></div>
+  return `<div class="row" style="justify-content:space-between"><h2>Ejercicios (${S.ejercicios.length})</h2>${edita()?'<button class="acc" data-a="nuevoEj">Añadir</button>':''}</div>
   <div class="row" style="margin-bottom:12px"><input id="q" class="grow" placeholder="Buscar por nombre o grupo" value="${esc(filtro)}"><select id="fg" style="width:auto">${['',...grupos()].map(g=>`<option ${g===fgrupo?'selected':''} value="${esc(g)}">${g?esc(g):'Todos los grupos'}</option>`).join('')}</select><select id="fm" style="width:auto">${['',...materiales()].map(g=>`<option ${g===fmat?'selected':''} value="${esc(g)}">${g?esc(g):'Todo el material'}</option>`).join('')}</select><select id="fo" style="width:auto">${[['','Todos'],['fav','Favoritos'],['mis','Mis ejercicios'],['bib','Biblioteca de fuerza']].map(([v,t])=>`<option ${v===forig?'selected':''} value="${v}">${t}</option>`).join('')}</select><select id="fv" style="width:auto">${[['','Con y sin vídeo'],['si','Con vídeo'],['no','Sin vídeo']].map(([v,t])=>`<option ${v===fvid?'selected':''} value="${v}">${t}</option>`).join('')}</select></div>
   <div class="list" id="exl">${listaEj()}</div>`;
 },
@@ -282,7 +286,7 @@ progreso(){
     return `<div class="card"><h3>${esc(exById(id)?.nombre||'(borrado)')}</h3><p class="muted" style="margin:0 0 8px">Mejor peso: <b>${max} kg</b></p><div class="bars">${pts.map(p=>`<span>${esc(p.f.slice(5))}</span><div><div class="bar" style="width:${Math.max(p.kg/max*100,12)}%">${p.kg} kg · ${p.reps} reps</div></div>`).join('')}</div></div>`}).join('');
 },
 importar(){
-  return `<h2>Importar enlaces</h2>
+  return cuentaHTML()+(edita()?`<h2 style="margin-top:28px">Importar enlaces</h2>
   <p>Pega una línea por ejercicio. Vale cualquiera de estos formatos:</p>
   <pre class="card" style="font-size:14px;white-space:pre-wrap">Sentadilla goblet ; Pierna ; https://youtu.be/XXXXXXXXXXX
 Press banca - https://vimeo.com/123456789
@@ -293,7 +297,7 @@ https://www.youtube.com/watch?v=XXXXXXXXXXX</pre>
   <h2 style="margin-top:28px">Copia de seguridad</h2>
   <p class="muted">Tus datos se guardan en este navegador. Copia este texto para pasarlos a otro dispositivo o guardarlos.</p>
   <div class="row"><button class="ghost" data-a="exportar">Copiar copia de seguridad</button><button class="ghost" data-a="restaurar">Restaurar desde texto</button></div>
-  <textarea id="bk" style="margin-top:10px;min-height:90px" placeholder="Pega aquí una copia para restaurarla"></textarea>`;
+  <textarea id="bk" style="margin-top:10px;min-height:90px" placeholder="Pega aquí una copia para restaurarla"></textarea>`:'');
 }
 };
 
@@ -303,7 +307,7 @@ const grupos=()=>[...new Set(S.ejercicios.map(e=>e.grupo).filter(Boolean))].sort
 function listaEj(){
   const q=filtro.toLowerCase();
   const l=S.ejercicios.filter(e=>(!fgrupo||e.grupo===fgrupo)&&(!fmat||e.material===fmat)&&(!fvid||(fvid==='si')===!!e.url)&&(!forig||(forig==='fav'?!!e.fav:(forig==='bib')===!!e.bib))&&(!q||(e.nombre+' '+e.grupo+' '+(e.material||'')+' '+(e.etiquetas||[]).join(' ')).toLowerCase().includes(q)));
-  return l.length?l.map(e=>`<div class="card"><div class="ex"><div data-a="detalle" data-id="${e.id}" style="cursor:pointer"><b>${esc(e.nombre)}</b>${srcTag(e.url)}<br><span class="tag">${esc([e.grupo,e.material,...(e.etiquetas||[])].filter(Boolean).join(' · ')||'Sin grupo')}${e.url?'':' · sin vídeo'}</span></div><div class="row"><button class="ghost sm" data-a="favLista" data-id="${e.id}" aria-label="Favorito" style="${e.fav?'color:var(--acc)':''}">${e.fav?'★':'☆'}</button>${bDet(e.id,'Detalle')}<button class="ghost sm" data-a="editEj" data-id="${e.id}">Editar</button></div></div><div id="pv-${e.id}"></div></div>`).join(''):`<div class="empty">No hay ejercicios que coincidan.</div>`;
+  return l.length?l.map(e=>`<div class="card"><div class="ex"><div data-a="detalle" data-id="${e.id}" style="cursor:pointer"><b>${esc(e.nombre)}</b>${srcTag(e.url)}<br><span class="tag">${esc([e.grupo,e.material,...(e.etiquetas||[])].filter(Boolean).join(' · ')||'Sin grupo')}${e.url?'':' · sin vídeo'}</span></div><div class="row"><button class="ghost sm" ${edita()?'':'hidden'} data-a="favLista" data-id="${e.id}" aria-label="Favorito" style="${e.fav?'color:var(--acc)':''}">${e.fav?'★':'☆'}</button>${bDet(e.id,'Detalle')}<button class="ghost sm" data-a="editEj" data-id="${e.id}">Editar</button></div></div><div id="pv-${e.id}"></div></div>`).join(''):`<div class="empty">No hay ejercicios que coincidan.</div>`;
 }
 
 /* ---- sesión activa ---- */
@@ -326,6 +330,7 @@ function descanso(seg){
   const pinta=()=>{el.textContent=Math.floor(r/60)+':'+String(r%60).padStart(2,'0')};pinta();
   tm=setInterval(()=>{r--;if(r<=0){clearInterval(tm);el.textContent='¡Vamos!';try{navigator.vibrate?.(400)}catch(e){}setTimeout(()=>el.style.display='none',1500)}else pinta()},1000);
 }
+$('cuenta').addEventListener('click',()=>ir('importar'));
 $('timer').addEventListener('click',()=>{clearInterval(tm);$('timer').style.display='none'});
 
 /* ---- diálogos ---- */
@@ -364,6 +369,7 @@ function pintaRutina(){
   <div class="rcampos"><label>Series<input data-r="${i}.series" inputmode="numeric" value="${it.series}"></label><label>Objetivo<input data-r="${i}.reps" value="${esc(it.reps)}" placeholder="10 reps, 30 s…"></label><label>Descanso (s)<input data-r="${i}.desc" inputmode="numeric" value="${it.desc}"></label><label class="ins-ad">Instrucciones<input data-r="${i}.notas" value="${esc(it.notas)}" placeholder="Tempo, carga, RIR…"></label></div></div>`).join('')}<div class="dropzone">Arrastra aquí ejercicios de la biblioteca${r.items.length?'':' o pulsa + para añadirlos'}</div></div></div>
   <div class="rpanel"><h3 style="margin-top:14px">Biblioteca</h3><div class="row"><input id="r-q" class="grow" placeholder="Buscar ejercicio" value="${esc(rq)}"><select id="r-g" style="width:auto">${['',...grupos()].map(g=>`<option ${g===rg?'selected':''} value="${esc(g)}">${g?esc(g):'Todos'}</option>`).join('')}</select></div>
   <div class="row" style="justify-content:space-between;margin:8px 0"><label style="margin:0;display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="r-fav" ${rfav?'checked':''} style="width:22px;min-height:0;height:22px;accent-color:var(--acc)">Solo mis favoritos</label><span class="tag" id="r-cnt"></span></div><p class="muted" style="margin:0 0 6px">Arrastra con ⠿ o pulsa +. ★ marca favoritos.</p><div id="rlib" class="list">${libRutina()}</div></div></div>
+  ${Nube.user&&Nube.rol!=='lector'?`<h3 style="margin-top:18px">Compartir con</h3>${Nube.usuarios.filter(u=>u.rol!=='editor').length?`<div class="row">${Nube.usuarios.filter(u=>u.rol!=='editor').map(u=>`<label style="margin:0;display:flex;gap:6px;align-items:center;font-weight:400" class="card"><input type="checkbox" data-comp="${esc(u.email)}" ${(r.compartida||[]).includes(u.email)?'checked':''} style="width:22px;height:22px;min-height:0;accent-color:var(--acc)">${esc(u.email)}</label>`).join('')}</div>`:'<p class="muted">Añade lectores en Ajustes para poder compartir esta rutina. Los editores ya ven todas.</p>'}`:''}
   <div class="row" style="margin-top:16px;justify-content:space-between"><div class="row"><button class="acc" data-a="guardarRutina">Guardar</button><button class="ghost" data-a="cerrar">Cancelar</button></div>${r.id?`<button class="ghost" data-a="borrarRutina" style="color:var(--acc)">Borrar</button>`:''}</div>`);
   dlg.classList.add('ancho');dlg.scrollTop=top;if($('rlib'))$('rlib').scrollTop=lt;
 }
@@ -401,6 +407,7 @@ dlg.addEventListener('input',e=>{if(e.target.id==='r-q'){rq=e.target.value;$('rl
 dlg.addEventListener('change',e=>{if(e.target.id==='r-g'){rg=e.target.value;$('rlib').innerHTML=libRutina()}if(e.target.id==='r-fav'){rfav=e.target.checked;$('rlib').innerHTML=libRutina()}});
 function leeRutina(){
   if(!borrador)return;const n=$('r-n');if(n)borrador.nombre=n.value;
+  const cb=dlg.querySelectorAll('[data-comp]');if(cb.length)borrador.compartida=[...cb].filter(x=>x.checked).map(x=>x.dataset.comp);
   dlg.querySelectorAll('[data-r]').forEach(i=>{const[k,f]=i.dataset.r.split('.');let v=i.value;if(f==='series'||f==='desc')v=Math.max(+v||0,f==='series'?1:0);borrador.items[k][f]=v});
 }
 
@@ -435,6 +442,11 @@ document.addEventListener('click',async e=>{
     editRutina(){formRutina(S.rutinas.find(r=>r.id===id))},
     dupRutina(){const r=S.rutinas.find(r=>r.id===id);S.rutinas.push({...JSON.parse(JSON.stringify(r)),id:uid(),nombre:r.nombre+' (copia)'});save();render()},
     detalle(){detalle(id)},
+    entrar(){Nube.entrar()},
+    salir(){Nube.salir()},
+    addUser(){Nube.usuario($('u-mail').value,$('u-rol').value);$('u-mail').value=''},
+    rolUser(){Nube.usuario(id,b.dataset.rol)},
+    delUser(){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='¿Seguro?';return}Nube.quitarUsuario(id)},
     cerrarDet(){$('det').close()},
     editDesdeDet(){$('det').close();if(borrador){toast('Guarda o cierra la rutina para editar el ejercicio');return}formEj(exById(id))},
     sustituir(){leeRutina();rsust=rsust===i?null:i;pintaRutina();if(rsust!=null)toast('Elige en la biblioteca el ejercicio que lo sustituye (pulsa +)')},
@@ -464,57 +476,80 @@ document.addEventListener('input',e=>{
     if(f==='ok'&&t.checked)descanso(+S.activa.items[i].desc||60)}
 });
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='fg')fgrupo=t.value;else if(t.id==='fm')fmat=t.value;else if(t.id==='fv')fvid=t.value;else if(t.id==='fo')forig=t.value;else return;$('exl').innerHTML=listaEj()});
-/* ---- sincronización con Google Drive (carpeta privada de la app) ---- */
-function fusion(L,R){
-  const del={...(L.borrados||{})};for(const k in R.borrados||{})del[k]=Math.max(del[k]||0,R.borrados[k]);
-  const out={...L,borrados:del,bib:L.bib||R.bib,harbiz:L.harbiz||R.harbiz,v2:1,mod:Math.max(L.mod||0,R.mod||0)};
-  for(const c of COL){const m=new Map();for(const r of [...(L[c]||[]),...(R[c]||[])]){const o=m.get(r.id);if(!o||(r.t||0)>(o.t||0))m.set(r.id,r)}
-    out[c]=[...m.values()].filter(r=>!(del[r.id]>=(r.t||0)))}
-  out.sesiones.sort((a,b)=>(a.fecha>b.fecha)-(a.fecha<b.fecha));
-  return out;
-}
-const Sync={
-  tok:null,exp:0,fid:null,cliente:null,t:null,ocupado:false,
-  activo(){return !!GOOGLE_CLIENT_ID&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host)},
-  estado(txt){const b=$('sync');b.style.display='';b.textContent=txt},
-  init(){
-    if(!this.activo())return;
-    try{const g=JSON.parse(localStorage.getItem(KEY+'.g')||'{}');if(g.exp>Date.now()+60000){this.tok=g.tok;this.exp=g.exp}this.fid=g.fid||null;this.hubo=!!g.hubo}catch(e){}
-    this.estado(this.hubo?'Sincronizar':'Conectar Google Drive');
-    $('sync').addEventListener('click',()=>this.conectar());
-    const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;
-    sc.onload=()=>{this.cliente=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:'https://www.googleapis.com/auth/drive.appdata',
-      callback:r=>{if(r.error){this.estado('Conectar Google Drive');return toast('No se pudo conectar con Google')}
-        this.tok=r.access_token;this.exp=Date.now()+(r.expires_in-60)*1000;this.hubo=true;this.guarda();this.sync()}})};
-    document.head.appendChild(sc);
-    if(this.tok)this.sync();
-    addEventListener('visibilitychange',()=>{if(!document.hidden)this.sync()});
-  },
-  guarda(){try{localStorage.setItem(KEY+'.g',JSON.stringify({tok:this.tok,exp:this.exp,fid:this.fid,hubo:this.hubo}))}catch(e){}},
-  conectar(){if(!this.cliente)return toast('Cargando Google, prueba en unos segundos');this.cliente.requestAccessToken({prompt:this.hubo?'':'consent'})},
-  pronto(){if(!this.activo())return;clearTimeout(this.t);this.t=setTimeout(()=>this.sync(),2500)},
-  async api(url,o={}){const r=await fetch(url,{...o,headers:{...(o.headers||{}),Authorization:'Bearer '+this.tok}});if(r.status===401){this.tok=null;throw 'auth'}if(!r.ok)throw 'http '+r.status;return r},
-  async sync(){
-    if(!this.activo()||this.ocupado)return;
-    if(!this.tok||Date.now()>this.exp){this.tok=null;this.estado('Sincronizar');return}
-    this.ocupado=true;this.estado('Sincronizando…');
+/* ---- cuentas y datos compartidos con Firebase ---- */
+const edita=()=>!Nube.user||Nube.rol!=='lector';
+const Nube={
+  user:null,mail:'',rol:null,usuarios:[],sinAcceso:false,f:null,db:null,auth:null,subs:[],
+  activo(){return !!FIREBASE.apiKey&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host)},
+  boton(){const b=$('cuenta');if(!this.activo())return;b.style.display='';b.textContent=this.user?(this.user.displayName||this.mail).split(/[ @]/)[0]:'Entrar'},
+  async init(){
+    if(!this.activo())return;this.boton();
+    const V='10.12.2',G='https://www.gstatic.com/firebasejs/'+V+'/';
     try{
-      const D='https://www.googleapis.com/drive/v3/files',U='https://www.googleapis.com/upload/drive/v3/files';
-      if(!this.fid){const l=await (await this.api(D+'?spaces=appDataFolder&fields=files(id)&q='+encodeURIComponent("name='mi-entreno.json'"))).json();this.fid=l.files?.[0]?.id||null}
-      if(this.fid){const rem=await (await this.api(D+'/'+this.fid+'?alt=media')).json();const loc=S.activa;S=fusion(S,rem);S.activa=loc;save(true);render()}
-      const cuerpo=JSON.stringify({...S,activa:null});
-      if(this.fid)await this.api(U+'/'+this.fid+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:cuerpo});
-      else{const fd=new FormData();fd.append('metadata',new Blob([JSON.stringify({name:'mi-entreno.json',parents:['appDataFolder']})],{type:'application/json'}));fd.append('file',new Blob([cuerpo],{type:'application/json'}));
-        const r=await (await this.api(U+'?uploadType=multipart&fields=id',{method:'POST',body:fd})).json();this.fid=r.id}
-      this.guarda();const d=new Date();this.estado('Sincronizado '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'));
-    }catch(e){this.estado(e==='auth'?'Sincronizar':'Error al sincronizar');if(e!=='auth')console.warn(e)}
-    this.ocupado=false;
-  }
+      const[app,au,fs]=self.__fbPrueba||await Promise.all(['firebase-app','firebase-auth','firebase-firestore'].map(m=>import(G+m+'.js')));
+      this.f={...au,...fs};const a=app.initializeApp(FIREBASE);
+      this.auth=au.getAuth(a);
+      try{this.db=fs.initializeFirestore(a,{localCache:fs.persistentLocalCache({tabManager:fs.persistentMultipleTabManager()})})}catch(e){this.db=fs.getFirestore(a)}
+      au.onAuthStateChanged(this.auth,u=>this.cambio(u));
+    }catch(e){console.warn(e);toast('No se pudo conectar con el servidor')}
+  },
+  entrar(){if(!this.auth)return toast('Conectando, prueba en unos segundos');this.f.signInWithPopup(this.auth,new this.f.GoogleAuthProvider()).catch(e=>{if(e.code!=='auth/popup-closed-by-user')toast('No se pudo entrar: '+e.code)})},
+  salir(){this.f&&this.f.signOut(this.auth)},
+  async cambio(u){
+    const F=this.f,db=this.db;
+    this.subs.forEach(x=>x());this.subs=[];this.user=u;this.rol=null;this.sinAcceso=false;
+    if(!u){if(CLAVE!==KEY){try{localStorage.removeItem(KEY+'.modo')}catch(e){}location.reload()}this.boton();render();return}
+    this.mail=(u.email||'').toLowerCase();this.boton();
+    try{
+      const ca=F.doc(db,'config','admin');let adm=await F.getDoc(ca),nuevo=false;
+      if(!adm.exists()){await F.setDoc(ca,{email:this.mail});nuevo=true;adm=await F.getDoc(ca)}
+      if(adm.data().email===this.mail)this.rol='admin';
+      else{const p=await F.getDoc(F.doc(db,'usuarios',this.mail));if(p.exists())this.rol=p.data().rol==='editor'?'editor':'lector'}
+      if(!this.rol){this.sinAcceso=true;render();toast('Tu cuenta aún no tiene acceso');return}
+      if(this.rol==='admin'){const v=await F.getDocs(F.query(F.collection(db,'ejercicios'),F.limit(1)));if(v.empty)await this.subirLocal()}
+      if(CLAVE===KEY){try{localStorage.setItem(KEY+'.modo','nube')}catch(e){}CLAVE=KEY+'.nube';try{S=JSON.parse(localStorage.getItem(CLAVE))||nubeVacio()}catch(e){S=nubeVacio()}prev=foto();}
+      const oye=(c,q)=>this.subs.push(F.onSnapshot(q,sn=>{const arr=sn.docs.map(d=>d.data());if(c==='sesiones')arr.sort((a,b)=>(a.fecha>b.fecha)-(a.fecha<b.fecha));
+        if(c==='usuarios'){this.usuarios=arr;if(vista==='importar')render();return}
+        if(JSON.stringify(arr)===JSON.stringify(S[c]))return;S[c]=arr;save(true);if(!$('dlg').open)render()},e=>console.warn(c,e)));
+      oye('ejercicios',F.collection(db,'ejercicios'));
+      oye('rutinas',this.rol==='lector'?F.query(F.collection(db,'rutinas'),F.where('compartida','array-contains',this.mail)):F.collection(db,'rutinas'));
+      oye('sesiones',F.query(F.collection(db,'sesiones'),F.where('de','==',this.mail)));
+      if(this.rol!=='lector')oye('usuarios',F.collection(db,'usuarios'));
+      render();toast(nuevo?'Eres el administrador. Tus datos se han subido a la nube':'Sesión iniciada');
+    }catch(e){console.warn(e);toast('Error al cargar tus datos: '+(e.code||e))}
+  },
+  limpio(c,r){const x=JSON.parse(JSON.stringify(r));if(c==='sesiones')x.de=x.de||this.mail;if(c==='rutinas')x.compartida=x.compartida||[];return x},
+  async subirLocal(){
+    let L;try{L=JSON.parse(localStorage.getItem(KEY))}catch(e){}L=L||S;const F=this.f,ops=[];
+    for(const c of COL)for(const r of L[c]||[])ops.push([c,r]);
+    for(let i=0;i<ops.length;i+=400){const b=F.writeBatch(this.db);for(const[c,r]of ops.slice(i,i+400))b.set(F.doc(this.db,c,r.id),this.limpio(c,r));await b.commit()}
+  },
+  escribir(cambios,borr){
+    if(!this.user||!this.rol)return;const F=this.f,db=this.db;
+    const ok=c=>c==='sesiones'||this.rol!=='lector';
+    for(const[c,r]of cambios)if(ok(c))F.setDoc(F.doc(db,c,r.id),this.limpio(c,r)).catch(e=>toast('No se pudo guardar: '+e.code));
+    for(const[c,id]of borr)if(ok(c))F.deleteDoc(F.doc(db,c,id)).catch(e=>toast('No se pudo borrar: '+e.code));
+  },
+  async usuario(mail,rol){mail=mail.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail))return toast('Escribe un correo válido');
+    try{await this.f.setDoc(this.f.doc(this.db,'usuarios',mail),{email:mail,rol});toast(mail+' ahora es '+(rol==='editor'?'editor':'lector'))}catch(e){toast('No se pudo guardar: '+e.code)}},
+  async quitarUsuario(mail){try{await this.f.deleteDoc(this.f.doc(this.db,'usuarios',mail));toast('Acceso retirado a '+mail)}catch(e){toast('No se pudo: '+e.code)}}
 };
-if(!/github\.io$/.test(location.host)&&location.protocol!=='file:')$('aviso').style.display='block';
+function cuentaHTML(){
+  if(!Nube.activo())return `<h2>Cuenta</h2><p class="muted">Las cuentas de usuario aún no están configuradas. Cuando lo estén podrás entrar con Google, compartir rutinas y dar permisos de edición.</p>`;
+  if(!Nube.user)return `<h2>Cuenta</h2><p>Entra con tu cuenta de Google para ver tus rutinas en todos tus dispositivos y compartirlas.</p><button class="acc" data-a="entrar">Entrar con Google</button>`;
+  const R={admin:'Administrador',editor:'Editor: puede ver y editar todo',lector:'Lector: ve las rutinas que le compartes y apunta sus entrenos'};
+  let h=`<h2>Cuenta</h2><div class="card"><b>${esc(Nube.mail)}</b><br><span class="tag">${Nube.sinAcceso?'Sin acceso: pide al administrador que te añada con este correo.':esc(R[Nube.rol]||'')}</span><div style="margin-top:10px"><button class="ghost" data-a="salir">Salir</button></div></div>`;
+  if(Nube.rol==='admin'){
+    const u=[...Nube.usuarios].sort((a,b)=>a.email.localeCompare(b.email));
+    h+=`<h2 style="margin-top:24px">Usuarios</h2><p class="muted">Añade el correo de Google de cada persona. <b>Lector</b>: ve solo las rutinas que le compartas y registra sus entrenos. <b>Editor</b>: además puede crear y editar ejercicios y rutinas.</p>
+    <div class="row"><input id="u-mail" class="grow" type="email" placeholder="correo@gmail.com" autocomplete="off"><select id="u-rol" style="width:auto"><option value="lector">Lector</option><option value="editor">Editor</option></select><button class="acc" data-a="addUser">Añadir</button></div>
+    <div class="list" style="margin-top:12px">${u.length?u.map(x=>`<div class="card ex"><div><b>${esc(x.email)}</b><br><span class="tag">${x.rol==='editor'?'Editor':'Lector'} · ${S.rutinas.filter(r=>(r.compartida||[]).includes(x.email)).length} rutinas compartidas</span></div><div class="row"><button class="ghost sm" data-a="rolUser" data-id="${esc(x.email)}" data-rol="${x.rol==='editor'?'lector':'editor'}">Hacer ${x.rol==='editor'?'lector':'editor'}</button><button class="ghost sm" data-a="delUser" data-id="${esc(x.email)}" style="color:var(--acc)">Quitar</button></div></div>`).join(''):'<div class="empty">Todavía no has añadido a nadie.</div>'}</div>`;
+  }
+  return h;
+}
 ir('entrenar');
-Sync.init();
-if(!S.harbiz)fetch('mis-ejercicios.json').then(r=>r.ok?r.json():Promise.reject()).then(l=>{
+Nube.init();
+if(!S.harbiz&&CLAVE===KEY)fetch('mis-ejercicios.json').then(r=>r.ok?r.json():Promise.reject()).then(l=>{
   const ya=new Set(S.ejercicios.map(e=>e.nombre.toLowerCase()+'|'+(e.url||'')));
   for(const x of l){const k=x.nombre.toLowerCase()+'|'+(x.url||'');if(ya.has(k))continue;ya.add(k);
     const e={nombre:x.nombre,grupo:'',material:'',url:x.url||'',notas:x.notas||'',etiquetas:x.etiquetas||[],origen:'Harbiz'};e.id=hid(e);if(!exById(e.id)&&!(S.borrados||{})[e.id])S.ejercicios.push(e)}

@@ -327,7 +327,11 @@ function verPropuesta(d){
   <div class="row" style="margin-top:14px;position:sticky;bottom:0;background:var(--bg);padding:8px 0"><button class="acc" data-a="addProp">Añadir los marcados</button><button class="ghost" data-a="cerrar">Cancelar</button></div>`);
   dlg.classList.add('ancho');
 }
-function importaFotos(F){let n=0;const no=[];for(const[k,f]of Object.entries(F)){const l=S.ejercicios.filter(e=>normN(e.nombre)===k);if(!l.length){no.push(k);continue}for(const e of l){e.foto=f[0]||'';e.foto2=f[1]||'';n++}}save();render();toast(n+' ejercicios con foto'+(no.length?' · '+no.length+' sin coincidencia':''))}
+function importaFotos(F){const sl=x=>normN(x).replace(/[^a-z0-9ñ]/g,'');let n=0;const no=[];
+  for(const[k,f]of Object.entries(F)){let l=S.ejercicios.filter(e=>normN(e.nombre)===k);if(!l.length)l=S.ejercicios.filter(e=>sl(e.nombre)===sl(k));if(!l.length){const c=S.ejercicios.filter(e=>{const a=sl(e.nombre),b=sl(k);return a.length>8&&b.length>8&&(a.startsWith(b)||b.startsWith(a))});if(c.length===1)l=c}
+    if(!l.length){no.push(k);continue}for(const e of l){e.foto=f[0]||'';e.foto2=f[1]||'';n++}}
+  save();render();
+  abrir(`<h2>Fotos importadas</h2><p><b>${n}</b> ejercicios tienen ya su foto.</p>${no.length?`<p>Estas fotos no encontraron su ejercicio, seguramente porque le cambiaste el nombre o lo borraste. Ponlas a mano desde Editar, o dime a qué ejercicio va cada una:</p><ul>${no.map(k=>`<li>${esc(k)}</li>`).join('')}</ul>`:'<p class="muted">Todas las fotos encontraron su ejercicio.</p>'}<div class="row" style="margin-top:12px"><button class="acc" data-a="cerrar">Entendido</button></div>`)}
 function limpiaNombres(){let n=0;for(const e of S.ejercicios)if(/^BICICLETA ESTÁTICA entrada en calor$/i.test(e.nombre)){e.nombre='BICICLETA ESTÁTICA';n++}if(n&&edita())save()}
 function render(){limpiaNombres();const nu=$('nav-usu');if(nu)nu.hidden=!!(Nube.user&&Nube.rol==='lector');if(vista==='usuarios'&&Nube.user&&Nube.rol==='lector')vista='rutinas';$('view').innerHTML=V[vista]();}
 

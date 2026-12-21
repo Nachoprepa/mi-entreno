@@ -19,14 +19,15 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 .btn.ghost{background:var(--card);color:var(--ink)}.btn.sm{min-height:36px;padding:6px 10px;font-size:14px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(130px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 h1,h2,h3{font-weight:800;line-height:1.05;margin:0 0 12px}
 h1{font-size:clamp(32px,7vw,48px)}h2{font-size:26px}h3{font-size:19px}
 header{background:var(--head);color:#fff;padding:22px 16px 18px}
 header p{margin:4px 0 0;opacity:.9}
 main{max-width:900px;margin:0 auto;padding:18px 16px}
-nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--card);border-top:2px solid var(--verde);padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:5;box-shadow:0 -4px 14px #0000001a}
-nav button{min-width:0;background:var(--bg);border:1.5px solid var(--line);border-radius:11px;color:var(--ink);font:700 14.5px Archivo,sans-serif;padding:6px 2px;min-height:42px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;background:var(--card);border-top:2px solid var(--verde);padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:5;box-shadow:0 -4px 14px #0000001a}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:1 0 auto;scroll-snap-align:center;background:var(--bg);border:1.5px solid var(--line);border-radius:11px;color:var(--ink);font:700 16px Archivo,sans-serif;padding:8px 14px;min-height:46px;cursor:pointer;white-space:nowrap}
 nav button.on{background:var(--verde);border-color:var(--verde);color:#fff}
 button,.btn{font:600 15px Archivo,sans-serif;border-radius:10px;border:0;padding:11px 16px;min-height:44px;cursor:pointer;background:var(--ink);color:var(--bg);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 button.acc{background:var(--acc);color:#fff}button.ghost{background:var(--card);color:var(--ink)}button.sm{min-height:36px;padding:6px 10px;font-size:14px}
@@ -289,7 +290,7 @@ function detalle(id){
 }
 /* ---- navegación ---- */
 let vista='rutinas';
-function ir(v){vista=v;document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('on',b.dataset.v===v);});render();scrollTo(0,0)}
+function ir(v){vista=v;document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('on',b.dataset.v===v);if(b.dataset.v===v&&b.scrollIntoView)try{b.scrollIntoView({inline:'nearest',block:'nearest'})}catch(e){}});render();scrollTo(0,0)}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ir(b.dataset.v)});
 const normN=x=>String(x||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
 function importaFotos(F){let n=0;const no=[];for(const[k,f]of Object.entries(F)){const l=S.ejercicios.filter(e=>normN(e.nombre)===k);if(!l.length){no.push(k);continue}for(const e of l){e.foto=f[0]||'';e.foto2=f[1]||'';n++}}save();render();toast(n+' ejercicios con foto'+(no.length?' · '+no.length+' sin coincidencia':''))}

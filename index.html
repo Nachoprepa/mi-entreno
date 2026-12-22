@@ -119,6 +119,7 @@ label.boton{display:inline-flex;align-items:center;cursor:pointer;border:1.5px s
 .cal-m{display:flex;gap:2px;flex-wrap:wrap;justify-content:center}.cal-m i{width:8px;height:8px;border-radius:50%;display:inline-block}
 .cal-m i.ok{background:#2e9e5b}.cal-m i.no{background:#c2410c}.cal-m i.pen{background:#9aa8a2}.cal-m i.ext{background:#3b82c4}
 .plan-hoy{box-shadow:0 0 0 2px var(--acc)}
+body.solo{padding-bottom:24px}
 </style>
 </head>
 <body>
@@ -320,7 +321,7 @@ function detalle(id){
 }
 /* ---- navegación ---- */
 let vista='rutinas';
-function ir(v){vista=v;document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('on',b.dataset.v===v);if(b.dataset.v===v&&b.scrollIntoView)try{b.scrollIntoView({inline:'nearest',block:'nearest'})}catch(e){}});render();scrollTo(0,0)}
+function ir(v){if(soloEntrenar())v='entrenar';vista=v;document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('on',b.dataset.v===v);if(b.dataset.v===v&&b.scrollIntoView)try{b.scrollIntoView({inline:'nearest',block:'nearest'})}catch(e){}});render();scrollTo(0,0)}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ir(b.dataset.v)});
 const normN=x=>String(x||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
 let propuesta=null;
@@ -340,16 +341,18 @@ function importaFotos(F){const sl=x=>normN(x).replace(/[^a-z0-9ñ]/g,'');let n=0
   save();render();
   abrir(`<h2>Fotos importadas</h2><p><b>${n}</b> ejercicios tienen ya su foto.</p>${no.length?`<p>Estas fotos no encontraron su ejercicio, seguramente porque le cambiaste el nombre o lo borraste. Ponlas a mano desde Editar, o dime a qué ejercicio va cada una:</p><ul>${no.map(k=>`<li>${esc(k)}</li>`).join('')}</ul>`:'<p class="muted">Todas las fotos encontraron su ejercicio.</p>'}<div class="row" style="margin-top:12px"><button class="acc" data-a="cerrar">Entendido</button></div>`)}
 function limpiaNombres(){let n=0;for(const e of S.ejercicios)if(/^BICICLETA ESTÁTICA entrada en calor$/i.test(e.nombre)){e.nombre='BICICLETA ESTÁTICA';n++}if(n&&edita())save()}
-function render(){limpiaNombres();const nu=$('nav-usu');if(nu)nu.hidden=!!(Nube.user&&Nube.rol==='lector');if(vista==='usuarios'&&Nube.user&&Nube.rol==='lector')vista='rutinas';$('view').innerHTML=V[vista]();}
+const soloEntrenar=()=>!!(Nube.user&&(Nube.rol==='lector'||Nube.sinAcceso));
+function render(){limpiaNombres();const solo=soloEntrenar();$('nav').hidden=solo;document.body.classList.toggle('solo',solo);if(solo)vista='entrenar';const nu=$('nav-usu');if(nu)nu.hidden=!!(Nube.user&&Nube.rol==='lector');if(vista==='usuarios'&&Nube.user&&Nube.rol==='lector')vista='rutinas';$('view').innerHTML=V[vista]();}
 
 const V={
 entrenar(){
   if(S.activa)return sesionActiva();
   const r=S.rutinas,mio=Nube.user?planDe(Nube.mail):[],hs=hoy(),d7=isoD(new Date(Date.now()+7*864e5)),a7=isoD(new Date(Date.now()-7*864e5));
   const prox=mio.filter(p=>p.d>=a7&&p.d<=d7).sort((a,b)=>(a.d>b.d)-(a.d<b.d));
+  const cuenta=soloEntrenar()?`<div class="card" style="margin-top:28px"><span class="tag">Has entrado como</span><br><b>${esc(Nube.mail)}</b>${Nube.sinAcceso?'<p class="aviso" style="margin:8px 0 0">Tu entrenador aún no te ha dado acceso con este correo. Pídeselo y vuelve a abrir la app.</p>':''}<div style="margin-top:10px"><button class="ghost sm" data-a="salir">Salir</button></div></div>`:'';
   return (mio.length?`<h2>Tu plan</h2><div class="list">${prox.length?prox.map(p=>{const ok=hechaPlan(p.r,p.d,Nube.mail);return `<div class="card ex${p.d===hs?' plan-hoy':''}"><div><b>${p.d===hs?'Hoy':esc(fechaTxt(p.d))}</b> · ${esc(p.r.nombre)}<br><span class="tag" style="color:${ok?'#2e9e5b':p.d<hs?'#c2410c':'var(--mut)'};font-weight:600">${ok?'✓ Hecha':p.d<hs?'No hecha':'Pendiente'}</span></div>${!ok&&p.d>=hs?`<button class="acc" data-a="empezar" data-id="${p.r.id}">Empezar</button>`:''}</div>`}).join(''):'<p class="muted">No tienes nada planificado esta semana.</p>'}</div>
   <details class="card" style="margin:10px 0 18px"><summary><b>Ver calendario</b></summary><div id="calmio">${calendario(Nube.mail,false)}</div></details>`:'')+`<h2>Empezar entreno</h2>`+(r.length?`<div class="list">${r.map(x=>`<div class="card ex"><div><h3>${esc(x.nombre)}</h3><span class="tag">${x.items.length} ejercicios</span></div><button class="acc" data-a="empezar" data-id="${x.id}">Empezar</button></div>`).join('')}</div>`:`<div class="empty">Aún no tienes sesiones. Crea una en <b>Sesiones</b>.</div>`)
-  +(S.sesiones.length?`<h2 style="margin-top:24px">Últimos entrenos</h2>`+S.sesiones.slice(-5).reverse().map(s=>`<div class="card"><b>${esc(s.rutina)}</b> <span class="tag">· ${esc(s.fecha)} · ${srpeTxt(s)?srpeTxt(s)+' · ':''}${s.items.reduce((n,i)=>n+i.sets.filter(x=>x.ok).length,0)} series hechas</span></div>`).join(''):'');
+  +(S.sesiones.length?`<h2 style="margin-top:24px">Últimos entrenos</h2>`+S.sesiones.slice(-5).reverse().map(s=>`<div class="card"><b>${esc(s.rutina)}</b> <span class="tag">· ${esc(s.fecha)} · ${srpeTxt(s)?srpeTxt(s)+' · ':''}${s.items.reduce((n,i)=>n+i.sets.filter(x=>x.ok).length,0)} series hechas</span></div>`).join(''):'')+cuenta;
 },
 rutinas(){
   return `<div class="row" style="justify-content:space-between"><h2>Sesiones</h2>${edita()?'<div class="row"><button class="acc" data-a="nuevaRutina">Nueva sesión (5 bloques)</button><button class="ghost" data-a="rutinaVacia">En blanco</button></div>':''}</div>`

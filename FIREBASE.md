@@ -25,9 +25,9 @@ Unos 10 minutos. Todo se hace en el navegador con tu cuenta de Google. El plan g
 2. Borra lo que haya, pega todo el contenido de [firestore.rules](firestore.rules) y pulsa **Publicar**.
 
 ## 6. Primer acceso
-Cuando Claude ponga tu configuración en la app, abre https://nachoprepa.github.io/mi-entreno/, ve a **Ajustes → Entrar con Google** y entra **tú primero**: la primera cuenta que entra queda como administrador, y tus ejercicios y rutinas se suben a la nube.
+Cuando Claude ponga tu configuración en la app, abre https://nachoprepa.github.io/mi-entreno/, pulsa **Entrar → Entrar con Google** y entra **tú primero**: la primera cuenta que entra queda como administrador, y tus ejercicios y rutinas se suben a la nube.
 
-Después, en **Ajustes → Usuarios**, añade el correo de Google de cada persona:
+Después, en **Ajustes → Usuarios**, añade el correo de cada persona, sea de Google o no:
 - **Lector**: ve las rutinas que le compartas y apunta sus entrenos.
 - **Editor**: además puede crear y editar ejercicios y rutinas.
 
@@ -35,3 +35,11 @@ Para compartir una rutina con un lector: edita la rutina y marca su correo en **
 
 ## 7. Activar «Cómo llega hoy» (opcional)
 Necesita las reglas del paso 5 en su última versión. En **Ajustes → Cómo llega hoy**, escribe tu nombre y un contacto y pulsa **Activar**. La app pide permiso a cada deportista antes de preguntarle nada; quien dice que no entrena igual.
+
+## 8. Entrar con correo y contraseña (opcional)
+Haz los pasos **en este orden**. Con las reglas antiguas, alguien podría registrarse con el correo de otra persona y ver sus datos.
+1. Publica la última versión de [firestore.rules](firestore.rules), como en el paso 5.
+2. Cierra la app, vuelve a abrirla y entra en **Ajustes**. Si sale el aviso «Falta publicar las reglas nuevas», no sigas: repite el paso anterior.
+3. En **Authentication → Método de inicio de sesión → Agregar proveedor nuevo → Correo electrónico/contraseña**, activa solo la primera opción (no «Vínculo del correo electrónico») y pulsa **Guardar**.
+
+La primera vez, cada persona pulsa **Crear mi contraseña** y la elige desde un enlace que le llega al correo. Si la olvida, hace lo mismo. Con Google se sigue entrando igual. Los datos van unidos al correo, así que cambiar de forma de entrar no borra nada.

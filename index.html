@@ -477,7 +477,7 @@ function importaFotos(F){const sl=x=>normN(x).replace(/[^a-z0-9ñ]/g,'');let n=0
 /* Vídeos públicos que YouTube ya no tiene: se cambian por otro también en las bibliotecas ya guardadas. */
 const CAIDOS={FMpwElqKC6Q:'fqsTgdTPRQU','6-a_G1_2GoI':'cV9ylFjgJtI'};
 function limpiaNombres(){let n=0;for(const e of S.ejercicios){const c=e.bib&&CAIDOS[video(e.url)?.id];if(c){e.url='https://www.youtube.com/watch?v='+c;n++}}for(const e of S.ejercicios)if(/^BICICLETA ESTÁTICA entrada en calor$/i.test(e.nombre)){e.nombre='BICICLETA ESTÁTICA';n++}if(n&&edita())save()}
-const SOLO=['entrenar','progreso'];const soloEntrenar=()=>!!(Nube.user&&(Nube.rol==='lector'||Nube.sinAcceso));
+const SOLO=['entrenar','progreso'];const soloEntrenar=()=>!!(Nube.user&&(Nube.rol==='lector'||Nube.sinAcceso||Nube.sinConfirmar));
 function render(){limpiaNombres();const solo=soloEntrenar();document.querySelectorAll('nav button').forEach(b=>{if(b.id!=='nav-usu')b.hidden=solo&&!SOLO.includes(b.dataset.v)});if(solo&&!SOLO.includes(vista))vista='entrenar';document.querySelector('nav [data-v=entrenar] .nt').textContent=solo?'Inicio':'Entrenar';if(solo)document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===vista));const nu=$('nav-usu');if(nu)nu.hidden=solo||!!(Nube.user&&Nube.rol==='lector');if(vista==='usuarios'&&Nube.user&&Nube.rol==='lector')vista='rutinas';$('view').innerHTML=V[vista]();if(vista==='ejercicios')pintaLista();}
 
 const V={
@@ -485,8 +485,9 @@ entrenar(){
   if(S.activa)return sesionActiva();
   const r=S.rutinas,mio=Nube.user?planDe(Nube.mail):[],hs=hoy(),d7=isoD(new Date(Date.now()+7*864e5)),a7=isoD(lunes(hs));
   const prox=mio.filter(p=>p.d>=a7&&p.d<=d7).sort((a,b)=>(a.d>b.d)-(a.d<b.d));
-  const solo=soloEntrenar(),cuenta=solo?`<div class="card" style="margin-top:28px"><span class="tag">Has entrado como</span><br><b>${esc(Nube.mail)}</b><div style="margin-top:10px"><button class="ghost sm" data-a="salir">Salir</button></div></div>`:'';
+  const solo=soloEntrenar(),cuenta=solo?`<div class="card" style="margin-top:28px"><span class="tag">Has entrado como</span><br><b>${esc(Nube.mail)}</b><div style="margin-top:10px"><button class="ghost sm" data-a="salir">Salir</button>${instalada()?'':' <button class="ghost sm" data-a="instalar">Poner en la pantalla de inicio</button>'}</div></div>`:'';
   const hola=solo?`<p class="hola">Hola${Nube.user.displayName?', '+esc(Nube.user.displayName.split(' ')[0]):''}</p>`:'';
+  if(Nube.sinConfirmar)return hola+`<div class="hero"><p class="et">Falta un paso</p><h2>Confirma tu correo</h2><p>Así nadie más puede entrar con él. Te enviamos un enlace: ábrelo y vuelve aquí. Si no lo ves, mira en el correo no deseado.</p><button class="acc" data-a="confirmaMail">Enviarme el enlace</button></div><button class="ghost" data-a="yaConfirme">Ya lo he confirmado</button>`+cuenta;
   if(Nube.sinAcceso)return hola+`<div class="hero"><p class="et">Falta un paso</p><h2>Pide acceso a tu entrenador</h2><p>Todavía no te ha dado acceso con este correo. Cuando lo haga, vuelve a abrir la app.</p></div>`+cuenta;
   const meta=x=>`${x.items.length} ejercicios${x.bloques?' · '+BLQ.filter(b=>x.items.some(i=>i.bloque===b.id)).length+' bloques':''}`;
   const deHoy=mio.filter(p=>p.d===hs),toca=deHoy.find(p=>!hechaPlan(p.r,hs,Nube.mail)),sig=mio.filter(p=>p.d>hs).sort((a,b)=>(a.d>b.d)-(a.d<b.d))[0];
@@ -530,7 +531,7 @@ progreso(){
     return `<div class="card"><h3>${esc(exById(id)?.nombre||'(borrado)')}</h3><p class="muted" style="margin:0 0 8px">Mejor peso: <b>${Math.max(...pts.map(p=>p.kg)).toLocaleString('es-ES')} kg</b></p><div class="bars">${pts.map(p=>`<span>${esc(p.f.slice(8)+'/'+p.f.slice(5,7))}</span><div><div class="bar" style="width:${Math.max(p.kg/max*100,12)}%">${p.kg.toLocaleString('es-ES')} kg · ${p.reps} reps</div></div>`).join('')}</div></div>`}).join('');
 },
 usuarios(){
-  if(!Nube.user)return `<h2>Usuarios</h2><div class="empty">Para ver a tus usuarios y lo que les has asignado, entra con tu cuenta de Google en Ajustes.</div>`;
+  if(!Nube.user)return `<h2>Usuarios</h2><div class="empty">Para ver a tus usuarios y lo que les has asignado, entra con tu cuenta en Ajustes.</div>`;
   const u=[...Nube.usuarios].filter(x=>x.rol!=='editor').sort((a,b)=>a.email.localeCompare(b.email)),ed=Nube.usuarios.filter(x=>x.rol==='editor');
   const tit=r=>r.bloques?BLQ.filter(b=>r.items.some(it=>it.bloque===b.id)).length+' bloques · ':'';
   return `<h2>Usuarios</h2><p class="muted">Todas las sesiones que has asignado a cada usuario. Para añadir o quitar usuarios ve a Ajustes.</p>
@@ -1211,6 +1212,10 @@ document.addEventListener('click',async e=>{
     quitaFil(){FIL.find(([k])=>k===id)[2]('');$(id).value='';pintaLista()},
     limpiaFil(){for(const[k,,pon]of FIL){pon('');$(k).value=''}pintaLista()},
     entrar(){Nube.entrar()},
+    modoAcc(){const c=$('acc-mail');if(c)acceso.mail=c.value.trim();acceso.modo=id;render();$(acceso.mail&&id==='entrar'?'acc-pass':'acc-mail')?.focus()},
+    confirmaMail(){Nube.confirmaMail()},
+    yaConfirme(){Nube.compruebaMail()},
+    instalar(){guiaInstalar()},
     salir(){Nube.salir()},
     okSalir(){const c=$('sal-re');const todo=!c||c.checked;cierra();Nube.fuera(todo)},
     addUser(){Nube.usuario($('u-mail').value,$('u-rol').value);$('u-mail').value=''},
@@ -1304,7 +1309,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.id==='c-ver'){cdep=
 /* ---- cuentas y datos compartidos con Firebase ---- */
 const edita=()=>!Nube.user||Nube.rol!=='lector';
 const Nube={
-  user:null,mail:'',rol:null,usuarios:[],sinAcceso:false,bien:null,reglasB:null,permiso:undefined,permisos:{},todasB:[],f:null,db:null,auth:null,subs:[],
+  user:null,mail:'',rol:null,usuarios:[],sinAcceso:false,sinConfirmar:false,reglasC:null,bien:null,reglasB:null,permiso:undefined,permisos:{},todasB:[],f:null,db:null,auth:null,subs:[],
   activo(){return !!FIREBASE.apiKey&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host)},
   boton(){const b=$('cuenta');if(!this.activo())return;b.style.display='';b.textContent=this.user?(this.user.displayName||this.mail).split(/[ @]/)[0]:'Entrar'},
   async init(){
@@ -1312,16 +1317,39 @@ const Nube={
     const V='10.12.2',G='https://www.gstatic.com/firebasejs/'+V+'/';
     try{
       const[app,au,fs]=self.__fbPrueba||await Promise.all(['firebase-app','firebase-auth','firebase-firestore'].map(m=>import(G+m+'.js')));
-      this.f={...au,...fs};const a=app.initializeApp(FIREBASE);
-      this.auth=au.getAuth(a);
+      this.f={...au,...fs,initializeApp:app.initializeApp,deleteApp:app.deleteApp};const a=app.initializeApp(FIREBASE);
+      this.auth=au.getAuth(a);this.auth.languageCode='es';
       try{this.db=fs.initializeFirestore(a,{localCache:fs.persistentLocalCache({tabManager:fs.persistentMultipleTabManager()})})}catch(e){this.db=fs.getFirestore(a)}
       au.onAuthStateChanged(this.auth,u=>this.cambio(u));
     }catch(e){console.warn(e);this.auth=null;toast('No se pudo conectar con el servidor')}
     this.iniciando=false;
   },
-  reintenta(){if(!this.activo()||navigator.onLine===false)return;if(!this.auth)this.init();else if(this.user&&!this.rol&&!this.sinAcceso&&!this.cargando)this.cambio(this.user)},
+  reintenta(){if(!this.activo()||navigator.onLine===false)return;if(this.sinConfirmar)return this.compruebaMail(true);if(!this.auth)this.init();else if(this.user&&!this.rol&&!this.sinAcceso&&!this.cargando)this.cambio(this.user)},
   conectada(){return CLAVE===KEY||!!(this.user&&this.rol&&navigator.onLine!==false)},
-  entrar(){if(!this.auth)return toast('Conectando, prueba en unos segundos');this.f.signInWithPopup(this.auth,new this.f.GoogleAuthProvider()).catch(e=>{if(e.code!=='auth/popup-closed-by-user')toast('No se pudo entrar: '+e.code)})},
+  entrar(){if(!this.auth)return toast('Conectando, prueba en unos segundos');this.f.signInWithPopup(this.auth,new this.f.GoogleAuthProvider()).catch(e=>{if(!['auth/popup-closed-by-user','auth/cancelled-popup-request'].includes(e.code))toast(txtAcc(e),6000)})},
+  async entrarMail(mail,pass){
+    if(!this.auth)return toast('Conectando, prueba en unos segundos');
+    try{await this.f.signInWithEmailAndPassword(this.auth,mail,pass);acceso={modo:'entrar',mail:''}}catch(e){toast(txtAcc(e),6000)}
+  },
+  /* Crear la contraseña y recuperarla son lo mismo: un enlace al correo. Nadie elige una contraseña sin abrir ese correo,
+     así que registrar antes el correo de otra persona no sirve de nada. La cuenta se crea con una contraseña al azar que no se guarda,
+     en una conexión aparte para no entrar con ella. Si ya existía (también con Google), solo se envía el enlace. */
+  async enlaceMail(mail){
+    if(!this.auth)return toast('Conectando, prueba en unos segundos');
+    const F=this.f;let b=null;
+    try{
+      b=F.initializeApp(FIREBASE,'alta'+Date.now());const x=F.initializeAuth(b,{persistence:F.inMemoryPersistence});
+      const azar=[...crypto.getRandomValues(new Uint8Array(24))].map(n=>n.toString(16).padStart(2,'0')).join('')+'Aa1!';
+      try{await F.createUserWithEmailAndPassword(x,mail,azar)}catch(e){if(e.code!=='auth/email-already-in-use')throw e}
+      await F.sendPasswordResetEmail(this.auth,mail,{url:URL_APP});
+      acceso={modo:'enviado',mail};render();
+    }catch(e){toast(txtAcc(e),6000)}finally{if(b)F.deleteApp(b).catch(()=>{})}
+  },
+  async confirmaMail(){try{await this.f.sendEmailVerification(this.user,{url:URL_APP});toast('Enlace enviado a '+this.mail,5000)}catch(e){toast(txtAcc(e),6000)}},
+  async compruebaMail(callado){
+    const u=this.user;if(!u)return;
+    try{await u.reload();if(!u.emailVerified){if(!callado)toast('Aún no está confirmado. Abre el enlace del correo',5000);return}await u.getIdToken(true);if(this.sinConfirmar)await this.cambio(u)}catch(e){if(!callado)toast(txtAcc(e),6000)}
+  },
   /* Lo que se guardó en este dispositivo antes de entrar con la cuenta y no está en ella. */
   restos(){let L;try{L=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!L)return 0;let n=0;for(const c of COL){const ids=new Set(S[c].map(x=>x.id));for(const x of L[c]||[])if(!ids.has(x.id)&&!x.bib&&x.id!=='r-demo'&&!String(x.id).startsWith('c-'))n++}return n},
   salir(){
@@ -1341,9 +1369,11 @@ const Nube={
   async cambio(u){
     if(this.saliendo)return;
     const F=this.f,db=this.db;
-    this.subs.forEach(x=>x());this.subs=[];this.user=u;this.rol=null;this.sinAcceso=false;this.bien=null;this.reglasB=null;this.permiso=undefined;this.permisos={};this.todasB=[];
+    this.subs.forEach(x=>x());this.subs=[];this.user=u;this.rol=null;this.sinAcceso=false;this.sinConfirmar=false;this.reglasC=null;this.bien=null;this.reglasB=null;this.permiso=undefined;this.permisos={};this.todasB=[];
     if(!u){if(CLAVE!==KEY){try{localStorage.removeItem(KEY+'.modo')}catch(e){}location.reload()}this.boton();render();return}
-    this.mail=(u.email||'').toLowerCase();this.boton();this.cargando=true;
+    this.mail=(u.email||'').toLowerCase();this.boton();
+    if(!u.emailVerified){this.sinConfirmar=true;render();return}
+    this.cargando=true;
     try{
       const ca=F.doc(db,'config','admin');let adm=null,fallo=null,nuevo=false;
       try{adm=await F.getDoc(ca)}catch(e){fallo=e}
@@ -1352,6 +1382,7 @@ const Nube={
       else{const p=await F.getDoc(F.doc(db,'usuarios',this.mail));if(p.exists())this.rol=p.data().rol==='editor'?'editor':'lector';else if(fallo&&fallo.code!=='permission-denied')throw fallo}
       if(!this.rol){this.sinAcceso=true;render();toast('Tu cuenta aún no tiene acceso');return}
       await this.miraReglas();
+      if(this.rol==='admin')try{await F.getDoc(F.doc(db,'config','acceso'));this.reglasC=true}catch(e){if(e.code==='permission-denied')this.reglasC=false}
       if(this.rol==='admin'){const v=await F.getDocs(F.query(F.collection(db,'ejercicios'),F.limit(1)));if(v.empty)await this.subirLocal()}
       if(CLAVE===KEY){try{localStorage.setItem(KEY+'.modo','nube')}catch(e){}CLAVE=KEY+'.nube';try{S=JSON.parse(localStorage.getItem(CLAVE))||nubeVacio()}catch(e){S=nubeVacio()}completa();prev=foto();}
       S.viejo=this.viejo;Pend.adopta(this.mail);const enviado={};
@@ -1462,17 +1493,45 @@ const Nube={
   }
 };
 const URL_APP='https://nachoprepa.github.io/mi-entreno/';
-const txtInv=x=>`Hola, te he dado acceso a Padel Protect como ${x.rol==='editor'?'editor (puedes ver y editar ejercicios y sesiones)':'usuario (verás las sesiones que te asigne y podrás apuntar tus entrenos)'}.\n\n1. Abre ${URL_APP}\n2. Pulsa "Entrar", arriba a la derecha, y después "Entrar con Google".\n3. Entra con este correo: ${x.email}\n\nEn el móvil puedes añadirla a la pantalla de inicio para tenerla como una app.`;
+const txtInv=x=>`Hola, te he dado acceso a Padel Protect como ${x.rol==='editor'?'editor (puedes ver y editar ejercicios y sesiones)':'usuario (verás las sesiones que te asigne y podrás apuntar tus entrenos)'}.\n\n1. Abre ${URL_APP}\n2. Pulsa "Entrar", arriba a la derecha.\n3. Usa este correo: ${x.email}\n   - La primera vez, pulsa "Crear mi contraseña" y abre el enlace que te llega al correo (mira también en no deseado).\n   - Si es una cuenta de Google, también puedes pulsar "Entrar con Google", sin contraseña.\n\nPara tenerla en el móvil como una app: ${URL_APP}#instalar`;
+/* Pantalla para entrar: entrar, pedir el enlace (primera vez o contraseña olvidada) y enlace enviado. */
+let acceso={modo:'entrar',mail:''};
+const txtAcc=e=>({'auth/invalid-credential':'El correo o la contraseña no coinciden. Si es tu primera vez, pulsa «Crear mi contraseña»','auth/wrong-password':'El correo o la contraseña no coinciden','auth/user-not-found':'El correo o la contraseña no coinciden. Si es tu primera vez, pulsa «Crear mi contraseña»',
+  'auth/invalid-email':'Escribe un correo válido','auth/operation-not-allowed':'Entrar con contraseña aún no está activado. Usa Google o avisa a tu entrenador','auth/too-many-requests':'Demasiados intentos. Espera unos minutos y vuelve a probar',
+  'auth/network-request-failed':'No hay conexión. Prueba otra vez cuando tengas internet','auth/account-exists-with-different-credential':'Ese correo ya tiene contraseña en la app. Entra con el correo y la contraseña','auth/popup-blocked':'El navegador ha bloqueado la ventana de Google. Permítela o entra con contraseña',
+  'auth/user-disabled':'Esta cuenta está desactivada. Avisa a tu entrenador'}[e.code]||'No se pudo: '+(e.code||e));
+function accesoHTML(){
+  const m=esc(acceso.mail),campo=`<label for="acc-mail">Correo</label><input id="acc-mail" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" required value="${m}" placeholder="tucorreo@ejemplo.com">`;
+  if(acceso.modo==='enviado')return `<h2>Mira tu correo</h2><div class="card"><p style="margin-top:0">Hemos enviado un enlace a <b>${m}</b>. Ábrelo, elige tu contraseña y vuelve aquí para entrar.</p><p class="muted">Puede tardar unos minutos. Si no lo ves, mira en el correo no deseado.</p><div class="row"><button class="acc" data-a="modoAcc" data-id="entrar">Ya tengo mi contraseña</button><button class="ghost" data-a="modoAcc" data-id="nueva">Enviar otra vez</button></div></div>`;
+  if(acceso.modo==='nueva')return `<h2>Crea tu contraseña</h2><form id="acc-form" class="card"><p class="muted" style="margin-top:0">Te enviamos un enlace para elegirla. Sirve para la primera vez y también si la has olvidado. Usa el correo que le diste a tu entrenador.</p>${campo}<div class="row" style="margin-top:14px"><button class="acc">Enviarme el enlace</button><button type="button" class="ghost" data-a="modoAcc" data-id="entrar">Volver</button></div></form>`;
+  return `<h2>Entrar</h2><form id="acc-form" class="card">${campo}<label for="acc-pass">Contraseña</label><input id="acc-pass" type="password" autocomplete="current-password" required><button class="acc" style="width:100%;margin-top:14px">Entrar</button>
+  <p class="muted" style="margin:16px 0 8px">¿Es tu primera vez o la has olvidado?</p><button type="button" class="ghost" style="width:100%" data-a="modoAcc" data-id="nueva">Crear mi contraseña</button></form>
+  <p class="muted" style="text-align:center">o, si tienes cuenta de Google</p><button class="ghost" style="width:100%" data-a="entrar">Entrar con Google</button>`;
+}
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='acc-form')return;e.preventDefault();const b=e.target.querySelector('button.acc'),mail=$('acc-mail').value.trim().toLowerCase();if(b.disabled)return;
+  acceso.mail=mail;b.disabled=true;try{acceso.modo==='nueva'?await Nube.enlaceMail(mail):await Nube.entrarMail(mail,$('acc-pass').value)}finally{b.disabled=false}
+});
+/* Guía para ponerla en la pantalla de inicio. Se puede enviar con el enlace …/#instalar */
+const instalada=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function guiaInstalar(){
+  const ios=['En <b>Safari</b>, pulsa <b>Compartir</b> (el cuadrado con una flecha hacia arriba). Si no lo ves, pulsa antes los tres puntos <b>···</b>.','Baja y pulsa <b>Añadir a pantalla de inicio</b>. Si no sale, ve al final de la lista y pulsa <b>Editar acciones</b>.','Si aparece <b>Abrir como app web</b>, déjalo activado. Pulsa <b>Añadir</b>.'],
+    and=['En <b>Chrome</b>, pulsa los tres puntos <b>⋮</b>, arriba a la derecha.','Pulsa <b>Añadir a pantalla de inicio</b> o <b>Instalar aplicación</b>.','Confirma con <b>Instalar</b> o <b>Añadir</b>.'];
+  const L=(t,p)=>`<h3 style="margin-top:18px">${t}</h3><ol style="padding-left:22px;margin:0">${p.map(x=>`<li style="margin-bottom:6px">${x}</li>`).join('')}</ol>`,b=[L('En iPhone',ios),L('En Android',and)];if(/android/i.test(navigator.userAgent))b.reverse();
+  abrir(`<h2>Pon la app en tu móvil</h2><p style="margin-top:0">No hay que descargar nada de una tienda.</p>${b.join('')}<p style="margin-top:18px">Después ábrela siempre desde el icono de Padel Protect y entra con tu cuenta. Lo normal es que solo tengas que hacerlo una vez.</p><button class="acc" data-a="cerrar">Entendido</button>`);
+}
 const invita=x=>`<a class="btn ghost sm" style="background:#25d366;color:#fff" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txtInv(x))}">WhatsApp</a><a class="btn ghost sm" target="_blank" rel="noopener" href="mailto:${encodeURIComponent(x.email)}?subject=${encodeURIComponent('Tu acceso a Padel Protect')}&body=${encodeURIComponent(txtInv(x))}">Correo</a><button class="ghost sm" data-a="copiaInv" data-id="${esc(x.email)}">Copiar</button>`;
 function cuentaHTML(){
-  if(!Nube.activo())return `<h2>Cuenta</h2><p class="muted">Las cuentas de usuario aún no están configuradas. Cuando lo estén podrás entrar con Google, asignar sesiones y dar permisos de edición.</p>`;
-  if(!Nube.user)return `<h2>Cuenta</h2><p>Entra con tu cuenta de Google para ver tus sesiones en todos tus dispositivos y compartirlas.</p><button class="acc" data-a="entrar">Entrar con Google</button>`;
+  if(!Nube.activo())return `<h2>Cuenta</h2><p class="muted">Las cuentas de usuario aún no están configuradas. Cuando lo estén podrás entrar, asignar sesiones y dar permisos de edición.</p>`;
+  const inst=instalada()?'':'<p style="margin:14px 0 0"><button class="ghost sm" data-a="instalar">Poner la app en la pantalla de inicio</button></p>';
+  if(!Nube.user)return accesoHTML()+inst;
   const R={admin:'Administrador',editor:'Editor: puede ver y editar todo',lector:'Lector: ve las sesiones que le asignas y apunta sus entrenos'};
-  let h=`<h2>Cuenta</h2><div class="card"><b>${esc(Nube.mail)}</b><br><span class="tag">${Nube.sinAcceso?'Sin acceso: pide al administrador que te añada con este correo.':esc(R[Nube.rol]||'')}</span><div style="margin-top:10px"><button class="ghost" data-a="salir">Salir</button></div></div>`;
+  let h=`<h2>Cuenta</h2><div class="card"><b>${esc(Nube.mail)}</b><br><span class="tag">${Nube.sinConfirmar?'Falta confirmar el correo':Nube.sinAcceso?'Sin acceso: pide al administrador que te añada con este correo.':esc(R[Nube.rol]||'')}</span><div style="margin-top:10px"><button class="ghost" data-a="salir">Salir</button></div></div>`+inst;
   if(Nube.rol==='admin'){
+    if(Nube.reglasC===false)h+=`<p class="aviso" style="margin-top:14px">Falta publicar las reglas nuevas en Firebase. No actives «Correo electrónico/contraseña» hasta hacerlo: sin ellas, alguien podría entrar con el correo de otra persona. Cuando las publiques, vuelve a abrir la app.</p>`;
     const u=[...Nube.usuarios].sort((a,b)=>a.email.localeCompare(b.email));
-    h+=`<h2 style="margin-top:24px">Usuarios</h2><p class="muted">Añade el correo de Google de cada persona. <b>Lector</b>: ve solo las sesiones que le asignes y registra sus entrenos. <b>Editor</b>: además puede crear y editar ejercicios y sesiones.</p>
-    <div class="row"><input id="u-mail" class="grow" type="email" placeholder="correo@gmail.com" autocomplete="off"><select id="u-rol" style="width:auto"><option value="lector">Lector</option><option value="editor">Editor</option></select><button class="acc" data-a="addUser">Añadir</button></div>
+    h+=`<h2 style="margin-top:24px">Usuarios</h2><p class="muted">Añade el correo de cada persona, sea de Google o no. <b>Lector</b>: ve solo las sesiones que le asignes y registra sus entrenos. <b>Editor</b>: además puede crear y editar ejercicios y sesiones.</p>
+    <div class="row"><input id="u-mail" class="grow" type="email" placeholder="correo@ejemplo.com" autocomplete="off"><select id="u-rol" style="width:auto"><option value="lector">Lector</option><option value="editor">Editor</option></select><button class="acc" data-a="addUser">Añadir</button></div>
     <div class="list" style="margin-top:12px">${u.length?u.map(x=>`<div class="card ex"><div><b>${esc(x.email)}</b><br><span class="tag">${x.rol==='editor'?'Editor':'Lector'} · ${S.rutinas.filter(r=>(r.compartida||[]).includes(x.email)).length} sesiones asignadas</span></div><div class="row">${invita(x)}<button class="ghost sm" data-a="rolUser" data-id="${esc(x.email)}" data-rol="${x.rol==='editor'?'lector':'editor'}">Hacer ${x.rol==='editor'?'lector':'editor'}</button><button class="ghost sm" data-a="delUser" data-id="${esc(x.email)}" style="color:var(--acc-t)">Quitar</button></div></div>`).join(''):'<div class="empty">Todavía no has añadido a nadie.</div>'}</div>`;
     const an=Nube.antiguos();if(an.length)h+=`<h3 style="margin-top:18px">Sin acceso, pero con datos guardados</h3><div class="list">${an.map(m=>`<div class="card ex"><b>${esc(m)}</b><button class="ghost sm" style="color:var(--acc-t)" data-a="borraPers" data-id="${esc(m)}">Borrar sus datos</button></div>`).join('')}</div>`;
     if(Nube.viejo)h+=`<p class="aviso" style="margin-top:14px">Falta publicar las reglas nuevas en Firebase. Hasta entonces, un deportista con conocimientos técnicos podría ver el correo de otros con los que comparte sesión. Cuando las publiques, vuelve a abrir la app.</p>`;
@@ -1483,6 +1542,7 @@ function cuentaHTML(){
 }
 ir(S.activa?'entrenar':'rutinas');
 Nube.init();
+if(location.hash==='#instalar'){history.replaceState(null,'',location.pathname);if(!instalada())guiaInstalar()}
 try{if(sessionStorage.getItem(KEY+'.salida')){sessionStorage.removeItem(KEY+'.salida');toast('Has salido, pero quedan datos en este navegador. Cierra las demás pestañas de la app, entra y vuelve a salir',8000)}}catch(e){}
 addEventListener('online',()=>Nube.reintenta());document.addEventListener('visibilitychange',()=>{if(!document.hidden)Nube.reintenta()});
 if(location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host))try{const sw=navigator.serviceWorker;if(sw){const habia=!!sw.controller;sw.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{});let ya=false;sw.addEventListener('controllerchange',()=>{if(habia&&!ya&&!S.activa&&!ed){ya=true;location.reload()}})}}catch(e){}

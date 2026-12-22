@@ -1,7 +1,10 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
-    function conCuenta() { return request.auth != null && request.auth.token.email != null; }
+    // Solo cuenta un correo confirmado: con contraseña, cualquiera podría registrarse con el correo de otra persona.
+    function conCuenta() {
+      return request.auth != null && request.auth.token.email != null && request.auth.token.email_verified == true;
+    }
     function correo() { return request.auth.token.email.lower(); }
     function esAdmin() {
       return conCuenta() && exists(/databases/$(db)/documents/config/admin)
@@ -41,6 +44,10 @@ service cloud.firestore {
     match /config/admin {
       allow get: if conCuenta() && (resource == null || resource.data.email == correo());
       allow create: if conCuenta() && request.resource.data.email == correo();
+    }
+    // No guarda nada. Sirve para que la app sepa que estas reglas, las que piden el correo confirmado, ya están publicadas.
+    match /config/acceso {
+      allow get: if conCuenta();
     }
     // «Cómo llega hoy»: si está activado y quién es el responsable de los datos.
     match /config/bienestar {

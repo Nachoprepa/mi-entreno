@@ -119,7 +119,6 @@ label.boton{display:inline-flex;align-items:center;cursor:pointer;border:1.5px s
 .cal-m{display:flex;gap:2px;flex-wrap:wrap;justify-content:center}.cal-m i{width:8px;height:8px;border-radius:50%;display:inline-block}
 .cal-m i.ok{background:#2e9e5b}.cal-m i.no{background:#c2410c}.cal-m i.pen{background:#9aa8a2}.cal-m i.ext{background:#3b82c4}
 .plan-hoy{box-shadow:0 0 0 2px var(--acc)}
-body.solo{padding-bottom:24px}
 </style>
 </head>
 <body>
@@ -321,7 +320,7 @@ function detalle(id){
 }
 /* ---- navegación ---- */
 let vista='rutinas';
-function ir(v){if(soloEntrenar())v='entrenar';vista=v;document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('on',b.dataset.v===v);if(b.dataset.v===v&&b.scrollIntoView)try{b.scrollIntoView({inline:'nearest',block:'nearest'})}catch(e){}});render();scrollTo(0,0)}
+function ir(v){if(soloEntrenar()&&!SOLO.includes(v))v='entrenar';vista=v;document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('on',b.dataset.v===v);if(b.dataset.v===v&&b.scrollIntoView)try{b.scrollIntoView({inline:'nearest',block:'nearest'})}catch(e){}});render();scrollTo(0,0)}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ir(b.dataset.v)});
 const normN=x=>String(x||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
 let propuesta=null;
@@ -341,8 +340,8 @@ function importaFotos(F){const sl=x=>normN(x).replace(/[^a-z0-9ñ]/g,'');let n=0
   save();render();
   abrir(`<h2>Fotos importadas</h2><p><b>${n}</b> ejercicios tienen ya su foto.</p>${no.length?`<p>Estas fotos no encontraron su ejercicio, seguramente porque le cambiaste el nombre o lo borraste. Ponlas a mano desde Editar, o dime a qué ejercicio va cada una:</p><ul>${no.map(k=>`<li>${esc(k)}</li>`).join('')}</ul>`:'<p class="muted">Todas las fotos encontraron su ejercicio.</p>'}<div class="row" style="margin-top:12px"><button class="acc" data-a="cerrar">Entendido</button></div>`)}
 function limpiaNombres(){let n=0;for(const e of S.ejercicios)if(/^BICICLETA ESTÁTICA entrada en calor$/i.test(e.nombre)){e.nombre='BICICLETA ESTÁTICA';n++}if(n&&edita())save()}
-const soloEntrenar=()=>!!(Nube.user&&(Nube.rol==='lector'||Nube.sinAcceso));
-function render(){limpiaNombres();const solo=soloEntrenar();$('nav').hidden=solo;document.body.classList.toggle('solo',solo);if(solo)vista='entrenar';const nu=$('nav-usu');if(nu)nu.hidden=!!(Nube.user&&Nube.rol==='lector');if(vista==='usuarios'&&Nube.user&&Nube.rol==='lector')vista='rutinas';$('view').innerHTML=V[vista]();}
+const SOLO=['entrenar','progreso'];const soloEntrenar=()=>!!(Nube.user&&(Nube.rol==='lector'||Nube.sinAcceso));
+function render(){limpiaNombres();const solo=soloEntrenar();document.querySelectorAll('nav button').forEach(b=>{if(b.id!=='nav-usu')b.hidden=solo&&!SOLO.includes(b.dataset.v)});if(solo&&!SOLO.includes(vista))vista='entrenar';const nu=$('nav-usu');if(nu)nu.hidden=solo||!!(Nube.user&&Nube.rol==='lector');if(vista==='usuarios'&&Nube.user&&Nube.rol==='lector')vista='rutinas';$('view').innerHTML=V[vista]();}
 
 const V={
 entrenar(){

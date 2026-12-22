@@ -194,6 +194,16 @@ main>.row:first-child{margin-bottom:12px}main>.row:first-child>h2{margin:0}
 .nej{font-size:17px;font-stretch:100%;line-height:1.2;margin-bottom:4px}
 #det h2{font-size:22px;font-stretch:100%;line-height:1.15}
 .est{width:24px;height:24px;stroke-width:1.8}.si .est,[aria-pressed=true] .est{fill:currentColor}
+/* semana del deportista y «Cómo llega hoy» */
+.tabs2{display:flex;gap:6px;margin:0 0 10px}.tabs2 button{flex:1 1 0;background:var(--soft);color:var(--ink)}.tabs2 button.on{background:var(--vf);color:#fff}
+.sdia{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 10px;align-items:start;padding:10px 12px;margin:0;border-radius:12px}
+.sdia .f{font-weight:700;line-height:1.2;padding-top:4px}.sdia .f small{display:block;font-weight:600;color:var(--mut)}.sdia.hoy{border-color:var(--acc)}
+.sdia .s{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:36px}.sdia select{min-height:44px;padding:6px 8px;font-size:15px;color:var(--mut)}
+.pk{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--soft);color:var(--verde)}
+.bq{border:0;padding:0;margin:0 0 16px}.bq legend{font-weight:700;font-size:17px;padding:0;margin-bottom:8px}
+.bqo{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.bqo button{background:var(--card);color:var(--ink);border:1.5px solid var(--line);padding:6px 0;min-height:52px;font-size:13px;line-height:1.15}@media(max-width:400px){.bqo{gap:4px}.bqo button{font-size:12px;letter-spacing:-.02em}}
+.bqo button.on{background:var(--vf);border-color:var(--vf);color:#fff}
+.dl{margin:0}.dl dt{font-weight:700;margin-top:10px}.dl dd{margin:0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -303,7 +313,8 @@ const BIB=[
 ['Turkish get-up','Cuerpo completo','Kettlebell','Brazo vertical con la mirada en el peso, pasar por cada posición con control.']
 ];
 const VID={"Sentadilla trasera": "xkcMxMf1X9A", "Pallof press": "SsQWYNxlYsQ", "Sentadilla frontal": "yyIpwHq_eE8", "Sentadilla goblet": "5GPTVI5MqQ8", "Sentadilla búlgara": "l5c49YVRYjM", "Zancada caminando": "Tw_HRwVMLxE", "Zancada inversa": "kC1-fxLUt0g", "Prensa de piernas": "xR5GRg_E6kk", "Sentadilla hack": "VNpkYdex6Yc", "Extensión de cuádriceps": "rf5Nxw0vaOc", "Step-up al cajón": "E88WpLYnnSk", "Peso muerto convencional": "0XL4cZR2Ink", "Peso muerto rumano": "NIng2JWF1Rs", "Peso muerto sumo": "aMbhhzzP24A", "Peso muerto a una pierna": "Sb-qJslEzBM", "Buenos días": "Yti49lp8isU", "Curl femoral tumbado": "u5tCwZCC7No", "Curl femoral sentado": "btw83p9ffTU", "Curl nórdico": "2DIg7IfiLQA", "Hip thrust": "2DVaazHpotc", "Puente de glúteo": "xGzXTn4o0wE", "Patada de glúteo en polea": "cV9ylFjgJtI", "Abducción de cadera": "1nabNRrKUyU", "Elevación de gemelos de pie": "XvHhG4E4tDo", "Elevación de gemelos sentado": "Hq7ZnmkuZWM", "Press de banca": "fqsTgdTPRQU", "Press de banca inclinado": "swMjJqFzxCQ", "Press con mancuernas plano": "hI4Ckjx2L5Y", "Press con mancuernas inclinado": "oTD5g77GgSA", "Fondos en paralelas": "OgjaUueRiII", "Flexiones": "5Mirxt72nLw", "Aperturas con mancuernas": "wtiR55hCv40", "Cruce de poleas": "TmYsga_aOfo", "Press de pecho en máquina": "iBAUNsrwWdI", "Dominadas": "Eo0vln_clgo", "Dominadas supinas": "srpQDHDtEZA", "Jalón al pecho": "E2-LxxwhZiw", "Jalón agarre estrecho": "IgzxdPVZmyw", "Remo con barra": "fewvaEZMfOg", "Remo Pendlay": "IClD2aEUrDE", "Remo con mancuerna a una mano": "Vvnw0EYAlgc", "Remo en polea baja": "nwdptbhYjTw", "Remo en máquina": "W7OTUYrfswg", "Remo invertido": "bEbh0uB94Bc", "Pullover en polea": "i_mIea-kM_g", "Encogimientos de hombros": "lsWCVukYaPA", "Press militar": "WREUHExSxDc", "Press de hombros con mancuernas": "SYA1r1J49R8", "Press Arnold": "JdMgGoAPKjg", "Elevaciones laterales": "V3LaKO8iZUE", "Elevaciones laterales en polea": "OXLuvI4GF7E", "Elevaciones frontales": "kLbvYQ-l4BA", "Pájaros": "O2PCdfmRhOA", "Face pull": "BwFDZGcM0Hc", "Curl con barra": "z5RwgAMUEQo", "Curl con mancuernas": "F1YNVi23UC4", "Curl martillo": "mPvlpDWIoDA", "Curl inclinado": "ysEVZPMY0Y8", "Curl en predicador": "1wBSN5xLzt0", "Curl en polea": "ZzjMo9mzrHg", "Press francés": "pH3V8KwFmZA", "Extensión de tríceps en polea": "FZ_HXkLtyYA", "Extensión sobre la cabeza": "QgbZ8DzWOsM", "Press de banca agarre cerrado": "lTZkcejjFl0", "Fondos en banco": "V1K9BFx9OeM", "Plancha": "Bsof_3XO2Tg", "Plancha lateral": "NSKMSEb3za8", "Rueda abdominal": "b01FmYynI2o", "Elevación de piernas colgado": "yJW8Gsovjfo", "Crunch en polea": "LsuqpN04CJ0", "Dead bug": "_og_AlSerhU", "Paseo del granjero": "69hTPgHwA08", "Swing con kettlebell": "8gGn_4bJgFs", "Cargada de potencia": "I31BobyRSWc", "Thruster": "LETslay1jXY", "Salto al cajón": "NYLOoumdJ1Y", "Lanzamiento de balón medicinal": "FqtCUCfzV5I", "Turkish get-up": "ZkFWN88F9Qg"};
-const blank={ejercicios:[],rutinas:[],sesiones:[],cargas:[],activa:null};
+const COL=['ejercicios','rutinas','sesiones','cargas','bienestar'];
+const blank={ejercicios:[],rutinas:[],sesiones:[],cargas:[],bienestar:[],activa:null};
 let S;
 let CLAVE=KEY;try{if(localStorage.getItem(KEY+'.modo')==='nube')CLAVE=KEY+'.nube'}catch(e){}
 try{S=JSON.parse(localStorage.getItem(CLAVE))||null}catch(e){S=null}
@@ -314,10 +325,10 @@ const nubeVacio=()=>({...JSON.parse(JSON.stringify(blank)),bib:1,harbiz:1,vidBib
 if(!S){if(CLAVE===KEY){S=JSON.parse(JSON.stringify(blank));cargaBib();demo()}else S=nubeVacio()}
 else if(!S.bib)cargaBib();
 migrar();
-if(!Array.isArray(S.cargas))S.cargas=[];
+const completa=()=>{for(const c of COL)if(!Array.isArray(S[c]))S[c]=[]};
+completa();
 if(!S.vidBib)vidBib();
 /* Cada registro lleva t (última modificación). Al guardar se compara con lo anterior para sellar cambios y borrados. */
-const COL=['ejercicios','rutinas','sesiones','cargas'];
 let prev={};
 const foto=()=>{const m={};for(const c of COL)for(const r of S[c]){const{t,...x}=r;m[c+':'+r.id]=JSON.stringify(x)}return m};
 prev=foto();
@@ -333,15 +344,20 @@ function save(desdeSync){
 /* Todo lo que llega de la nube o de un archivo pasa por aquí antes de pintarse: ids sin caracteres de HTML, números que son números y fechas válidas. */
 const idOk=x=>typeof x==='string'&&/^[^<>"'`&\s]+$/.test(x),fechaOk=f=>typeof f==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(f);
 const numOk=(v,a,b)=>v===''||v==null||((typeof v==='number'||typeof v==='string')&&isFinite(v)&&+v>=a&&+v<=b);
+/* Un día del plan. k es el cambio de peso de esa semana en % (2,5 = subir; -20 = descarga); si no hay cambio, no se guarda. */
+const kOk=k=>typeof k==='number'&&k>=-50&&k<=20,punto=(d,u,k)=>kOk(k)&&k?{d,u,k}:{d,u};
+/* «Cómo llega hoy»: campo, pregunta, nombre corto, respuestas del 1 al 5 y si el 5 es bueno. */
+const BIEN=[['sueno','¿Cómo has dormido?','Sueño',['Muy mal','Mal','Normal','Bien','Muy bien'],true],['cansancio','¿Cuánto cansancio tienes?','Cansancio',['Nada','Poco','Algo','Bastante','Mucho'],false],['agujetas','¿Tienes agujetas?','Agujetas',['Nada','Pocas','Algunas','Bastantes','Muchas'],false]];
 const lista=x=>Array.isArray(x)?x.filter(y=>y&&typeof y==='object'):[];
 function sano(c,o){
   if(!o||typeof o!=='object'||!idOk(o.id))return null;const x={...o};
   if(c==='ejercicios'){x.nombre=String(x.nombre??'');for(const k of['url','foto','foto2'])if(x[k]&&!/^(https?:\/\/|data:image\/)/i.test(String(x[k]).trim()))x[k]='';if(x.etiquetas)x.etiquetas=Array.isArray(x.etiquetas)?x.etiquetas.map(String):[];return x}
   if(c==='cargas')return fechaOk(x.fecha)?x:null;
-  if(c==='sesiones'){if(!fechaOk(x.fecha))return null;if(!numOk(x.rpe,0,10))x.rpe='';if(!numOk(x.min,0,1440))x.min=''}
+  if(c==='bienestar'){const y={id:x.id,de:String(x.de||''),fecha:x.fecha,t:+x.t||0};for(const[k]of BIEN){if(!Number.isInteger(x[k])||x[k]<1||x[k]>5)return null;y[k]=x[k]}return fechaOk(x.fecha)?y:null}
+  if(c==='sesiones'){if(!fechaOk(x.fecha))return null;if(!numOk(x.rpe,0,10))x.rpe='';if(!numOk(x.min,0,1440))x.min='';if('k'in x&&!kOk(x.k))delete x.k}
   x.items=lista(x.items).map(i=>{const y={...i};if(!idOk(y.ex))y.ex='';if(!numOk(y.series,0,99))y.series=1;if(!numOk(y.desc,0,3600))y.desc=0;if(c==='sesiones')y.sets=lista(y.sets);return y});
   if(x.grupos)x.grupos=lista(x.grupos).filter(g=>idOk(g.id));
-  if(c==='rutinas'){x.compartida=Array.isArray(x.compartida)?x.compartida.filter(m=>typeof m==='string'):[];x.plan=lista(x.plan).filter(p=>fechaOk(p.d)&&x.compartida.includes(p.u))}
+  if(c==='rutinas'){x.compartida=Array.isArray(x.compartida)?x.compartida.filter(m=>typeof m==='string'):[];x.plan=lista(x.plan).filter(p=>fechaOk(p.d)&&x.compartida.includes(p.u)).map(p=>punto(p.d,p.u,p.k))}
   return x;
 }
 function guardaLocal(){if(Nube.saliendo)return;try{localStorage.setItem(CLAVE,JSON.stringify(S))}catch(e){if(!save.av){save.av=1;toast('La memoria del navegador está llena: usa fotos más pequeñas o la cuenta en la nube')}}}
@@ -473,16 +489,16 @@ entrenar(){
   const meta=x=>`${x.items.length} ejercicios${x.bloques?' · '+BLQ.filter(b=>x.items.some(i=>i.bloque===b.id)).length+' bloques':''}`;
   const deHoy=mio.filter(p=>p.d===hs),toca=deHoy.find(p=>!hechaPlan(p.r,hs,Nube.mail)),sig=mio.filter(p=>p.d>hs).sort((a,b)=>(a.d>b.d)-(a.d<b.d))[0];
   const luego=sig?`Lo siguiente: ${esc(sig.r.nombre)}, ${esc(fechaTxt(sig.d))}.`:'';
-  const hero=toca?`<div class="hero"><p class="et">Hoy te toca</p><h2>${esc(toca.r.nombre)}</h2><p>${meta(toca.r)}</p><button class="acc" data-a="empezar" data-id="${toca.r.id}">Empezar entreno</button></div>`
+  const hero=toca?`<div class="hero"><p class="et">Hoy te toca</p><h2>${esc(toca.r.nombre)}</h2><p>${meta(toca.r)}${toca.k?'<br>'+kTxt(toca.k):''}</p><button class="acc" data-a="empezar" data-id="${toca.r.id}">Empezar entreno</button></div>`
     :deHoy.length?`<div class="hero"><p class="et">Entreno de hoy hecho</p><h2>¡Buen trabajo!</h2><p>${luego||'No tienes nada más planificado.'}</p></div>`
     :mio.length||solo?`<div class="hero"><p class="et">Hoy</p><h2>${r.length||sig?'Sin entreno planificado':'Aún no tienes sesiones'}</h2><p>${luego||(r.length?'Si quieres entrenar, elige una de tus sesiones.':'Cuando tu entrenador te asigne una, la verás aquí.')}</p></div>`:'';
   const lu=lunes(hs),ses=sesDe(Nube.mail);
   const dias=[0,1,2,3,4,5,6].map(k=>{const d=new Date(lu);d.setDate(d.getDate()+k);const f=isoD(d),pl=mio.filter(p=>p.d===f),falta=pl.some(p=>!hechaPlan(p.r,f,Nube.mail)),he=ses.some(s=>s.fecha===f),c=falta?(f<hs?'no':'pen'):he?'ok':'';
     return `<div class="${c}${f===hs?' hoy':''}" aria-label="${esc(fechaTxt(f))}: ${{no:'no hecho',pen:'pendiente',ok:'hecho','':'sin entreno'}[c]}">${'LMXJVSD'[k]}<b>${d.getDate()}</b></div>`}).join('');
-  return hola+hero+(mio.length||solo?`<div class="tit"><h2>Tu semana</h2></div><div class="card"><div class="sem7">${dias}</div></div><div class="list">${prox.filter(p=>p!==toca).map(p=>{const ok=hechaPlan(p.r,p.d,Nube.mail);return `<div class="card ex" style="margin:0"><div><b>${p.d===hs?'Hoy':esc(fechaTxt(p.d))}</b> · ${esc(p.r.nombre)}<br><span class="tag" style="color:${ok?'var(--verde)':p.d<hs?'var(--acc-t)':'var(--mut)'};font-weight:600">${ok?'✓ Hecha':p.d<hs?'No hecha':'Pendiente'}</span></div>${!ok&&p.d>=hs?`<button class="${p.d===hs?'acc':'ghost'}" data-a="empezar" data-id="${p.r.id}">Empezar</button>`:''}</div>`}).join('')}</div>
+  return hola+hero+(mio.length||solo?`<div class="tit"><h2>Tu semana</h2></div><div class="card"><div class="sem7">${dias}</div></div><div class="list">${prox.filter(p=>p!==toca).map(p=>{const ok=hechaPlan(p.r,p.d,Nube.mail);return `<div class="card ex" style="margin:0"><div><b>${p.d===hs?'Hoy':esc(fechaTxt(p.d))}</b> · ${esc(p.r.nombre)}<br><span class="tag" style="color:${ok?'var(--verde)':p.d<hs?'var(--acc-t)':'var(--mut)'};font-weight:600">${ok?'✓ Hecha':p.d<hs?'No hecha':'Pendiente'}</span>${p.k&&!ok&&p.d>=hs?`<br><span class="tag">${kTxt(p.k)}</span>`:''}</div>${!ok&&p.d>=hs?`<button class="${p.d===hs?'acc':'ghost'}" data-a="empezar" data-id="${p.r.id}">Empezar</button>`:''}</div>`}).join('')}</div>
   ${mio.length?`<details class="card" style="margin:10px 0 0"><summary><b>Ver calendario del mes</b></summary><div id="calmio">${calendario(Nube.mail,false)}</div></details>`:''}`:'')
   +(r.length||!solo?`<div class="tit"${mio.length||solo?'':' style="margin-top:0"'}><h2>${solo?'Tus sesiones':'Empezar entreno'}</h2></div>`:'')+(r.length?`<div class="list">${r.map(x=>`<div class="card ejf" style="cursor:default">${thumb(exById((x.items.find(i=>i.bloque!=='calor'&&exById(i.ex))||{}).ex),'peq')}<div class="tx"><b>${esc(x.nombre)}</b><span class="tag">${meta(x)}</span></div><button class="${solo||mio.length?'ghost':'acc'}" data-a="empezar" data-id="${x.id}">Empezar</button></div>`).join('')}</div>`:solo?'':`<div class="empty">Aún no tienes sesiones. Crea una en <b>Sesiones</b>.</div>`)
-  +(S.sesiones.length?`<div class="tit"><h2>Últimos entrenos</h2></div>`+S.sesiones.slice(-5).reverse().map(s=>`<div class="card"><b>${esc(s.rutina)}</b><br><span class="tag">${esc(fechaTxt(s.fecha))} · ${srpeTxt(s)?srpeTxt(s)+' · ':''}${s.items.reduce((n,i)=>n+i.sets.filter(x=>x.ok).length,0)} series hechas</span></div>`).join(''):'')+cuenta;
+  +(S.sesiones.length?`<div class="tit"><h2>Últimos entrenos</h2></div>`+S.sesiones.slice(-5).reverse().map(s=>`<div class="card"><b>${esc(s.rutina)}</b><br><span class="tag">${esc(fechaTxt(s.fecha))} · ${srpeTxt(s)?srpeTxt(s)+' · ':''}${s.items.reduce((n,i)=>n+i.sets.filter(x=>x.ok).length,0)} series hechas</span></div>`).join(''):'')+(solo?tarjetaPermiso():'')+cuenta;
 },
 rutinas(){
   return `<div class="row" style="justify-content:space-between"><h2>Sesiones</h2>${edita()?'<div class="row"><button class="acc" data-a="nuevaRutina">+ Nueva sesión (5 bloques)</button><button class="ghost" data-a="rutinaVacia">En blanco</button></div>':''}</div>`
@@ -519,7 +535,8 @@ usuarios(){
   ${u.length?u.map(x=>{const L=S.rutinas.filter(r=>(r.compartida||[]).includes(x.email)),resto=S.rutinas.filter(r=>!(r.compartida||[]).includes(x.email));
     const R5=(Nube.todas||[]).filter(s=>s.de===x.email).sort((a,b)=>(a.fecha<b.fecha)-(a.fecha>b.fecha)).slice(0,5);
     return `<div class="card" style="margin-bottom:14px"><div class="ex"><div><h3 style="margin:0">${esc(x.email)}</h3><span class="tag">${L.length} ${L.length===1?'sesión asignada':'sesiones asignadas'}</span></div>${Nube.rol==='admin'?`<button class="acc sm" data-a="ficha" data-mail="${esc(x.email)}">Ver ficha y calendario</button>`:''}</div>
-    ${Nube.rol==='admin'?`<div style="margin-top:8px"><b style="font-size:14px">Últimos entrenos y RPE</b>${R5.length?R5.map(s=>`<div class="tag" style="margin-top:3px">${esc(fechaTxt(s.fecha))} · ${esc(s.rutina)}${srpeTxt(s)?` · <b style="color:${rpeCol(s.rpe)}">${srpeTxt(s)}</b>`:' · sin encuesta'}</div>`).join(''):'<div class="tag">Todavía no ha registrado entrenos.</div>'}</div>`:''}
+    ${(()=>{const w=bienDe(x.email).find(y=>y.fecha===hoy());return w?`<div style="margin-top:8px"><b style="font-size:14px">Hoy llega así</b><div class="tag" style="display:block;margin-top:3px">${bienTxt(w)}</div></div>`:''})()}
+    ${Nube.rol==='admin'?`<div style="margin-top:8px"><b style="font-size:14px">Últimos entrenos y RPE</b>${R5.length?R5.map(s=>`<div class="tag" style="display:block;margin-top:3px">${esc(fechaTxt(s.fecha))} · ${esc(s.rutina)}${srpeTxt(s)?` · <b style="color:${rpeCol(s.rpe)}">${srpeTxt(s)}</b>`:' · sin encuesta'}</div>`).join(''):'<div class="tag" style="display:block">Todavía no ha registrado entrenos.</div>'}</div>`:''}
     ${L.length?`<div class="list" style="margin-top:10px">${L.map(r=>`<div class="ex" style="border-top:1px solid var(--line);padding-top:8px"><div><b>${esc(r.nombre)}</b><br><span class="tag">${tit(r)}${r.items.length} ejercicios</span></div><div class="row"><button class="ghost sm" data-a="editRutina" data-id="${r.id}">Ver</button><button class="ghost sm" data-a="desasigna" data-id="${r.id}" data-mail="${esc(x.email)}">Quitar</button></div></div>`).join('')}</div>`:'<p class="muted">Aún no tiene sesiones asignadas.</p>'}
     ${resto.length?`<div class="row" style="margin-top:10px"><select class="grow" data-asel="${esc(x.email)}"><option value="">Asignar otra sesión…</option>${resto.map(r=>`<option value="${r.id}">${esc(r.nombre)}</option>`).join('')}</select><button class="acc sm" data-a="asignaA" data-mail="${esc(x.email)}">Asignar</button></div>`:''}</div>`}).join(''):'<div class="empty">Todavía no tienes usuarios lectores. Añádelos en Ajustes.</div>'}
   ${ed.length?`<p class="muted">Editores (ven todas las sesiones): ${ed.map(x=>esc(x.email)).join(', ')}</p>`:''}`;
@@ -556,7 +573,7 @@ https://www.youtube.com/watch?v=XXXXXXXXXXX</pre>
   <label class="ghost boton" style="margin:0">Elegir archivo de ejercicios<input type="file" id="imp-ejs" accept=".json,application/json" hidden></label>
   <h2 style="margin-top:28px">Copia de seguridad</h2>
   ${(()=>{const u=+localStorage.getItem(KEY+'.ultCopia')||0,d=u?Math.floor((Date.now()-u)/864e5):null;return `<p class="${d==null||d>=14?'aviso':'muted'}">${d==null?'Aún no has descargado ninguna copia.':'Última copia descargada: '+new Date(u).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'})+(d>=14?` (hace ${d} días)`:'')+'.'} Te recomiendo descargar una cada 15 días y guardarla en iCloud Drive, Google Drive o el correo.</p>`})()}
-  <p class="muted">La copia es un archivo con todo: ejercicios (con fotos, vídeos y etiquetas), sesiones y a quién están asignadas, tus entrenos con su RPE, las valoraciones de carga${Nube.rol==='admin'?', tus usuarios y los entrenos de tus deportistas':''}.</p>
+  <p class="muted">La copia es un archivo con todo: ejercicios (con fotos, vídeos y etiquetas), sesiones y a quién están asignadas, tus entrenos con su RPE, las valoraciones de carga${Nube.rol==='admin'?', tus usuarios, los entrenos de tus deportistas y sus respuestas de «Cómo llega hoy»':''}.</p>
   <div class="row"><button class="acc" data-a="descargaCopia">Descargar copia de seguridad</button><label class="ghost boton" style="margin:0">Restaurar desde archivo<input type="file" id="rest-file" accept=".json,application/json" hidden></label>${localStorage.getItem(KEY+'.antes')?'<button class="ghost" data-a="deshacerRest">Deshacer la última restauración</button>':''}</div>
   <details style="margin-top:10px"><summary class="muted">Copiar o pegar como texto</summary><div class="row" style="margin-top:8px"><button class="ghost sm" data-a="exportar">Copiar como texto</button><button class="ghost sm" data-a="restaurar">Restaurar desde texto</button></div>
   <textarea id="bk" style="margin-top:10px;min-height:90px" placeholder="Pega aquí una copia para restaurarla"></textarea></details>`:'');
@@ -596,7 +613,7 @@ function sesionActiva(){
   <div class="sets"><span class="tag">Serie</span><span class="tag">kg</span><span class="tag">reps</span><span class="tag">Hecha</span>
   ${it.sets.map((x,j)=>`<span>${j+1}</span><input inputmode="decimal" data-s="${i}.${j}.kg" value="${esc(x.kg)}" aria-label="kg serie ${j+1}"><input inputmode="numeric" data-s="${i}.${j}.reps" value="${esc(x.reps)}" placeholder="${esc(it.reps)}" aria-label="reps serie ${j+1}"><input type="checkbox" data-s="${i}.${j}.ok" ${x.ok?'checked':''} aria-label="serie ${j+1} hecha">`).join('')}</div>
   <div class="row" style="margin-top:8px"><button class="ghost sm" data-a="masSerie" data-i="${i}">+ Serie</button><button class="ghost sm" data-a="descanso" data-i="${i}">Descanso ${it.desc}s</button></div></div>`};
-  return `<div class="row" style="justify-content:space-between"><h2>${esc(s.rutina)}</h2><span class="tag">${esc(fechaTxt(s.fecha))}</span></div><div class="prog" id="prog">${progActiva()}</div>`+
+  return `<div class="row" style="justify-content:space-between"><h2>${esc(s.rutina)}</h2><span class="tag">${esc(fechaTxt(s.fecha))}</span></div><div class="prog" id="prog">${progActiva()}</div>${s.k?`<p class="card" style="margin-top:4px"><b>${kTxt(s.k)}.</b> ${s.k>0?'Los kilos ya salen subidos respecto a tu última semana normal.':'Los kilos ya salen rebajados: esta semana toca recuperar.'} Cámbialos si lo necesitas.</p>`:''}`+
   secciones(s).map(sec=>{const its=s.items.map((it,i)=>[it,i]).filter(([it])=>(it.bloque||'')===sec.id);if(!its.length)return '';
     const cab=sec.t?`<h3 class="blq-s" data-b="${sec.id}">${esc(sec.t)}</h3>`:'';
     if(sec.elige){const c=s.calor;return cab+`<div class="row" style="margin-bottom:10px">${its.map(([it,i])=>`<button class="${c===i?'acc':'ghost'}" data-a="eligeCalor" data-i="${i}">${esc(exById(it.ex)?.nombre||'?')}</button>`).join('')}</div>`+(c!=null&&s.items[c]?tarjeta(s.items[c],c,0):'<p class="muted">Elige con qué calientas hoy.</p>')}
@@ -612,10 +629,22 @@ function encuestaRPE(){
   <label for="rpe-min">Duración del entreno (minutos)</label><input id="rpe-min" inputmode="numeric" value="${min}">
   <div class="row" style="margin-top:14px"><button class="acc grow" data-a="finEntreno">Guardar entreno</button><button class="ghost" data-a="finEntreno" data-skip="1">Saltar</button></div>`);
 }
+function arranca(id){const r=S.rutinas.find(r=>r.id===id);if(!r)return;const k=(r.plan||[]).find(p=>p.u===Nube.mail&&p.d===hoy())?.k||0;S.activa={rutina:r.nombre,rid:r.id,fecha:hoy(),...(k?{k}:{}),ini:Date.now(),bloques:!!r.bloques,grupos:r.grupos||[],calor:null,items:r.items.map(it=>{const prev=pesos(it.ex,k);return{...it,sets:Array.from({length:it.series},(_,j)=>({kg:prev[j]?.kg??'',reps:'',ok:false}))}})};save();render()}
 function acaba(){clearInterval(tm);$('timer').style.display='none';S.activa.id=uid();if(S.activa.bloques){const c=S.activa.calor;S.activa.items=S.activa.items.filter((it,j)=>it.bloque!=='calor'||j===c)}S.sesiones.push(S.activa);S.activa=null;save();ir('progreso');toast(Nube.conectada()?'Entreno guardado':'Guardado en este dispositivo. Se subirá al volver la conexión',Nube.conectada()?0:5000)}
 const allSes=()=>[...S.sesiones,...(Nube.todas||[]).filter(s=>s.de&&s.de!==Nube.mail)];
 const srpeTxt=s=>s&&s.rpe!=null&&s.rpe!==''?`RPE ${+s.rpe}${s.min?` · ${+s.min} min · ${Math.round(s.rpe*s.min)} UA`:''}`:'';
-function ultimo(ex){for(let k=S.sesiones.length-1;k>=0;k--){const it=S.sesiones[k].items.find(i=>i.ex===ex);if(it)return it.sets}return []}
+/* Kilos con los que empieza cada serie. Parten de lo último que levantó en una semana normal (las de descarga no cuentan).
+   Si la semana pide subir o descargar, se aplica una sola vez por semana y se redondea a 0,5 kg. */
+function pesos(ex,k){
+  const L=S.sesiones.filter(s=>s.items.some(i=>i.ex===ex)).reverse(),de=s=>s?s.items.find(i=>i.ex===ex).sets:[],normal=s=>!(s.k<0);
+  if(!k)return de(L.find(normal)||L[0]);
+  const H=L.filter(s=>de(s).some(x=>x.ok)),lu=isoD(lunes(hoy())),igual=H.find(s=>s.fecha>=lu&&s.k===k),ref=igual||H.find(normal);
+  if(!ref)return de(L[0]);
+  let v='';return de(ref).map(x=>{if(x.ok)v=x.kg;const n=num(x.ok?x.kg:v);return{...x,kg:n?String(igual?n:Math.round(n*(1+k/100)*2)/2).replace('.',','):''}});
+}
+const pct=k=>Math.abs(k).toLocaleString('es-ES')+' %';
+const kTxt=k=>!k?'':k>0?'Subida: +'+pct(k)+' de peso':'Descarga: −'+pct(k)+' de peso';
+const kChip=k=>k?`<span class="pk">${kTxt(k)}</span>`:'';
 
 /* ---- temporizador ---- */
 let tm=null;
@@ -661,14 +690,14 @@ function formEj(e){
 }
 let restD=null;
 function copiaDatos(){const{pend,due,viejo,...d}=S;const c={...JSON.parse(JSON.stringify(d)),copia:{app:'Padel Protect',fecha:new Date().toISOString(),cuenta:Nube.mail||''}};
-  if(Nube.rol==='admin'){c.usuarios=Nube.usuarios.map(u=>({email:u.email,rol:u.rol}));c.entrenosDeportistas=(Nube.todas||[]).filter(x=>x.de&&x.de!==Nube.mail)}return c}
+  if(Nube.rol==='admin'){c.usuarios=Nube.usuarios.map(u=>({email:u.email,rol:u.rol}));c.entrenosDeportistas=(Nube.todas||[]).filter(x=>x.de&&x.de!==Nube.mail);c.bienestarDeportistas=Nube.todasB;c.permisosSalud=Object.values(Nube.permisos)}return c}
 function descarga(txt,nombre){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.href=u;a.download=nombre;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}
 function confirmaRest(d){
   if(!d||!Array.isArray(d.ejercicios)||COL.some(c=>d[c]!=null&&(!Array.isArray(d[c])||d[c].some(x=>!x||typeof x!=='object'))))return toast('Ese texto no es una copia válida');
-  d={...blank,...d};for(const c of COL)d[c]=(d[c]||[]).map(x=>sano(c,x)).filter(Boolean);if(!d.ejercicios.length)return toast('Esa copia no tiene ejercicios. No se ha cambiado nada',4000);
+  d={...blank,bienestar:S.bienestar,...d};for(const c of COL)d[c]=(d[c]||[]).map(x=>sano(c,x)).filter(Boolean);if(!d.ejercicios.length)return toast('Esa copia no tiene ejercicios. No se ha cambiado nada',4000);
   const us=Nube.rol==='admin'?lista(d.usuarios).filter(u=>typeof u.email==='string'&&!Nube.usuarios.some(x=>x.email===u.email)):[];
-  restD=d;const N={ejercicios:'Ejercicios',rutinas:'Sesiones',sesiones:'Entrenos',cargas:'Valoraciones de carga'};let quita=0;
-  const filas=COL.map(c=>{const ids=new Set(d[c].map(x=>x.id)),q=S[c].filter(x=>!ids.has(x.id)).length;quita+=q;return `<tr><td>${N[c]}</td><td>${S[c].length}</td><td>${d[c].length}</td><td${q?' style="color:var(--acc-t);font-weight:700"':''}>${q}</td></tr>`}).join('');
+  restD=d;const N={bienestar:'Cómo llegas hoy',ejercicios:'Ejercicios',rutinas:'Sesiones',sesiones:'Entrenos',cargas:'Valoraciones de carga'};let quita=0;
+  const filas=COL.map(c=>{const ids=new Set(d[c].map(x=>x.id)),q=S[c].filter(x=>!ids.has(x.id)).length;quita+=q;return c==='bienestar'&&!S[c].length&&!d[c].length?'':`<tr><td>${N[c]}</td><td>${S[c].length}</td><td>${d[c].length}</td><td${q?' style="color:var(--acc-t);font-weight:700"':''}>${q}</td></tr>`}).join('');
   abrir(`<h2>¿Restaurar esta copia?</h2><p style="margin-top:0">Lo que tienes ahora se cambia por lo que hay en la copia${CLAVE!==KEY?', también en la nube y para tus usuarios':''}.</p>
   <div class="scroll"><table class="ctab"><thead><tr><th></th><th>Ahora</th><th>En la copia</th><th>Se borran</th></tr></thead><tbody>${filas}</tbody></table></div>
   ${us.length?`<p style="margin-bottom:6px"><b>Estas personas están en la copia, pero ya no tienen acceso.</b> Marca solo a quien quieras devolvérselo:</p><div class="list">${us.map(u=>`<label class="card" style="display:flex;gap:10px;align-items:center;margin:0;font-weight:400"><input type="checkbox" class="selej" data-reu="${esc(u.email)}">${esc(u.email)} <span class="tag">${u.rol==='editor'?'Editor':'Lector'}</span></label>`).join('')}</div>`:''}
@@ -721,7 +750,7 @@ const isoD=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Str
 const sesDe=m=>m===Nube.mail||!m?S.sesiones:(Nube.todas||[]).filter(s=>s.de===m);
 const hechaPlan=(r,d,m)=>sesDe(m).some(s=>s.fecha===d&&(s.rid?s.rid===r.id:s.rutina===r.nombre));
 const planLimpio=r=>{if(r.plan)r.plan=r.plan.filter(p=>(r.compartida||[]).includes(p.u))};
-const planDe=m=>S.rutinas.flatMap(r=>(r.plan||[]).filter(p=>p.u===m).map(p=>({r,d:p.d})));
+const planDe=m=>S.rutinas.flatMap(r=>(r.plan||[]).filter(p=>p.u===m).map(p=>({r,d:p.d,k:p.k||0})));
 let fichaU=null,calMes=null,calDia=null;
 function calendario(m,editable){
   const base=calMes||new Date(new Date().getFullYear(),new Date().getMonth(),1),y=base.getFullYear(),mo=base.getMonth(),hoyS=hoy();
@@ -749,8 +778,8 @@ function ficha(m){
   const top=Object.entries(prog).sort((a,b)=>b[1].n-a[1].n).slice(0,10);
   abrir(`<div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><h2 style="margin:0">${esc(m)}</h2><button class="ghost sm" data-a="cerrar" aria-label="Cerrar">✕</button></div>
   <div class="row" style="margin:10px 0"><div class="card grow"><div style="font:800 28px Archivo">${E.length}</div><span class="tag">entrenos en total</span></div><div class="card grow"><div style="font:800 28px Archivo">${u4}</div><span class="tag">en las últimas 4 semanas</span></div><div class="card grow"><div style="font:800 28px Archivo">${con.length?(con.reduce((n,s)=>n+ +s.rpe,0)/con.length).toFixed(1):'–'}</div><span class="tag">RPE medio</span></div></div>
-  <h3>Calendario</h3><p class="muted" style="margin-top:0">Toca un día para ver qué tiene y ponerle una sesión. Al ponerla, se le asigna si aún no la tenía.</p>
-  <div id="calbox">${calendario(m,true)}</div>
+  ${fichaBien(m)}<h3>Calendario</h3>
+  <div id="calbox">${cajaCal(m)}</div>
   <h3 style="margin-top:18px">Carga semanal</h3>
   <div class="leyenda"><span><i style="background:var(--verde)"></i>Valorada por ti (UC)</span><span><i style="background:#3b82c4"></i>sRPE del deportista (UA)</span></div>
   <div class="bars">${sem.map(w=>`<span>${w.et}</span><div><div class="pila">${w.f+w.p?`<div style="width:${(w.f+w.p)/mxC*100}%;background:var(--verde)"></div>`:''}<b>${w.f+w.p||''}</b></div><div class="pila" style="height:12px;margin-top:2px">${w.a?`<div style="height:12px;width:${w.a/mxA*100}%;background:#3b82c4"></div>`:''}<b>${w.a||''}</b></div></div>`).join('')}</div>
@@ -759,7 +788,108 @@ function ficha(m){
     ${(s.items||[]).map(it=>{const ok=(it.sets||[]).filter(x=>x.ok);return `<div style="margin-top:6px"><b style="font-size:14px">${esc(exById(it.ex)?.nombre||'(borrado)')}</b><br><span class="tag">${ok.length?ok.map(x=>(x.kg!==''&&x.kg!=null?esc(x.kg)+' kg × ':'')+esc(x.reps||it.reps||'')).join(' · '):'sin series hechas'}</span></div>`}).join('')}</details>`).join(''):'<p class="muted">Todavía no ha registrado entrenos.</p>'}`);
   dlg.classList.add('ancho');
 }
-function pintaCal(){if(fichaU&&$('calbox'))$('calbox').innerHTML=calendario(fichaU,true);else if($('calmio'))$('calmio').innerHTML=calendario(Nube.mail,false)}
+/* ---- planes por semanas ---- */
+let modoCal='sem',semL=null,deshacer=null;
+const masDias=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const semTxt=l=>{const a=l,b=masDias(l,6),m=d=>d.toLocaleDateString('es-ES',{month:'short'});return a.getDate()+(a.getMonth()===b.getMonth()?'':' '+m(a))+' al '+b.getDate()+' '+m(b)};
+const planSem=(m,l)=>{const a=isoD(l),b=isoD(masDias(l,6));return planDe(m).filter(p=>p.d>=a&&p.d<=b)};
+const kSem=(m,l)=>(planSem(m,l).find(p=>p.k)||{}).k||0;
+const SUBE=[2.5,5,7.5,10],BAJA=[-10,-20,-30,-40];
+function cajaCal(m){return `<div class="tabs2">${[['sem','Semana'],['mes','Mes']].map(([k,t])=>`<button data-a="modoCal" data-m="${k}" class="${modoCal===k?'on':''}" aria-pressed="${modoCal===k}">${t}</button>`).join('')}</div>`+(modoCal==='sem'?semanaHTML(m):'<p class="muted" style="margin-top:0">Toca un día para ver qué tiene y ponerle una sesión. Al ponerla, se le asigna si aún no la tenía.</p>'+calendario(m,true))}
+function semanaHTML(m){
+  const l=semL||lunes(hoy()),P=planSem(m,l),hs=hoy(),k=kSem(m,l),esta=isoD(l)===isoD(lunes(hs));
+  return `<div class="row" style="justify-content:space-between;flex-wrap:nowrap;margin-bottom:8px"><button class="ghost sm" data-a="semNav" data-d="-1" aria-label="Semana anterior">‹</button><b style="text-align:center">${esta?'Esta semana, ':'Semana del '}${semTxt(l)}</b><button class="ghost sm" data-a="semNav" data-d="1" aria-label="Semana siguiente">›</button></div>
+  <div class="list" style="gap:6px">${[0,1,2,3,4,5,6].map(i=>{const d=masDias(l,i),f=isoD(d),L=P.filter(p=>p.d===f),resto=S.rutinas.filter(r=>!L.some(p=>p.r===r));
+    return `<div class="card sdia${f===hs?' hoy':''}"><div class="f">${d.toLocaleDateString('es-ES',{weekday:'short'}).replace('.','')}<small>${d.getDate()}/${d.getMonth()+1}</small></div><div>${L.map(p=>{const ok=hechaPlan(p.r,f,m);return `<div class="s"><span>${esc(p.r.nombre)}${ok?' <b style="color:var(--verde)">✓ hecha</b>':f<hs?' <b style="color:var(--acc-t)">no hecha</b>':''}</span><button class="ghost sm" data-a="quitaSem" data-id="${p.r.id}" data-d="${f}" aria-label="Quitar ${esc(p.r.nombre)} del ${esc(fechaTxt(f))}">✕</button></div>`}).join('')}${resto.length?`<select data-psem="${f}" aria-label="Poner una sesión el ${esc(fechaTxt(f))}"><option value="">${L.length?'+ Otra sesión':'+ Poner sesión'}</option>${resto.map(r=>`<option value="${r.id}">${esc(r.nombre)}</option>`).join('')}</select>`:''}</div></div>`}).join('')}</div>
+  ${S.rutinas.length?'':'<p class="muted">Crea antes una sesión en la pestaña Sesiones.</p>'}
+  ${P.length?`<label for="sem-k">Peso de esta semana</label><select id="sem-k">${[0,...SUBE,...BAJA].concat([0,...SUBE,...BAJA].includes(k)?[]:[k]).map(x=>`<option value="${x}" ${x===k?'selected':''}>${x?kTxt(x):'Sin cambio'}</option>`).join('')}</select>
+  <div class="row" style="margin-top:12px"><button class="acc" data-a="repite" data-m="yo">Repetir esta semana</button><button class="ghost" data-a="repite" data-m="otro">Copiar a otro deportista</button></div>`:'<p class="muted" style="margin-bottom:0">Pon las sesiones de la semana. Después podrás repetirla o copiarla a otro deportista.</p>'}
+  ${deshacer?'<div class="row" style="margin-top:8px"><button class="ghost sm" data-a="deshaceSem">Deshacer lo último que he copiado</button></div>':''}`;
+}
+function formSemana(modo){
+  const d=$('det'),l=semL||lunes(hoy()),ahora=lunes(hoy()),sig=masDias(l,7)>ahora?masDias(l,7):ahora,ini=modo==='yo'?sig:(l>ahora?l:ahora);
+  const L=[...new Set([fichaU,...lectores()])].filter(m=>modo==='yo'||m!==fichaU),fin=masDias(ini,7*12),ops=[];for(let x=ahora;x<=fin;x=masDias(x,7))ops.push(x);
+  d.innerHTML=`<h2>${modo==='yo'?'Repetir':'Copiar'} la semana del ${semTxt(l)}</h2>${L.length?`
+  <label>Para quién</label><div class="list" style="gap:6px">${L.map(m=>`<label class="card" style="display:flex;gap:10px;align-items:center;margin:0;padding:10px 12px;font-weight:400;overflow-wrap:anywhere"><input type="checkbox" class="selej" data-qs="${esc(m)}" ${modo==='yo'&&m===fichaU?'checked':''}>${esc(m)}</label>`).join('')}</div>
+  <div class="cgrid"><label>Empieza la semana del<select id="se-i">${ops.map(x=>`<option value="${isoD(x)}" ${isoD(x)===isoD(ini)?'selected':''}>${semTxt(x)}</option>`).join('')}</select></label>
+  <label>Cuántas semanas<select id="se-n">${Array.from({length:12},(_,i)=>`<option ${i+1===(modo==='yo'?4:1)?'selected':''}>${i+1}</option>`).join('')}</select></label>
+  <label>Subir el peso cada semana<select id="se-s"><option value="0">No subir</option>${SUBE.map(x=>`<option value="${x}">+${pct(x)}</option>`).join('')}</select></label>
+  <label>Última semana de descarga<select id="se-d"><option value="0">No</option>${BAJA.map(x=>`<option value="${x}">−${pct(x)} de peso</option>`).join('')}</select></label></div>
+  <label style="display:flex;gap:10px;align-items:center;font-weight:400;font-size:16px;margin-top:12px"><input type="checkbox" class="selej" id="se-q">Quitar antes lo que ya tengan pendiente esas semanas</label>
+  <div class="card" id="se-v" style="margin-top:12px" aria-live="polite"></div>
+  <div class="row" style="margin-top:14px"><button class="acc" data-a="okSemana">Poner en el calendario</button><button class="ghost" data-a="cerrarDet">Cancelar</button></div>`:'<div class="empty">No tienes más deportistas. Añádelos en Ajustes.</div><div class="row" style="margin-top:14px"><button data-a="cerrarDet">Cerrar</button></div>'}`;
+  if(!d.open)d.showModal();pintaPrevia();
+}
+function leeSemana(){return{quien:[...$('det').querySelectorAll('[data-qs]')].filter(x=>x.checked).map(x=>x.dataset.qs),ini:lunes($('se-i').value),n:+$('se-n').value,sube:+$('se-s').value,baja:+$('se-d').value,quita:$('se-q').checked}}
+/* La primera semana solo sube si es continuación de la original; a otra persona le empieza con su peso de siempre. */
+const kDe=(o,w,m)=>o.baja&&o.n>1&&w===o.n-1?o.baja:w>0||(m===fichaU&&o.ini>(semL||lunes(hoy())))?o.sube:0;
+function pintaPrevia(){
+  const v=$('se-v');if(!v)return;const o=leeSemana(),hs=hoy(),otros=o.quien.some(m=>m!==fichaU);
+  const ya=o.quien.map(m=>[m,planDe(m).filter(p=>p.d>=hs&&p.d>=isoD(o.ini)&&p.d<=isoD(masDias(o.ini,7*o.n-1))&&!hechaPlan(p.r,p.d,m)).length]).filter(x=>x[1]);
+  const m0=o.quien.includes(fichaU)||!o.quien.length?fichaU:o.quien[0];
+  v.innerHTML=`<b>Así queda</b>${Array.from({length:o.n},(_,w)=>`<div class="ex" style="margin-top:4px"><span>${semTxt(masDias(o.ini,7*w))}</span><span class="tag">${kTxt(kDe(o,w,m0))||'Mismo peso'}</span></div>`).join('')}
+  ${isoD(o.ini)<hs?'<p class="muted" style="margin:8px 0 0">Los días de esta semana que ya han pasado no se ponen.</p>':''}
+  ${otros&&o.sube&&o.quien.includes(fichaU)?'<p class="muted" style="margin:8px 0 0">A los demás, la primera semana les sale con su peso de siempre.</p>':''}
+  ${ya.map(([m,n])=>`<p class="aviso" style="margin:8px 0 0">${esc(m)} ya tiene ${n} ${n===1?'sesión pendiente':'sesiones pendientes'} esas semanas. ${o.quita?(n===1?'Se quita':'Se quitan')+' del calendario.':(n===1?'Se queda':'Se quedan')+' y se añaden estas.'}</p>`).join('')}
+  ${o.sube||o.baja?'<p class="muted" style="margin:8px 0 0">El cambio se aplica a los kilos que cada uno levantó la última semana normal. Los ejercicios sin kilos no cambian.</p>':''}`;
+}
+function ponSemana(){
+  const o=leeSemana(),l=semL||lunes(hoy()),hs=hoy(),base=planSem(fichaU,l).map(p=>({id:p.r.id,i:Math.round((lunesDia(p.d)-l)/864e5)}));
+  if(!o.quien.length){toast('Marca a quién se la pones');return}
+  const D={};for(const r of S.rutinas)D[r.id]={plan:r.plan||[],compartida:r.compartida||[]};
+  let n=0;
+  for(const m of o.quien)for(let w=0;w<o.n;w++){
+    const lu=masDias(o.ini,7*w),a=isoD(lu),z=isoD(masDias(lu,6)),k=kDe(o,w,m);
+    if(o.quita)for(const r of S.rutinas)if((r.plan||[]).some(p=>p.u===m&&p.d>=a&&p.d<=z&&p.d>=hs&&!hechaPlan(r,p.d,m)))r.plan=r.plan.filter(p=>!(p.u===m&&p.d>=a&&p.d<=z&&p.d>=hs&&!hechaPlan(r,p.d,m)));
+    for(const x of base){const f=isoD(masDias(lu,x.i)),r=S.rutinas.find(y=>y.id===x.id);if(!r||f<hs||hechaPlan(r,f,m))continue;
+      r.plan=[...(r.plan||[]).filter(p=>!(p.u===m&&p.d===f)),punto(f,m,k)];if(!(r.compartida||[]).includes(m))r.compartida=[...(r.compartida||[]),m];n++}
+  }
+  if(!n&&!o.quita){toast('No hay nada que poner: esos días ya han pasado');return}
+  deshacer=D;save();$('det').close();if(o.quien.includes(fichaU))semL=o.ini;pintaCal();toast(n+(n===1?' sesión puesta':' sesiones puestas')+' en el calendario',3500);
+}
+const lunesDia=f=>{const[y,m,d]=f.split('-').map(Number);return new Date(y,m-1,d)};
+$('det').addEventListener('change',e=>{if(e.target.id?.startsWith('se-')||e.target.dataset.qs)pintaPrevia()});
+$('dlg').addEventListener('change',e=>{const t=e.target,f=t.dataset.psem;
+  if(f&&t.value&&fichaU){const r=S.rutinas.find(x=>x.id===t.value);if(!r)return;deshacer=null;const k=kSem(fichaU,lunes(f));r.plan=[...(r.plan||[]).filter(p=>!(p.u===fichaU&&p.d===f)),punto(f,fichaU,k)];r.compartida=[...new Set([...(r.compartida||[]),fichaU])];save();pintaCal()}
+  if(t.id==='sem-k'&&fichaU){deshacer=null;const l=semL||lunes(hoy()),a=isoD(l),z=isoD(masDias(l,6)),k=+t.value;for(const r of S.rutinas)if((r.plan||[]).some(p=>p.u===fichaU&&p.d>=a&&p.d<=z))r.plan=r.plan.map(p=>p.u===fichaU&&p.d>=a&&p.d<=z?punto(p.d,p.u,k):p);save();pintaCal();toast(k?kTxt(k):'Sin cambio de peso')}});
+/* ---- «Cómo llega hoy» (datos de salud): solo con permiso de cada deportista ---- */
+const PERM_V=1;
+const malo=(q,v)=>(q[4]?6-v:v)>=4;
+const bienTxt=x=>BIEN.map(q=>`<span${malo(q,x[q[0]])?' style="color:var(--acc-t);font-weight:700"':''}>${q[2]}: ${q[3][x[q[0]]-1].toLowerCase()}</span>`).join(' · ');
+const bienDe=m=>Nube.todasB.filter(x=>x.de===m).sort((a,b)=>(a.fecha<b.fecha)-(a.fecha>b.fecha));
+function antesDeEmpezar(id){
+  if(!soloEntrenar()||!Nube.bien?.activo||Nube.permiso===undefined)return arranca(id);
+  if(!Nube.permiso||Nube.permiso.v!==PERM_V)return formPermiso(id);
+  Nube.permiso.ok&&!S.bienestar.some(x=>x.fecha===hoy())?formBien(id):arranca(id);
+}
+function formBien(id){
+  abrir(`<h2>¿Cómo llegas hoy?</h2><p class="muted" style="margin-top:0">Tres toques y a entrenar. Lo ve tu entrenador.</p>
+  ${BIEN.map(([k,p,,R])=>`<fieldset class="bq"><legend>${p}</legend><input type="hidden" id="b-${k}"><div class="bqo">${R.map((t,i)=>`<button type="button" data-a="bienSel" data-k="${k}" data-v="${i+1}" aria-pressed="false">${t}</button>`).join('')}</div></fieldset>`).join('')}
+  <div class="row"><button class="acc grow" data-a="bienOk" data-id="${id}">Empezar entreno</button><button class="ghost" data-a="bienNo" data-id="${id}">Saltar</button></div>`);
+}
+function formPermiso(id){
+  const B=Nube.bien;
+  abrir(`<h2>Antes de preguntarte cómo llegas</h2><p style="margin-top:0">Tu entrenador quiere preguntarte, antes de cada entreno, cómo has dormido, si tienes cansancio y si tienes agujetas. Son datos de salud y necesitamos tu permiso.</p>
+  <dl class="dl"><dt>Para qué</dt><dd>Para adaptar tus entrenos a cómo estás. Para nada más.</dd><dt>Quién lo ve</dt><dd>Solo tú y tu entrenador. Se guarda en Firebase, la nube de Google.</dd><dt>Hasta cuándo</dt><dd>Hasta que retires el permiso o pidas que se borre.</dd><dt>Responsable</dt><dd>${esc(B.nombre)} (${esc(B.contacto)}). Puedes pedirle ver, corregir o borrar tus datos. Si crees que no se tratan bien, puedes reclamar en la Agencia Española de Protección de Datos, aepd.es.</dd></dl>
+  <p><b>Es voluntario.</b> Si dices que no, entrenas igual. Puedes cambiar de idea cuando quieras, al final de la pantalla Inicio.</p><p class="muted">Si tienes menos de 14 años, tiene que darlo tu madre, tu padre o tu tutor.</p>
+  <div class="row" style="flex-wrap:nowrap;position:sticky;bottom:-18px;margin:0 -18px -18px;padding:12px 18px 18px;background:var(--bg);border-top:1px solid var(--line)"><button style="flex:1;padding:11px 8px" data-a="permisoSi" data-id="${id}">Doy permiso</button><button style="flex:1;padding:11px 8px" data-a="permisoNo" data-id="${id}">No doy permiso</button></div>`);
+}
+function tarjetaPermiso(){
+  const p=Nube.permiso;if(!Nube.bien?.activo&&!p?.ok&&!S.bienestar.length)return '';if(p===undefined)return '';
+  const u=S.bienestar.at(-1);
+  return `<div class="tit"><h2>Cómo llegas hoy</h2></div><div class="card">${p?.ok?`<p style="margin:0">Diste tu permiso el ${new Date(p.t).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'})}. Solo lo ve tu entrenador.</p>${u?`<p class="muted" style="margin:6px 0 0">Última respuesta, ${esc(fechaTxt(u.fecha))}. ${bienTxt(u)}</p>`:''}<div style="margin-top:10px"><button class="ghost sm" data-a="quitaPermiso">Retirar permiso y borrar mis respuestas</button></div>`:`<p style="margin:0">${p?'No has dado tu permiso, así que no te preguntamos nada antes de entrenar.':'Tu entrenador puede saber cómo has dormido y si tienes cansancio o agujetas, solo si tú quieres.'}</p>${Nube.bien?.activo?'<div style="margin-top:10px"><button class="ghost sm" data-a="verPermiso">Ver el permiso</button></div>':''}`}</div>`;
+}
+function fichaBien(m){
+  if(!Nube.bien?.activo&&!bienDe(m).length)return '';const p=Nube.permisos[m],L=bienDe(m);
+  return `<h3>Cómo llega</h3>${L.length?`<div class="card">${L.slice(0,7).map(x=>`<div style="margin:3px 0"><b>${x.fecha===hoy()?'Hoy':esc(fechaTxt(x.fecha))}</b> · <span class="tag" style="font-size:14px">${bienTxt(x)}</span></div>`).join('')}${L.length>7?`<details><summary class="muted">Ver ${L.length-7} más</summary>${L.slice(7,60).map(x=>`<div style="margin:3px 0"><b>${esc(fechaTxt(x.fecha))}</b> · <span class="tag" style="font-size:14px">${bienTxt(x)}</span></div>`).join('')}</details>`:''}</div>`:`<p class="muted" style="margin-top:0">${!p?'La app le pedirá permiso la próxima vez que empiece un entreno.':p.ok?'Ha dado su permiso, pero todavía no ha respondido.':'No ha dado su permiso, así que no se le pregunta.'}</p>`}`;
+}
+function ajusteBien(){
+  const B=Nube.bien;if(!B)return '';
+  return `<h2 style="margin-top:28px">Cómo llega hoy</h2><p class="muted">Antes de entrenar, cada deportista responde por su sueño, cansancio y agujetas. Son datos de salud: la app le pide permiso antes, con tu nombre y tu contacto, y quien diga que no entrena igual.</p>
+  <div class="card"><b>${B.activo?'Activado':'Desactivado'}</b><label for="bi-n">Tu nombre o el de tu empresa (responsable de los datos)</label><input id="bi-n" value="${esc(B.nombre)}" autocomplete="name"><label for="bi-c">Correo o teléfono para dudas sobre sus datos</label><input id="bi-c" value="${esc(B.contacto)}">
+  <div class="row" style="margin-top:12px"><button class="acc" data-a="activaBien">${B.activo?'Guardar':'Activar'}</button>${B.activo?'<button class="ghost" data-a="apagaBien">Desactivar</button>':''}</div></div>`;
+}
+function pintaCal(){if(fichaU&&$('calbox'))$('calbox').innerHTML=cajaCal(fichaU);else if($('calmio'))$('calmio').innerHTML=calendario(Nube.mail,false)}
 function semanas(dep){
   const hoyL=lunes(hoy()),out=[];
   for(let k=7;k>=0;k--){const a=new Date(hoyL);a.setDate(a.getDate()-7*k);out.push({t:a.getTime(),et:a.getDate()+'/'+(a.getMonth()+1),f:0,p:0})}
@@ -972,7 +1102,7 @@ document.addEventListener('click',async e=>{
     delUser(){abrir(`<h2>Quitar a ${esc(id)}</h2><p style="margin-top:0">Dejará de entrar en la app. ¿Qué hago con sus datos?</p>
       <div class="list"><button class="ghost" data-a="okQuitar" data-id="${esc(id)}">Quitar el acceso y conservar sus datos</button><button class="ghost" style="color:var(--acc-t)" data-a="borraPers" data-id="${esc(id)}">Quitar el acceso y borrar sus datos</button><button class="ghost" data-a="cerrar">Cancelar</button></div>`)},
     okQuitar(){cierra();Nube.quitarUsuario(id)},
-    borraPers(){const n=(Nube.todas||[]).filter(x=>x.de===id).length,v=S.cargas.filter(c=>c.dep===id).length;abrir(`<h2>¿Borrar los datos de ${esc(id)}?</h2><p style="margin-top:0">Se borran de la nube sus entrenos con el RPE (${n}), las valoraciones de carga que le has hecho (${v}), sus sesiones asignadas y su calendario. No se puede deshacer.</p><p class="muted">Las copias de seguridad que hayas descargado no cambian: borra también las que ya no necesites.</p>
+    borraPers(){const n=(Nube.todas||[]).filter(x=>x.de===id).length,v=S.cargas.filter(c=>c.dep===id).length;abrir(`<h2>¿Borrar los datos de ${esc(id)}?</h2><p style="margin-top:0">Se borran de la nube sus entrenos con el RPE (${n}), las valoraciones de carga que le has hecho (${v}), sus respuestas de «Cómo llega hoy» (${bienDe(id).length}) y su permiso, sus sesiones asignadas y su calendario. No se puede deshacer.</p><p class="muted">Las copias de seguridad que hayas descargado no cambian: borra también las que ya no necesites.</p>
       <div class="row"><button class="ghost" data-a="cerrar">Cancelar</button><button class="acc" data-a="okBorraPers" data-id="${esc(id)}">Borrar sus datos</button></div>`)},
     okBorraPers(){cierra();Nube.borraPersona(id)},
     cerrarDet(){$('det').close()},
@@ -985,17 +1115,34 @@ document.addEventListener('click',async e=>{
     quitar(){leeRutina();rsust=null;borrador.items.splice(i,1);pintaRutina()},
     guardarRutina(){leeRutina();rsust=null;const r=borrador;r.nombre=r.nombre.trim()||'Sesión sin nombre';planLimpio(r);if(r.id)S.rutinas[S.rutinas.findIndex(x=>x.id===r.id)]=r;else S.rutinas.push({...r,id:uid()});save();cierra();borrador=null;render();toast('Sesión guardada')},
     borrarRutina(){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='¿Seguro? Pulsa otra vez';return}S.rutinas=S.rutinas.filter(x=>x.id!==borrador.id);save();cierra();borrador=null;render()},
-    empezar(){const r=S.rutinas.find(r=>r.id===id);S.activa={rutina:r.nombre,rid:r.id,fecha:hoy(),ini:Date.now(),bloques:!!r.bloques,grupos:r.grupos||[],calor:null,items:r.items.map(it=>{const prev=ultimo(it.ex);return{...it,sets:Array.from({length:it.series},(_,j)=>({kg:prev[j]?.kg??'',reps:'',ok:false}))}})};save();render()},
+    empezar(){antesDeEmpezar(id)},
+    bienSel(){const v=b.dataset.v,k=b.dataset.k;$('b-'+k).value=v;b.parentElement.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})},
+    bienOk(){const x={};for(const[k]of BIEN){x[k]=+$('b-'+k).value;if(!x[k]){toast('Responde a las tres preguntas o pulsa Saltar');return}}
+      const f=hoy(),i=S.bienestar.findIndex(y=>y.fecha===f),n={id:'w'+f+'-'+hash(Nube.mail),de:Nube.mail,fecha:f,...x};if(i<0)S.bienestar.push(n);else S.bienestar[i]=n;save();cierra();arranca(id)},
+    bienNo(){cierra();arranca(id)},
+    permisoSi(){Nube.guardaPermiso(true);if(id)formBien(id);else{cierra();render();toast('Permiso guardado')}},
+    permisoNo(){Nube.guardaPermiso(false);cierra();if(id)arranca(id);else render()},
+    verPermiso(){formPermiso('')},
+    quitaPermiso(){abrir(`<h2>¿Retirar tu permiso?</h2><p style="margin-top:0">Se borran tus respuestas de «Cómo llegas hoy» y no te lo volveremos a preguntar. Tus entrenos siguen igual.</p><p class="muted">Si tu entrenador tiene copias de seguridad descargadas, pídele que las borre también.</p><div class="row"><button class="acc" data-a="okQuitaPermiso">Retirar y borrar</button><button class="ghost" data-a="cerrar">Cancelar</button></div>`)},
+    okQuitaPermiso(){Nube.guardaPermiso(false);S.bienestar=[];save();cierra();render();toast(Nube.conectada()?'Permiso retirado y respuestas borradas':'Se borrarán de la nube al volver la conexión',4000)},
+    activaBien(){const n=$('bi-n').value.trim(),c=$('bi-c').value.trim();if(!n||!c){toast('Escribe tu nombre y un contacto');return}Nube.guardaBien({activo:true,nombre:n.slice(0,200),contacto:c.slice(0,200)})},
+    apagaBien(){Nube.guardaBien({...Nube.bien,activo:false})},
+    modoCal(){modoCal=b.dataset.m;pintaCal()},
+    semNav(){semL=masDias(semL||lunes(hoy()),7*+b.dataset.d);pintaCal()},
+    quitaSem(){const r=S.rutinas.find(x=>x.id===id);if(!r)return;deshacer=null;r.plan=(r.plan||[]).filter(p=>!(p.u===fichaU&&p.d===b.dataset.d));save();pintaCal()},
+    repite(){formSemana(b.dataset.m)},
+    okSemana(){ponSemana()},
+    deshaceSem(){const D=deshacer;if(!D)return;deshacer=null;for(const r of S.rutinas)if(D[r.id]){r.plan=D[r.id].plan;r.compartida=D[r.id].compartida}save();pintaCal();toast('Deshecho')},
     masSerie(){const s=S.activa.items[i].sets;s.push({kg:s.at(-1)?.kg??'',reps:'',ok:false});save();render()},
     descanso(){descanso(+S.activa.items[i].desc||60)},
     asignar(){const r=S.rutinas.find(x=>x.id===id),d=$('det'),L=Nube.usuarios.filter(u=>u.rol!=='editor');
       d.innerHTML=`<h2>Asignar «${esc(r.nombre)}»</h2><p class="muted">Marca a quién se la asignas. Le aparecerá en su app al entrar con su correo. Los editores ya ven todas las sesiones.</p>${L.length?`<div class="list">${L.map(u=>`<label class="card" style="display:flex;gap:10px;align-items:center;margin:0;font-weight:400"><input type="checkbox" data-asig="${esc(u.email)}" ${(r.compartida||[]).includes(u.email)?'checked':''} style="width:22px;height:22px;min-height:0;accent-color:var(--acc)">${esc(u.email)}</label>`).join('')}</div>`:'<div class="empty">Aún no tienes usuarios. Añádelos en Ajustes → Usuarios.</div>'}<div class="row" style="margin-top:14px"><button class="acc" data-a="guardaAsig" data-id="${r.id}">Guardar</button><button class="ghost" data-a="cerrarDet">Cancelar</button></div>`;if(!d.open)d.showModal()},
     guardaAsig(){const r=S.rutinas.find(x=>x.id===id);r.compartida=[...$('det').querySelectorAll('[data-asig]')].filter(x=>x.checked).map(x=>x.dataset.asig);planLimpio(r);save();$('det').close();render();toast(r.compartida.length?'Sesión asignada':'Sesión sin asignar')},
-    ficha(){fichaU=b.dataset.mail;calMes=null;calDia=null;ficha(fichaU)},
+    ficha(){fichaU=b.dataset.mail;calMes=null;calDia=null;semL=null;deshacer=null;ficha(fichaU)},
     calMes(){const c=calMes||new Date(new Date().getFullYear(),new Date().getMonth(),1);calMes=new Date(c.getFullYear(),c.getMonth()+ +b.dataset.d,1);calDia=null;pintaCal()},
     calDia(){calDia=calDia===b.dataset.d?null:b.dataset.d;pintaCal()},
-    addPlan(){const r=S.rutinas.find(x=>x.id===$('plan-r').value);if(!r||!fichaU||!calDia)return;r.plan=(r.plan||[]).filter(p=>!(p.u===fichaU&&p.d===calDia));r.plan.push({d:calDia,u:fichaU});r.compartida=[...new Set([...(r.compartida||[]),fichaU])];save();pintaCal();toast('«'+r.nombre+'» puesta el '+fechaTxt(calDia))},
-    quitaPlan(){const r=S.rutinas.find(x=>x.id===id);if(!r)return;r.plan=(r.plan||[]).filter(p=>!(p.u===fichaU&&p.d===calDia));save();pintaCal()},
+    addPlan(){deshacer=null;const r=S.rutinas.find(x=>x.id===$('plan-r').value);if(!r||!fichaU||!calDia)return;r.plan=(r.plan||[]).filter(p=>!(p.u===fichaU&&p.d===calDia));{const kk=kSem(fichaU,lunes(calDia));r.plan.push(punto(calDia,fichaU,kk))}r.compartida=[...new Set([...(r.compartida||[]),fichaU])];save();pintaCal();toast('«'+r.nombre+'» puesta el '+fechaTxt(calDia))},
+    quitaPlan(){deshacer=null;const r=S.rutinas.find(x=>x.id===id);if(!r)return;r.plan=(r.plan||[]).filter(p=>!(p.u===fichaU&&p.d===calDia));save();pintaCal()},
     asignaA(){const m=b.dataset.mail,sl=[...document.querySelectorAll('[data-asel]')].find(x=>x.dataset.asel===m),r=sl&&S.rutinas.find(x=>x.id===sl.value);if(!r){toast('Elige una sesión');return}r.compartida=[...new Set([...(r.compartida||[]),m])];save();render();toast('«'+r.nombre+'» asignada a '+m)},
     desasigna(){const m=b.dataset.mail,r=S.rutinas.find(x=>x.id===id);if(!r)return;r.compartida=(r.compartida||[]).filter(x=>x!==m);planLimpio(r);save();render();toast('Quitada a '+m)},
     nuevaCarga(){formCarga()},
@@ -1021,7 +1168,7 @@ document.addEventListener('click',async e=>{
       if(!copia&&b.dataset.ok!=='1'){descarga(antes,'padel-protect-antes-de-restaurar-'+hoy()+'.json');b.dataset.ok='1';b.textContent='He descargado la copia. Restaurar';return}
       const si=new Set([...dlg.querySelectorAll('[data-reu]')].filter(x=>x.checked).map(x=>x.dataset.reu)),us=lista(d.usuarios).filter(u=>si.has(u.email));
       if(Nube.rol==='admin'){const con=new Set([...Nube.usuarios.map(u=>u.email),...si]);for(const x of d.rutinas){x.compartida=x.compartida.filter(m=>con.has(m));planLimpio(x)}}
-      delete d.usuarios;delete d.entrenosDeportistas;delete d.copia;S={...blank,...d,pend:S.pend,due:S.due,viejo:S.viejo};migrar();restD=null;save();if(Nube.rol==='admin')for(const u of us)Nube.usuario(u.email,u.rol==='editor'?'editor':'lector');cierra();ir('ejercicios');toast('Datos restaurados'+(copia?'. Puedes deshacerlo en Ajustes':''),4000)},
+      delete d.usuarios;delete d.entrenosDeportistas;delete d.bienestarDeportistas;delete d.permisosSalud;delete d.copia;S={...blank,...d,pend:S.pend,due:S.due,viejo:S.viejo};migrar();restD=null;save();if(Nube.rol==='admin')for(const u of us)Nube.usuario(u.email,u.rol==='editor'?'editor':'lector');cierra();ir('ejercicios');toast('Datos restaurados'+(copia?'. Puedes deshacerlo en Ajustes':''),4000)},
   };
   A[a]?.();
 });
@@ -1035,7 +1182,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.id==='c-ver'){cdep=
 /* ---- cuentas y datos compartidos con Firebase ---- */
 const edita=()=>!Nube.user||Nube.rol!=='lector';
 const Nube={
-  user:null,mail:'',rol:null,usuarios:[],sinAcceso:false,f:null,db:null,auth:null,subs:[],
+  user:null,mail:'',rol:null,usuarios:[],sinAcceso:false,bien:null,reglasB:null,permiso:undefined,permisos:{},todasB:[],f:null,db:null,auth:null,subs:[],
   activo(){return !!FIREBASE.apiKey&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host)},
   boton(){const b=$('cuenta');if(!this.activo())return;b.style.display='';b.textContent=this.user?(this.user.displayName||this.mail).split(/[ @]/)[0]:'Entrar'},
   async init(){
@@ -1072,7 +1219,7 @@ const Nube={
   async cambio(u){
     if(this.saliendo)return;
     const F=this.f,db=this.db;
-    this.subs.forEach(x=>x());this.subs=[];this.user=u;this.rol=null;this.sinAcceso=false;
+    this.subs.forEach(x=>x());this.subs=[];this.user=u;this.rol=null;this.sinAcceso=false;this.bien=null;this.reglasB=null;this.permiso=undefined;this.permisos={};this.todasB=[];
     if(!u){if(CLAVE!==KEY){try{localStorage.removeItem(KEY+'.modo')}catch(e){}location.reload()}this.boton();render();return}
     this.mail=(u.email||'').toLowerCase();this.boton();this.cargando=true;
     try{
@@ -1084,11 +1231,11 @@ const Nube={
       if(!this.rol){this.sinAcceso=true;render();toast('Tu cuenta aún no tiene acceso');return}
       await this.miraReglas();
       if(this.rol==='admin'){const v=await F.getDocs(F.query(F.collection(db,'ejercicios'),F.limit(1)));if(v.empty)await this.subirLocal()}
-      if(CLAVE===KEY){try{localStorage.setItem(KEY+'.modo','nube')}catch(e){}CLAVE=KEY+'.nube';try{S=JSON.parse(localStorage.getItem(CLAVE))||nubeVacio()}catch(e){S=nubeVacio()}prev=foto();}
+      if(CLAVE===KEY){try{localStorage.setItem(KEY+'.modo','nube')}catch(e){}CLAVE=KEY+'.nube';try{S=JSON.parse(localStorage.getItem(CLAVE))||nubeVacio()}catch(e){S=nubeVacio()}completa();prev=foto();}
       S.viejo=this.viejo;Pend.adopta(this.mail);const enviado={};
       const recibe=(c,arr,srv)=>{
         if(COL.includes(c)&&this.puede(c)){Pend.junta(c,arr);if(!enviado[c]&&srv){enviado[c]=true;this.enviaPend(c)}}
-        if(c==='sesiones'||c==='cargas')arr.sort((a,b)=>(a.fecha>b.fecha)-(a.fecha<b.fecha));
+        if(c==='sesiones'||c==='cargas'||c==='bienestar')arr.sort((a,b)=>(a.fecha>b.fecha)-(a.fecha<b.fecha));
         if(JSON.stringify(arr)===JSON.stringify(S[c]))return;S[c]=arr;save(true);if(!$('dlg').open)render()};
       const escucha=(q,fn,err)=>{const u=F.onSnapshot(q,{includeMetadataChanges:true},fn,err||(e=>console.warn(e)));this.subs.push(u);return u};
       const oye=(c,q)=>escucha(q,sn=>{const arr=sn.docs.map(d=>d.data());if(c==='ejercicios')this.exOk=true;
@@ -1100,43 +1247,60 @@ const Nube={
       oye('cargas',F.query(F.collection(db,'cargas'),F.where('de','==',this.mail)));
       if(this.rol!=='lector')oye('usuarios',F.collection(db,'usuarios'));
       if(this.rol==='admin')this.subs.push(F.onSnapshot(F.collection(db,'sesiones'),sn=>{this.todas=sn.docs.map(d=>sano('sesiones',d.data())).filter(Boolean);if(['usuarios','cargas'].includes(vista)&&!$('dlg').open)render()},e=>console.warn('todas',e)));
+      this.oyeBien(escucha,oye);
       render();toast(nuevo?'Eres el administrador. Tus datos se han subido a la nube':'Sesión iniciada');
     }catch(e){console.warn(e);toast('Error al cargar tus datos: '+(e.code||e))}finally{this.cargando=false}
   },
-  puede(c){return c==='sesiones'||c==='cargas'||this.rol!=='lector'},
-  /* Con las reglas nuevas, a quién se asigna una sesión y en qué días no va dentro de la sesión, sino en asignaciones/{correo}: { email, r: { idSesion: [días] } }.
+  puede(c){return c==='sesiones'||c==='cargas'||c==='bienestar'||this.rol!=='lector'},
+  /* «Cómo llega hoy». config/bienestar dice si está activado y quién es el responsable; consentimientos/{correo}, el permiso de cada uno.
+     Si las reglas publicadas aún no lo contemplan, la nube lo rechaza y la app sigue como si no existiera. */
+  oyeBien(escucha,oye){const F=this.f,db=this.db;let ya=false;const pinta=()=>{if(!S.activa&&!$('dlg').open&&['importar','usuarios','entrenar'].includes(vista))render()};
+    if(this.rol==='editor')return;
+    escucha(F.doc(db,'config','bienestar'),sn=>{const hay=sn.exists(),cache=!!sn.metadata?.fromCache;if(cache&&!hay)return;const x=hay?sn.data():{};if(!cache)this.reglasB=true;
+      const n={activo:x.activo===true,nombre:String(x.nombre||''),contacto:String(x.contacto||'')},igual=JSON.stringify(n)===JSON.stringify(this.bien);this.bien=n;if(!igual)pinta();
+      if(ya)return;ya=true;
+      if(this.rol==='admin'){
+        escucha(F.collection(db,'consentimientos'),q=>{this.permisos={};q.docs.forEach(d=>{const y=d.data();if(y&&typeof y.email==='string')this.permisos[y.email]={email:y.email,ok:y.ok===true,v:+y.v||0,t:+y.t||0,para:String(y.para||'')}});if(vista==='importar')pinta()});
+        escucha(F.collection(db,'bienestar'),q=>{this.todasB=q.docs.map(d=>sano('bienestar',d.data())).filter(Boolean);if(vista==='usuarios')pinta()});
+      }else{
+        escucha(F.doc(db,'consentimientos',this.mail),q=>{const y=q.exists()?q.data():null;if(!y&&q.metadata?.fromCache)return;const a=JSON.stringify(this.permiso);this.permiso=y?{ok:y.ok===true,v:+y.v||0,t:+y.t||0}:null;if(JSON.stringify(this.permiso)!==a)pinta()});
+        oye('bienestar',F.query(F.collection(db,'bienestar'),F.where('de','==',this.mail)));
+      }},e=>{if(e.code==='permission-denied'&&this.rol==='admin'){this.reglasB=false;pinta()}else console.warn('bienestar',e.code)})},
+  guardaPermiso(ok){const t=Date.now();this.permiso={ok,v:PERM_V,t};this.f.setDoc(this.f.doc(this.db,'consentimientos',this.mail),{email:this.mail,ok,v:PERM_V,t,para:(this.bien?.nombre||'').slice(0,200)}).catch(e=>{this.permiso=undefined;toast('No se pudo guardar tu respuesta: '+e.code)})},
+  async guardaBien(x){try{await this.f.setDoc(this.f.doc(this.db,'config','bienestar'),x);toast(x.activo?'«Cómo llega hoy» activado':'«Cómo llega hoy» desactivado')}catch(e){toast('No se pudo guardar: '+e.code)}},
+  /* Con las reglas nuevas, a quién se asigna una sesión y en qué días no va dentro de la sesión, sino en asignaciones/{correo}: { email, r: { idSesion: [días] }, c: { idSesion: ['día:%'] } }, donde c es el cambio de peso.
      Así cada deportista solo recibe lo suyo. Con las reglas antiguas (viejo) se sigue guardando dentro de la sesión. */
   viejo:true,asig:null,
   async miraReglas(){try{await this.f.getDoc(this.f.doc(this.db,'asignaciones',this.mail));this.viejo=false}catch(e){this.viejo=e.code==='permission-denied'?true:S.viejo!==false}},
   conAsig(r){if(this.viejo)return r;const m=new Set(r.compartida),plan=[...r.plan];
-    for(const[u,x]of Object.entries(this.asig||{}))if(x[r.id]){m.add(u);for(const d of x[r.id])if(!plan.some(p=>p.u===u&&p.d===d))plan.push({d,u})}
+    for(const[u,x]of Object.entries(this.asig||{}))if(x[r.id]){m.add(u);for(const{d,k}of x[r.id])if(!plan.some(p=>p.u===u&&p.d===d))plan.push(punto(d,u,k))}
     return{...r,compartida:[...m].sort(),plan:plan.sort((a,b)=>(a.d>b.d)-(a.d<b.d)||(a.u>b.u)-(a.u<b.u))}},
-  diasDe(x){const o={};for(const[k,v]of Object.entries(x&&typeof x==='object'?x:{}))if(idOk(k)&&Array.isArray(v))o[k]=v.filter(fechaOk);return o},
+  diasDe(x){const o={},ob=y=>y&&typeof y==='object'?y:{},C=ob(x&&x.c);for(const[id,v]of Object.entries(ob(x&&x.r)))if(idOk(id)&&Array.isArray(v)){const K={};if(Array.isArray(C[id]))for(const q of C[id]){const[d,k]=String(q).split(':');K[d]=+k}o[id]=v.filter(fechaOk).map(d=>({d,k:K[d]}))}return o},
   oyeRutinas(escucha,recibe){const F=this.f,db=this.db;let raw=null,srv=false,asrv=false,mig=false;this.asig=null;
     const une=()=>{if(!raw||(!this.viejo&&!this.asig))return;recibe('rutinas',raw.map(x=>sano('rutinas',x)).filter(Boolean).map(x=>this.conAsig(x)),srv&&(this.viejo||asrv));
       if(!this.viejo&&srv&&asrv&&!mig){mig=true;this.separa(raw.filter(x=>'compartida'in x||'plan'in x).map(x=>x.id))}};
     escucha(F.collection(db,'rutinas'),sn=>{raw=sn.docs.map(d=>d.data());srv=!sn.metadata?.fromCache;une()});
-    if(!this.viejo)escucha(F.collection(db,'asignaciones'),sn=>{this.asig={};sn.docs.forEach(d=>{const x=d.data();this.asig[x.email]=this.diasDe(x.r)});asrv=!sn.metadata?.fromCache;une()})},
+    if(!this.viejo)escucha(F.collection(db,'asignaciones'),sn=>{this.asig={};sn.docs.forEach(d=>{const x=d.data();this.asig[x.email]=this.diasDe(x)});asrv=!sn.metadata?.fromCache;une()})},
   /* Pasa las asignaciones que aún estén dentro de las sesiones a su sitio nuevo. */
   async separa(ids){for(const id of ids){const x=S.rutinas.find(y=>y.id===id);if(x)try{await this.guardaRut(id,x)}catch(e){console.warn('separa',e)}}},
   oyeMias(escucha,recibe){const F=this.f,db=this.db,yo=this.mail,sueltas={},docs={};let dentro=[],mias={};
-    const une=()=>{const L={};for(const x of dentro)L[x.id]={x,d:lista(x.plan).filter(p=>p.u===yo).map(p=>p.d)};
-      for(const id in mias)if(docs[id])L[id]={x:docs[id],d:[...new Set([...(L[id]?.d||[]),...mias[id]])]};
-      recibe('rutinas',Object.values(L).map(({x,d})=>sano('rutinas',{...x,compartida:[yo],plan:d.sort().map(k=>({d:k,u:yo}))})).filter(Boolean).sort((a,b)=>(a.id>b.id)-(a.id<b.id)))};
+    const une=()=>{const L={};for(const x of dentro)L[x.id]={x,d:lista(x.plan).filter(p=>p.u===yo)};
+      for(const id in mias)if(docs[id])L[id]={x:docs[id],d:[...mias[id],...(L[id]?.d||[]).filter(p=>!mias[id].some(q=>q.d===p.d))]};
+      recibe('rutinas',Object.values(L).map(({x,d})=>sano('rutinas',{...x,compartida:[yo],plan:d.map(p=>punto(p.d,yo,p.k)).sort((a,b)=>(a.d>b.d)-(a.d<b.d))})).filter(Boolean).sort((a,b)=>(a.id>b.id)-(a.id<b.id)))};
     escucha(F.query(F.collection(db,'rutinas'),F.where('compartida','array-contains',yo)),sn=>{dentro=sn.docs.map(d=>d.data());une()});
     if(this.viejo)return;
-    escucha(F.doc(db,'asignaciones',yo),sn=>{mias=this.diasDe(sn.exists()?sn.data().r:{});
+    escucha(F.doc(db,'asignaciones',yo),sn=>{mias=this.diasDe(sn.exists()?sn.data():{});
       for(const id in sueltas)if(!(id in mias)){sueltas[id]();delete sueltas[id];delete docs[id]}
       for(const id in mias)if(!sueltas[id])sueltas[id]=escucha(F.doc(db,'rutinas',id),d=>{if(d.exists())docs[id]=d.data();else delete docs[id];une()},()=>{delete docs[id];une()});
       une()})},
   /* Guarda (o borra, si r es null) una sesión y, en el mismo paso, a quién está asignada. */
   async guardaRut(id,r){const F=this.f,ops=[],plan=r?lista(r.plan):[],para=r?r.compartida||[]:[];
-    for(const m of para)ops.push([m,plan.filter(p=>p.u===m).map(p=>p.d)]);
-    for(const m in this.asig||{})if(this.asig[m][id]&&!para.includes(m))ops.push([m,F.deleteField()]);
-    const pasos=[];do{const b=F.writeBatch(this.db);for(const[m,v]of ops.splice(0,8))b.set(F.doc(this.db,'asignaciones',m),{email:m,r:{[id]:v}},{merge:true});
+    for(const m of para){const L=plan.filter(p=>p.u===m);ops.push([m,L.map(p=>p.d),L.filter(p=>p.k).map(p=>p.d+':'+p.k)])}
+    for(const m in this.asig||{})if(this.asig[m][id]&&!para.includes(m))ops.push([m,F.deleteField(),F.deleteField()]);
+    const pasos=[];do{const b=F.writeBatch(this.db);for(const[m,v,c]of ops.splice(0,8))b.set(F.doc(this.db,'asignaciones',m),{email:m,r:{[id]:v},c:{[id]:c}},{merge:true});
       if(!ops.length){const d=F.doc(this.db,'rutinas',id);r?b.set(d,this.limpio('rutinas',r)):b.delete(d)}pasos.push(b.commit())}while(ops.length);
     await Promise.all(pasos)},
-  limpio(c,r,local){const x=JSON.parse(JSON.stringify(r));if(c==='sesiones'||c==='cargas')x.de=x.de||this.mail;
+  limpio(c,r,local){const x=JSON.parse(JSON.stringify(r));if(c==='sesiones'||c==='cargas'||c==='bienestar')x.de=x.de||this.mail;
     if(c==='rutinas'){if(local||this.viejo){x.compartida=x.compartida||[];planLimpio(x)}else{delete x.compartida;delete x.plan}}return x},
   async subirLocal(){
     let L;try{L=JSON.parse(localStorage.getItem(KEY))}catch(e){}L=L||S;const F=this.f,ops=[];
@@ -1159,15 +1323,16 @@ const Nube={
     try{await this.f.setDoc(this.f.doc(this.db,'usuarios',mail),{email:mail,rol});toast(mail+' ahora es '+(rol==='editor'?'editor':'lector')+'. Envíale la invitación con WhatsApp o Correo')}catch(e){toast('No se pudo guardar: '+e.code)}},
   async quitarUsuario(mail){try{await this.f.deleteDoc(this.f.doc(this.db,'usuarios',mail));toast('Acceso retirado a '+mail)}catch(e){toast('No se pudo: '+e.code)}},
   /* Correos que ya no tienen acceso pero de los que aún quedan datos. */
-  antiguos(){const act=new Set(this.usuarios.map(u=>u.email));act.add(this.mail);return[...new Set([...(this.todas||[]).map(s=>s.de),...S.cargas.map(c=>c.dep),...S.rutinas.flatMap(r=>r.compartida||[]),...Object.keys(this.asig||{})])].filter(m=>m&&!act.has(m)).sort()},
+  antiguos(){const act=new Set(this.usuarios.map(u=>u.email));act.add(this.mail);return[...new Set([...(this.todas||[]).map(s=>s.de),...S.cargas.map(c=>c.dep),...S.rutinas.flatMap(r=>r.compartida||[]),...Object.keys(this.asig||{}),...this.todasB.map(x=>x.de),...Object.keys(this.permisos)])].filter(m=>m&&!act.has(m)).sort()},
   async borraPersona(mail){
     if(this.rol!=='admin'||!mail||mail===this.mail)return;if(navigator.onLine===false)return toast('Necesitas conexión para borrar sus datos');
     const F=this.f,db=this.db,col=(c,k)=>F.getDocs(F.query(F.collection(db,c),F.where(k,'==',mail)));
     try{
       await F.deleteDoc(F.doc(db,'usuarios',mail));
-      const q=await Promise.all([col('sesiones','de'),col('cargas','de'),col('cargas','dep')]),refs=new Map(q.flatMap(x=>x.docs).map(d=>[d.ref.path,d.ref]));
+      const q=await Promise.all([col('sesiones','de'),col('cargas','de'),col('cargas','dep'),...(this.reglasB?[col('bienestar','de')]:[])]),refs=new Map(q.flatMap(x=>x.docs).map(d=>[d.ref.path,d.ref]));
       S.cargas=S.cargas.filter(c=>c.dep!==mail);for(const x of S.rutinas){if(!(x.compartida||[]).includes(mail)&&!(x.plan||[]).some(p=>p.u===mail))continue;x.compartida=(x.compartida||[]).filter(m=>m!==mail);planLimpio(x)}save();
       for(const ref of refs.values())await F.deleteDoc(ref);
+      if(this.reglasB)await F.deleteDoc(F.doc(db,'consentimientos',mail));
       if(!this.viejo)await F.deleteDoc(F.doc(db,'asignaciones',mail));
       try{localStorage.removeItem(KEY+'.antes')}catch(e){}
       render();toast('Datos de '+mail+' borrados',4000);
@@ -1189,6 +1354,8 @@ function cuentaHTML(){
     <div class="list" style="margin-top:12px">${u.length?u.map(x=>`<div class="card ex"><div><b>${esc(x.email)}</b><br><span class="tag">${x.rol==='editor'?'Editor':'Lector'} · ${S.rutinas.filter(r=>(r.compartida||[]).includes(x.email)).length} sesiones asignadas</span></div><div class="row">${invita(x)}<button class="ghost sm" data-a="rolUser" data-id="${esc(x.email)}" data-rol="${x.rol==='editor'?'lector':'editor'}">Hacer ${x.rol==='editor'?'lector':'editor'}</button><button class="ghost sm" data-a="delUser" data-id="${esc(x.email)}" style="color:var(--acc-t)">Quitar</button></div></div>`).join(''):'<div class="empty">Todavía no has añadido a nadie.</div>'}</div>`;
     const an=Nube.antiguos();if(an.length)h+=`<h3 style="margin-top:18px">Sin acceso, pero con datos guardados</h3><div class="list">${an.map(m=>`<div class="card ex"><b>${esc(m)}</b><button class="ghost sm" style="color:var(--acc-t)" data-a="borraPers" data-id="${esc(m)}">Borrar sus datos</button></div>`).join('')}</div>`;
     if(Nube.viejo)h+=`<p class="aviso" style="margin-top:14px">Falta publicar las reglas nuevas en Firebase. Hasta entonces, un deportista con conocimientos técnicos podría ver el correo de otros con los que comparte sesión. Cuando las publiques, vuelve a abrir la app.</p>`;
+    else if(Nube.reglasB===false)h+=`<p class="aviso" style="margin-top:14px">Para usar «Cómo llega hoy» falta publicar las reglas nuevas en Firebase. Todo lo demás funciona igual. Cuando las publiques, vuelve a abrir la app.</p>`;
+    h+=ajusteBien();
   }
   return h;
 }

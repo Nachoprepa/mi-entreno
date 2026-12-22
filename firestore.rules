@@ -24,10 +24,28 @@ service cloud.firestore {
         && numero(d, 'rpe', 0, 10) && numero(d, 'min', 0, 1440);
     }
 
+    function escala(v) { return v is int && v >= 1 && v <= 5; }
+    function bienestarValido(id) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['id', 'de', 'fecha', 'sueno', 'cansancio', 'agujetas', 't'])
+        && d.id == id && id.matches('[A-Za-z0-9_-]+') && d.t is number
+        && d.fecha is string && d.fecha.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && escala(d.sueno) && escala(d.cansancio) && escala(d.agujetas);
+    }
+    function daPermiso() {
+      return exists(/databases/$(db)/documents/consentimientos/$(correo()))
+        && get(/databases/$(db)/documents/consentimientos/$(correo())).data.ok == true;
+    }
+
     // La primera persona que entra queda como administrador. Su correo solo lo puede leer ella.
     match /config/admin {
       allow get: if conCuenta() && (resource == null || resource.data.email == correo());
       allow create: if conCuenta() && request.resource.data.email == correo();
+    }
+    // «Cómo llega hoy»: si está activado y quién es el responsable de los datos.
+    match /config/bienestar {
+      allow get: if esMiembro();
+      allow write: if esAdmin();
     }
     match /usuarios/{m} {
       allow read: if esEditor() || (conCuenta() && m == correo());
@@ -53,6 +71,24 @@ service cloud.firestore {
       allow update: if (esAdmin() || (esMiembro() && resource.data.de == correo()))
         && request.resource.data.de == resource.data.de && entrenoValido(id);
       allow delete: if esAdmin() || (esMiembro() && resource.data.de == correo());
+    }
+    // Permiso para los datos de salud. Solo lo da o lo retira cada deportista.
+    match /consentimientos/{m} {
+      allow read: if esAdmin() || (conCuenta() && m == correo());
+      allow create, update: if esMiembro() && m == correo()
+        && request.resource.data.keys().hasOnly(['email', 'ok', 'v', 't', 'para'])
+        && request.resource.data.email == m && request.resource.data.ok is bool
+        && request.resource.data.v is int && request.resource.data.t is number
+        && request.resource.data.para is string && request.resource.data.para.size() <= 200;
+      allow delete: if esAdmin();
+    }
+    // Datos de salud: solo los ven su dueño y el administrador, y solo se guardan con permiso.
+    match /bienestar/{id} {
+      allow read: if esAdmin() || (conCuenta() && resource.data.de == correo());
+      allow create: if esMiembro() && request.resource.data.de == correo() && daPermiso() && bienestarValido(id);
+      allow update: if esMiembro() && resource.data.de == correo() && request.resource.data.de == correo()
+        && daPermiso() && bienestarValido(id);
+      allow delete: if esAdmin() || (conCuenta() && resource.data.de == correo());
     }
     match /cargas/{id} {
       allow read: if esAdmin() || (conCuenta() && resource.data.de == correo());

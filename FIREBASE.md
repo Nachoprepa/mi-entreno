@@ -32,3 +32,6 @@ Después, en **Ajustes → Usuarios**, añade el correo de Google de cada person
 - **Editor**: además puede crear y editar ejercicios y rutinas.
 
 Para compartir una rutina con un lector: edita la rutina y marca su correo en **Compartir con**.
+
+## 7. Activar «Cómo llega hoy» (opcional)
+Necesita las reglas del paso 5 en su última versión. En **Ajustes → Cómo llega hoy**, escribe tu nombre y un contacto y pulsa **Activar**. La app pide permiso a cada deportista antes de preguntarle nada; quien dice que no entrena igual.

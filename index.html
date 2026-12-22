@@ -80,7 +80,7 @@ dialog.ancho{width:98vw;max-width:1500px;height:96vh;max-height:96vh}
 [data-b^=f]{--bc:#f5b27c}
 .blq-h[data-b^=f],.blq-s[data-b^=f]{background:linear-gradient(90deg,#f5b27c 0%,#f9cfa6 60%,#fde6d0 100%);color:#5c2606}
 .blq-h[data-b^=f] .tag{color:#5c2606cc}
-.ctab .csub[data-b^=f] td{box-shadow:inset 5px 0 0 var(--bc)}
+.ctab .csub[data-b^=f] td:first-child{box-shadow:inset 5px 0 0 var(--bc)}
 .blq.activo .blq-h{box-shadow:0 0 0 3px var(--acc)}
 .blq .dropzone{min-height:52px;padding:8px}
 .blq-s{background:var(--vf);color:#fff;border-radius:10px;padding:8px 12px;margin:18px 0 10px;font-size:17px}
@@ -92,7 +92,7 @@ dialog.ancho{width:98vw;max-width:1500px;height:96vh;max-height:96vh}
 .ctab select{min-height:38px;padding:4px;width:auto}.ctab input{min-height:38px;padding:4px 6px}
 .ctab [data-uc],#c-tf,#c-tp{font-weight:800}
 .ctot b{font-size:18px}
-.ctab .csub td{text-align:start;background:var(--soft,#eef5f1);padding-top:8px}
+.ctab .csub td{background:var(--soft,#eef5f1)}.ctab .nosuma [data-uc]{font-weight:400;color:var(--mut)}
 .pila{display:flex;align-items:center;height:22px}.pila div{height:22px}.pila div:first-child{border-radius:5px 0 0 5px}.pila div:last-of-type{border-radius:0 5px 5px 0}.pila b{font-size:12px;margin-left:6px}
 .leyenda{display:flex;gap:14px;font-size:13px;margin:-4px 0 8px}.leyenda i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .etq{display:inline-block;border:1.5px solid var(--line);border-radius:999px;padding:4px 10px;margin:4px 5px 0 0;font-size:13px!important;background:var(--bg);color:var(--ink);font:600 14px Archivo,sans-serif;cursor:pointer}
@@ -730,10 +730,13 @@ const VP=[['E','Espacio',['1/3 de pista','Media pista','Pista completa']],['R','
 const FIJO=['calor','activ'],FZ=['f1','f2','f3','f4'];
 const exNom=id=>(S.ejercicios.find(e=>e.id===id)||{}).nombre||'';
 const ucF=e=>VF.every(([k])=>+e[k])&&num(e.min)>0?VF.reduce((n,[k])=>n+(+e[k]),0)*num(e.min):0;
+/* Un bloque de fuerza con sus cinco apartados y su tiempo cuenta por sí mismo; si no, suman sus ejercicios. Nunca las dos cosas. */
+const fzB=b=>!!b&&ucF(b)>0,ucFz=b=>fzB(b)?ucF(b):((b&&b.ej)||[]).reduce((n,e)=>n+ucF(e),0);
+const minFz=b=>fzB(b)?num(b.min):((b&&b.ej)||[]).reduce((n,e)=>n+num(e.min),0)||num(b&&b.min);
 const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isNaN(n)?0:n};
 function ptsF(id,b){if(!b)return 0;if(FIJO.includes(id))return 5;return VF.reduce((n,[k])=>n+(+b[k]||0),0)}
 function totCarga(c){
-  let f=0,p=0;for(const x of BLQ){const b=(c.fis||{})[x.id];if(FZ.includes(x.id)){for(const e of (b&&b.ej)||[])f+=ucF(e);continue}if(b&&num(b.min)>0){const pt=ptsF(x.id,b);if(FIJO.includes(x.id)||VF.every(([k])=>+b[k]))f+=pt*num(b.min)}}
+  let f=0,p=0;for(const x of BLQ){const b=(c.fis||{})[x.id];if(FZ.includes(x.id)){f+=ucFz(b);continue}if(b&&num(b.min)>0){const pt=ptsF(x.id,b);if(FIJO.includes(x.id)||VF.every(([k])=>+b[k]))f+=pt*num(b.min)}}
   for(const e of c.pista||[]){if(VP.every(([k])=>+e[k])&&num(e.min)>0)p+=VP.reduce((n,[k])=>n+(+e[k]),0)*num(e.min)}
   return{f:Math.round(f),p:Math.round(p),srpe:Math.round(num(c.rpe)*num(c.min))};
 }
@@ -1027,13 +1030,14 @@ function pintaCarga(){
   <label>Deportista<select id="c-dep"><option value="">Yo</option>${[...new Set([...lectores(),c.dep].filter(Boolean))].map(m=>`<option value="${esc(m)}" ${c.dep===m?'selected':''}>${esc(m)}</option>`).join('')}</select></label>
   <label>Tiempo total de la sesión (min)<input id="c-min" inputmode="decimal" value="${esc(c.min)}"></label>
   <label>RPE de la sesión (0-10)<select id="c-rpe">${['',0,1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}" ${String(c.rpe)===String(n)?'selected':''}>${n===''?'–':n+({0:' reposo',2:' fácil',3:' moderada',5:' dura',7:' muy dura',10:' máxima'}[n]||'')}</option>`).join('')}</select></label></div>
-  <h3 style="margin-top:18px">Preparación física <span class="tag">puntos (5 a 15) × minutos útiles. En fuerza, cada ejercicio por separado</span></h3>
+  <h3 style="margin-top:18px">Preparación física <span class="tag">puntos (5 a 15) × minutos útiles. Fuerza: el bloque entero o cada ejercicio por separado</span></h3>
   <div class="scroll"><table class="ctab"><thead><tr><th>Bloque</th>${VF.map(([k,n])=>`<th title="${n}">${k}</th>`).join('')}<th>Min</th><th>Puntos</th><th>UC</th></tr></thead><tbody>
   ${BLQ.map(x=>{const b=c.fis[x.id]||{};const fijo=FIJO.includes(x.id),nom=esc(x.t);
-    if(FZ.includes(x.id)){const ej=b.ej||[];return `<tr class="csub" data-b="${x.id}"><td colspan="9"><b>${nom}</b> <button class="ghost sm" data-a="masFz" data-id="${x.id}">+ Ejercicio</button></td></tr>`+ej.map((e,j)=>`<tr data-fz="${x.id}.${j}"><td><span class="row" style="gap:4px;flex-wrap:nowrap"><button class="ghost sm" data-a="quitaFz" data-id="${x.id}" data-i="${j}" aria-label="Quitar">✕</button><input data-cf="${x.id}.${j}.n" value="${esc(e.n)}" placeholder="Ejercicio" style="min-width:140px"></span></td>${VF.map(([k,n,o])=>`<td>${sel(`data-cf="${x.id}.${j}.${k}"`,e[k],o)}</td>`).join('')}<td><input data-cf="${x.id}.${j}.min" inputmode="decimal" value="${esc(e.min??'')}" style="width:70px"></td><td data-pt></td><td data-uc></td></tr>`).join('')}
-    return `<tr data-blq="${x.id}"><td><b>${nom}</b></td>${fijo?`<td colspan="5" class="muted">1 · 1 · 1 · 1 · 1 (fijo)</td>`:VF.map(([k,n,o])=>`<td>${sel(`data-cf="${x.id}.${k}"`,b[k],o)}</td>`).join('')}<td><input data-cf="${x.id}.min" inputmode="decimal" value="${esc(b.min??'')}" style="width:70px"></td><td data-pt></td><td data-uc></td></tr>`}).join('')}
+    const pts=VF.map(([k,n,o])=>`<td>${sel(`data-cf="${x.id}.${k}"`,b[k],o)}</td>`).join(''),fin=`<td><input data-cf="${x.id}.min" inputmode="decimal" aria-label="Minutos de ${nom}" value="${esc(b.min??'')}" style="width:70px"></td><td data-pt></td><td data-uc></td></tr>`;
+    if(FZ.includes(x.id)){const ej=b.ej||[];return `<tr class="csub" data-b="${x.id}" data-blq="${x.id}"><td><b>${nom}</b> <button class="ghost sm" data-a="masFz" data-id="${x.id}">+ Ejercicio</button><span class="tag" data-av style="display:none">Cuenta el bloque; sus ejercicios no suman aparte</span></td>${pts}${fin}`+ej.map((e,j)=>`<tr data-fz="${x.id}.${j}"><td><span class="row" style="gap:4px;flex-wrap:nowrap"><button class="ghost sm" data-a="quitaFz" data-id="${x.id}" data-i="${j}" aria-label="Quitar">✕</button><input data-cf="${x.id}.${j}.n" value="${esc(e.n)}" placeholder="Ejercicio" style="min-width:140px"></span></td>${VF.map(([k,n,o])=>`<td>${sel(`data-cf="${x.id}.${j}.${k}"`,e[k],o)}</td>`).join('')}<td><input data-cf="${x.id}.${j}.min" inputmode="decimal" value="${esc(e.min??'')}" style="width:70px"></td><td data-pt></td><td data-uc></td></tr>`).join('')}
+    return `<tr data-blq="${x.id}"><td><b>${nom}</b></td>${fijo?`<td colspan="5" class="muted">1 · 1 · 1 · 1 · 1 (fijo)</td>`:pts}${fin}`}).join('')}
   </tbody><tfoot><tr><td colspan="8"><b>Carga física</b></td><td id="c-tf"></td></tr></tfoot></table></div>
-  <details class="card" style="margin-top:8px"><summary><b>Criterios de la escala física</b></summary>${VF.map(([k,n,o])=>`<p style="margin:6px 0"><b>${k} · ${n}</b><br>${o.map((t,i)=>`${i+1}: ${esc(t)}`).join('<br>')}</p>`).join('')}<p class="muted">Entrada en calor y activación puntúan siempre 5 (1 en cada apartado). En Fuerza 1 a 4 se valora cada ejercicio con su tiempo. Minutos útiles: de la primera a la última serie del bloque, pausas incluidas. En caso de duda, el valor menor. Se puntúa lo hecho, no lo planificado.</p></details>
+  <details class="card" style="margin-top:8px"><summary><b>Criterios de la escala física</b></summary>${VF.map(([k,n,o])=>`<p style="margin:6px 0"><b>${k} · ${n}</b><br>${o.map((t,i)=>`${i+1}: ${esc(t)}`).join('<br>')}</p>`).join('')}<p class="muted">Entrada en calor y activación puntúan siempre 5 (1 en cada apartado). En Fuerza 1 a 4 puedes valorar el bloque entero en su fila, con su tiempo, o cada ejercicio por separado con «+ Ejercicio». Si completas la fila del bloque, cuenta esa y los ejercicios no se suman aparte. Minutos útiles: de la primera a la última serie del bloque, pausas incluidas. En caso de duda, el valor menor. Se puntúa lo hecho, no lo planificado.</p></details>
   <h3 style="margin-top:18px">Técnico-táctico en pista <span class="tag">por ejercicio: puntos (4 a 12) × minutos útiles</span></h3>
   <div class="scroll"><table class="ctab"><thead><tr><th>Ejercicio</th>${VP.map(([k,n])=>`<th title="${n}">${k}</th>`).join('')}<th>Min</th><th>Puntos</th><th>UC</th><th></th></tr></thead><tbody>
   ${c.pista.map((e,i)=>`<tr data-pi="${i}"><td><input data-cp="${i}.n" value="${esc(e.n)}" placeholder="Ej. Defensa de pared 2×1" style="min-width:160px"></td>${VP.map(([k,n,o])=>`<td>${sel(`data-cp="${i}.${k}"`,e[k],o)}</td>`).join('')}<td><input data-cp="${i}.min" inputmode="decimal" value="${esc(e.min??'')}" style="width:70px"></td><td data-pt></td><td data-uc></td><td><button class="ghost sm" data-a="quitaPista" data-i="${i}" aria-label="Quitar">✕</button></td></tr>`).join('')}
@@ -1054,11 +1058,11 @@ function leeCarga(){
 }
 function calcCarga(){
   if(!cb)return;leeCarga();const c=cb,t=totCarga(c);
-  dlg.querySelectorAll('[data-blq]').forEach(tr=>{const id=tr.dataset.blq,b=c.fis[id]||{},pt=ptsF(id,b),ok=FIJO.includes(id)||VF.every(([k])=>+b[k]);tr.querySelector('[data-pt]').textContent=ok&&num(b.min)?pt:'';tr.querySelector('[data-uc]').textContent=ok&&num(b.min)?Math.round(pt*num(b.min)):''});
-  dlg.querySelectorAll('[data-fz]').forEach(tr=>{const[b,j]=tr.dataset.fz.split('.'),e=c.fis[b].ej[j],ok=VF.every(([k])=>+e[k]);tr.querySelector('[data-pt]').textContent=ok?VF.reduce((n,[k])=>n+(+e[k]),0):'';tr.querySelector('[data-uc]').textContent=ok&&num(e.min)?Math.round(ucF(e)):''});
+  dlg.querySelectorAll('[data-blq]').forEach(tr=>{const id=tr.dataset.blq,b=c.fis[id]||{},pt=ptsF(id,b),ok=FIJO.includes(id)||VF.every(([k])=>+b[k]);tr.querySelector('[data-pt]').textContent=ok&&num(b.min)?pt:'';tr.querySelector('[data-uc]').textContent=ok&&num(b.min)?Math.round(pt*num(b.min)):'';const av=tr.querySelector('[data-av]');if(av)av.style.display=fzB(b)&&(b.ej||[]).some(e=>ucF(e))?'block':'none'});
+  dlg.querySelectorAll('[data-fz]').forEach(tr=>{const[b,j]=tr.dataset.fz.split('.'),e=c.fis[b].ej[j],ok=VF.every(([k])=>+e[k]),no=fzB(c.fis[b]);tr.classList.toggle('nosuma',no);tr.querySelector('[data-pt]').textContent=ok?VF.reduce((n,[k])=>n+(+e[k]),0):'';tr.querySelector('[data-uc]').textContent=ok&&num(e.min)?(no?'no suma':Math.round(ucF(e))):''});
   dlg.querySelectorAll('[data-pi]').forEach(tr=>{const e=c.pista[tr.dataset.pi],ok=VP.every(([k])=>+e[k]),pt=VP.reduce((n,[k])=>n+(+e[k]||0),0);tr.querySelector('[data-pt]').textContent=ok?pt:'';tr.querySelector('[data-uc]').textContent=ok&&num(e.min)?Math.round(pt*num(e.min)):''});
   $('c-tf').textContent=t.f+' UC';$('c-tp').textContent=t.p+' UC';
-  const um=BLQ.reduce((n,x)=>{const b=c.fis[x.id]||{};return n+(FZ.includes(x.id)?(b.ej||[]).reduce((m,e)=>m+num(e.min),0):num(b.min))},0);
+  const um=BLQ.reduce((n,x)=>{const b=c.fis[x.id]||{};return n+(FZ.includes(x.id)?minFz(b):num(b.min))},0);
   $('c-tot').innerHTML=`<div class="row" style="justify-content:space-between"><div><span class="tag">Física</span><br><b>${t.f} UC</b></div><div><span class="tag">Pista</span><br><b>${t.p} UC</b></div><div><span class="tag">Carga del día</span><br><b style="font-size:24px">${t.f+t.p} UC</b></div><div><span class="tag">sRPE</span><br><b>${c.rpe!==''&&num(c.min)?t.srpe+' UA':'–'}</b></div></div>${num(c.min)&&um?`<p class="muted" style="margin:6px 0 0">Trabajo útil físico: ${um} de ${num(c.min)} min (${Math.round(um/num(c.min)*100)} %).</p>`:''}`;
 }
 dlg.addEventListener('input',e=>{if(cb)calcCarga()});

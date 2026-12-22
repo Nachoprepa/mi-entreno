@@ -446,6 +446,8 @@ function detalle(id){
   <div class="row" style="margin-top:16px"><button class="ghost" ${edita()?'':'hidden'} data-a="editDesdeDet" data-id="${e.id}">Editar ejercicio</button><button data-a="cerrarDet">Cerrar</button></div>`;
   if(!d.open)d.showModal();
 }
+/* Cerrar la ventana solo la oculta: el vídeo seguiría sonando. «close» salta se cierre como se cierre; quitar el reproductor lo para. */
+$('det').addEventListener('close',()=>{if(!$('det').open)$('det').querySelectorAll('.vid').forEach(x=>x.remove())});
 /* ---- navegación ---- */
 let vista='rutinas';
 function ir(v){if(soloEntrenar()&&!SOLO.includes(v))v='entrenar';vista=v;document.querySelectorAll('nav button').forEach(b=>{b.classList.toggle('on',b.dataset.v===v);if(b.dataset.v===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('nav-mas').classList.toggle('on',MAS.some(([k])=>k===v));render();scrollTo(0,0)}

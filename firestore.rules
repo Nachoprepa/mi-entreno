@@ -10,9 +10,23 @@ service cloud.firestore {
     function esMiembro() { return esAdmin() || (conCuenta() && exists(/databases/$(db)/documents/usuarios/$(correo()))); }
     function esEditor() { return esAdmin() || (esMiembro() && get(/databases/$(db)/documents/usuarios/$(correo())).data.rol == 'editor'); }
 
-    // La primera persona que entra queda como administrador.
+    // Un número entre a y b, o vacío.
+    function numero(d, campo, a, b) {
+      return !(campo in d) || d[campo] == null || d[campo] == ''
+        || (d[campo] is number && d[campo] >= a && d[campo] <= b);
+    }
+    function entrenoValido(id) {
+      let d = request.resource.data;
+      return d.id == id && id.matches('[A-Za-z0-9_-]+')
+        && d.fecha is string && d.fecha.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && d.rutina is string && d.rutina.size() <= 300
+        && d.items is list && d.items.size() <= 200
+        && numero(d, 'rpe', 0, 10) && numero(d, 'min', 0, 1440);
+    }
+
+    // La primera persona que entra queda como administrador. Su correo solo lo puede leer ella.
     match /config/admin {
-      allow read: if conCuenta();
+      allow get: if conCuenta() && (resource == null || resource.data.email == correo());
       allow create: if conCuenta() && request.resource.data.email == correo();
     }
     match /usuarios/{m} {
@@ -23,19 +37,29 @@ service cloud.firestore {
       allow read: if esMiembro();
       allow write: if esEditor();
     }
+    // A quién se asigna cada sesión y en qué días. Cada deportista solo lee lo suyo.
+    match /asignaciones/{m} {
+      allow read: if esEditor() || (esMiembro() && m == correo());
+      allow write: if esEditor();
+    }
     match /rutinas/{id} {
       allow read: if esEditor() || (esMiembro() && correo() in resource.data.compartida);
+      allow get: if esMiembro() && id in get(/databases/$(db)/documents/asignaciones/$(correo())).data.r;
       allow write: if esEditor();
     }
     match /sesiones/{id} {
       allow read: if esAdmin() || (conCuenta() && resource.data.de == correo());
-      allow create: if esMiembro() && request.resource.data.de == correo();
-      allow update, delete: if esAdmin() || (conCuenta() && resource.data.de == correo());
+      allow create: if esMiembro() && request.resource.data.de == correo() && entrenoValido(id);
+      allow update: if (esAdmin() || (esMiembro() && resource.data.de == correo()))
+        && request.resource.data.de == resource.data.de && entrenoValido(id);
+      allow delete: if esAdmin() || (esMiembro() && resource.data.de == correo());
     }
     match /cargas/{id} {
       allow read: if esAdmin() || (conCuenta() && resource.data.de == correo());
       allow create: if esMiembro() && request.resource.data.de == correo();
-      allow update, delete: if esAdmin() || (conCuenta() && resource.data.de == correo());
+      allow update: if (esAdmin() || (esMiembro() && resource.data.de == correo()))
+        && request.resource.data.de == resource.data.de;
+      allow delete: if esAdmin() || (esMiembro() && resource.data.de == correo());
     }
   }
 }

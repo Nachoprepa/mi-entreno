@@ -502,7 +502,7 @@ entrenar(){
 },
 rutinas(){
   return `<div class="row" style="justify-content:space-between"><h2>Sesiones</h2>${edita()?'<div class="row"><button class="acc" data-a="nuevaRutina">+ Nueva sesión (5 bloques)</button><button class="ghost" data-a="rutinaVacia">En blanco</button></div>':''}</div>`
-  +(S.rutinas.length?S.rutinas.map(r=>`<div class="card"><div><div><h3 style="margin-bottom:4px">${esc(r.nombre)}</h3><span class="tag">${r.items.length} ejercicios${Nube.user&&edita()?' · '+((r.compartida||[]).length?'asignada a '+esc(r.compartida.join(', ')):'sin asignar'):''}</span></div>${(()=>{const l=[...new Set(r.items.filter(i=>i.bloque!=='calor').map(i=>i.ex))].map(exById).filter(Boolean);return l.length?`<div class="row" style="flex-wrap:nowrap;gap:6px;margin-top:10px">${l.slice(0,5).map(e=>thumb(e,'peq')).join('')}${l.length>5?`<b class="tag">+${l.length-5}</b>`:''}</div>`:''})()}<div class="row" style="margin-top:12px">${edita()?'':'<span class="tag">Asignada a ti</span>'}${Nube.user&&edita()?`<button class="ghost sm" data-a="asignar" data-id="${r.id}">Asignar</button>`:''}<button class="ghost sm" ${edita()?'':'hidden'} data-a="editRutina" data-id="${r.id}">Editar</button><button class="ghost sm" ${edita()?'':'hidden'} data-a="dupRutina" data-id="${r.id}">Duplicar</button></div></div>
+  +(S.rutinas.length?S.rutinas.map(r=>`<div class="card"><div><div><h3 style="margin-bottom:4px">${esc(r.nombre)}</h3><span class="tag">${r.items.length} ejercicios${Nube.user&&edita()?' · '+((r.compartida||[]).length?'asignada a '+esc(r.compartida.join(', ')):'sin asignar'):''}</span></div>${(()=>{const l=[...new Set(r.items.filter(i=>i.bloque!=='calor').map(i=>i.ex))].map(exById).filter(Boolean);return l.length?`<div class="row" style="flex-wrap:nowrap;gap:6px;margin-top:10px">${l.slice(0,5).map(e=>thumb(e,'peq')).join('')}${l.length>5?`<b class="tag">+${l.length-5}</b>`:''}</div>`:''})()}<div class="row" style="margin-top:12px">${edita()?'':'<span class="tag">Asignada a ti</span>'}${Nube.user&&edita()?`<button class="ghost sm" data-a="asignar" data-id="${r.id}">Asignar</button>`:''}<button class="ghost sm" ${edita()?'':'hidden'} data-a="editRutina" data-id="${r.id}">Editar</button><button class="ghost sm" ${edita()?'':'hidden'} data-a="dupRutina" data-id="${r.id}">Duplicar</button><button class="ghost sm" ${edita()&&r.items.length?'':'hidden'} data-a="pdfSesion" data-id="${r.id}">Enviar en PDF</button></div></div>
   ${r.items.length?'<details style="margin-top:10px"><summary><b>Ver ejercicios</b></summary>':''}${secciones(r).map(sec=>{const its=r.items.filter(i=>(i.bloque||'')===sec.id);if(!its.length)return '';return `${sec.t?`<div class="tag" style="margin-top:8px;font-weight:600;color:var(--verde)">${esc(sec.t)}${sec.elige?' (elegir una)':''}</div>`:''}<ol class="muted" style="margin:4px 0 0;padding-left:20px">${its.map(i=>`<li>${esc(exById(i.ex)?.nombre||'(borrado)')} · ${sec.elige?esc(i.reps):`${i.series}×${esc(i.reps)} · ${i.desc}s`}</li>`).join('')}</ol>`}).join('')}${r.items.length?'</details>':''}</div>`).join(''):`<div class="empty">${edita()?'Sin sesiones todavía.':'Aún no te han asignado ninguna sesión.'}</div>`);
 },
 ejercicios(){
@@ -691,7 +691,7 @@ function formEj(e){
 let restD=null;
 function copiaDatos(){const{pend,due,viejo,...d}=S;const c={...JSON.parse(JSON.stringify(d)),copia:{app:'Padel Protect',fecha:new Date().toISOString(),cuenta:Nube.mail||''}};
   if(Nube.rol==='admin'){c.usuarios=Nube.usuarios.map(u=>({email:u.email,rol:u.rol}));c.entrenosDeportistas=(Nube.todas||[]).filter(x=>x.de&&x.de!==Nube.mail);c.bienestarDeportistas=Nube.todasB;c.permisosSalud=Object.values(Nube.permisos)}return c}
-function descarga(txt,nombre){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.href=u;a.download=nombre;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+function descarga(txt,nombre,tipo){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([txt],{type:tipo||'application/json'}));a.href=u;a.download=nombre;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}
 function confirmaRest(d){
   if(!d||!Array.isArray(d.ejercicios)||COL.some(c=>d[c]!=null&&(!Array.isArray(d[c])||d[c].some(x=>!x||typeof x!=='object'))))return toast('Ese texto no es una copia válida');
   d={...blank,bienestar:S.bienestar,...d};for(const c of COL)d[c]=(d[c]||[]).map(x=>sano(c,x)).filter(Boolean);if(!d.ejercicios.length)return toast('Esa copia no tiene ejercicios. No se ha cambiado nada',4000);
@@ -803,7 +803,7 @@ function semanaHTML(m){
     return `<div class="card sdia${f===hs?' hoy':''}"><div class="f">${d.toLocaleDateString('es-ES',{weekday:'short'}).replace('.','')}<small>${d.getDate()}/${d.getMonth()+1}</small></div><div>${L.map(p=>{const ok=hechaPlan(p.r,f,m);return `<div class="s"><span>${esc(p.r.nombre)}${ok?' <b style="color:var(--verde)">✓ hecha</b>':f<hs?' <b style="color:var(--acc-t)">no hecha</b>':''}</span><button class="ghost sm" data-a="quitaSem" data-id="${p.r.id}" data-d="${f}" aria-label="Quitar ${esc(p.r.nombre)} del ${esc(fechaTxt(f))}">✕</button></div>`}).join('')}${resto.length?`<select data-psem="${f}" aria-label="Poner una sesión el ${esc(fechaTxt(f))}"><option value="">${L.length?'+ Otra sesión':'+ Poner sesión'}</option>${resto.map(r=>`<option value="${r.id}">${esc(r.nombre)}</option>`).join('')}</select>`:''}</div></div>`}).join('')}</div>
   ${S.rutinas.length?'':'<p class="muted">Crea antes una sesión en la pestaña Sesiones.</p>'}
   ${P.length?`<label for="sem-k">Peso de esta semana</label><select id="sem-k">${[0,...SUBE,...BAJA].concat([0,...SUBE,...BAJA].includes(k)?[]:[k]).map(x=>`<option value="${x}" ${x===k?'selected':''}>${x?kTxt(x):'Sin cambio'}</option>`).join('')}</select>
-  <div class="row" style="margin-top:12px"><button class="acc" data-a="repite" data-m="yo">Repetir esta semana</button><button class="ghost" data-a="repite" data-m="otro">Copiar a otro deportista</button></div>`:'<p class="muted" style="margin-bottom:0">Pon las sesiones de la semana. Después podrás repetirla o copiarla a otro deportista.</p>'}
+  <div class="row" style="margin-top:12px"><button class="acc" data-a="repite" data-m="yo">Repetir esta semana</button><button class="ghost" data-a="repite" data-m="otro">Copiar a otro deportista</button><button class="ghost" data-a="pdfSemana">Enviar en PDF</button></div>`:'<p class="muted" style="margin-bottom:0">Pon las sesiones de la semana. Después podrás repetirla o copiarla a otro deportista.</p>'}
   ${deshacer?'<div class="row" style="margin-top:8px"><button class="ghost sm" data-a="deshaceSem">Deshacer lo último que he copiado</button></div>':''}`;
 }
 function formSemana(modo){
@@ -852,6 +852,121 @@ $('det').addEventListener('change',e=>{if(e.target.id?.startsWith('se-')||e.targ
 $('dlg').addEventListener('change',e=>{const t=e.target,f=t.dataset.psem;
   if(f&&t.value&&fichaU){const r=S.rutinas.find(x=>x.id===t.value);if(!r)return;deshacer=null;const k=kSem(fichaU,lunes(f));r.plan=[...(r.plan||[]).filter(p=>!(p.u===fichaU&&p.d===f)),punto(f,fichaU,k)];r.compartida=[...new Set([...(r.compartida||[]),fichaU])];save();pintaCal()}
   if(t.id==='sem-k'&&fichaU){deshacer=null;const l=semL||lunes(hoy()),a=isoD(l),z=isoD(masDias(l,6)),k=+t.value;for(const r of S.rutinas)if((r.plan||[]).some(p=>p.u===fichaU&&p.d>=a&&p.d<=z))r.plan=r.plan.map(p=>p.u===fichaU&&p.d>=a&&p.d<=z?punto(p.d,p.u,k):p);save();pintaCal();toast(k?kTxt(k):'Sin cambio de peso')}});
+/* ---- enviar en PDF ----
+   Está pensado para entrenar sin conexión: lleva dentro las fotos y las explicaciones. Página A5, que se lee bien en el móvil y se imprime en A4.
+   El PDF se prepara al abrir la ventana y no al pulsar «Enviar»: el iPhone solo deja compartir justo después de un toque. */
+let pdfD=null;const NOMS=KEY+'.nombres';
+const nombres=()=>{try{return JSON.parse(localStorage.getItem(NOMS))||{}}catch(e){return {}}};
+let pideLib=null;
+const libPDF=()=>pideLib=pideLib||new Promise((ok,mal)=>{const s=document.createElement('script');s.src='jspdf.umd.min.js';s.onload=()=>ok(self.jspdf.jsPDF);s.onerror=()=>{pideLib=null;s.remove();mal(new Error('jspdf'))};document.head.append(s)});
+/* La letra del PDF solo tiene los signos del español: los demás se cambian por uno parecido o se quitan. */
+const txtPDF=t=>String(t??'').normalize('NFC').replace(/[\u00a0\u2000-\u200a\u202f]/g,' ').replace(/[\u2212\u2010\u2011]/g,'-').replace(/≥/g,'>=').replace(/≤/g,'<=').replace(/[→➡]/g,'>').replace(/←/g,'<').replace(/[✓✔]/g,'·').replace(/\r\n?/g,'\n').replace(/\t/g,' ').replace(/[^\n\x20-\x7e\u00a1-\u00ff–—‘’“”•…€Œœ]/g,'').replace(/ {2,}/g,' ').trim();
+/* Pasa una imagen a JPEG pequeño. Si no carga o el servidor no deja usarla, devuelve null y el PDF sale sin ella. */
+function imgPDF(src,fondo){return new Promise(ok=>{
+  if(!src)return ok(null);const im=new Image(),t=setTimeout(()=>ok(null),8000);if(!src.startsWith('data:'))im.crossOrigin='anonymous';
+  im.onerror=()=>{clearTimeout(t);ok(null)};
+  im.onload=()=>{clearTimeout(t);if(src.includes('ytimg')&&im.naturalWidth<=120)return ok(null);
+    try{const z=Math.min(1,560/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*z));c.height=Math.max(1,Math.round(im.naturalHeight*z));const x=c.getContext('2d');x.fillStyle=fondo||'#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);ok({d:c.toDataURL('image/jpeg',.8),w:c.width,h:c.height})}catch(e){ok(null)}};
+  im.src=src})}
+async function fotosPDF(e){
+  const L=(await Promise.all([e.foto,e.foto2].map(f=>imgPDF(f)))).filter(Boolean);if(L.length)return L;
+  const v=video(e.url),u=v?.src==='yt'?`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg?pdf`:v?.src==='vi'?await imgVimeo(v,e.url):'';
+  const x=await imgPDF(u);return x?[x]:[];
+}
+/* o: {titulo, sub, para, semana:[{f,t:[nombres]}]|null, partes:[{r,dias,k}], fotos, expl}; F: imágenes por ejercicio */
+function dibujaPDF(PDF,o,F,logo){
+  const d=new PDF({unit:'mm',format:'a5',compress:true}),W=148,H=210,M=10,FIN=H-13,A=W-2*M;let y=0;
+  const VERDE=[6,42,31],HOJA=[12,70,52],NAR=[184,67,10],TINTA=[12,33,26],GRIS=[83,105,95],SUAVE=[231,240,235];
+  const pon=(n,b,c)=>{d.setFont('helvetica',b?'bold':'normal');d.setFontSize(n);d.setTextColor(...c)};
+  const parte=(t,n,b,w)=>{t=txtPDF(t);if(!t)return[];pon(n,b,TINTA);return d.splitTextToSize(t,w)};
+  const alto=n=>n*.3528*1.28;
+  const salto=()=>{d.addPage();y=M+2};
+  const linea=(t,n,b,c,x)=>{if(y+alto(n)>FIN)salto();pon(n,b,c);d.text(t,x,y+n*.3528*.95);y+=alto(n)};
+  const cabeza=()=>{
+    const L=parte(o.titulo,18,1,A),S=[o.para?'Para '+o.para:'',o.sub].filter(Boolean).flatMap(t=>parte(t,10.5,0,A)),h=19+L.length*alto(18)+S.length*alto(10.5)+5;
+    d.setFillColor(...VERDE);d.rect(0,0,W,h,'F');if(logo)d.addImage(logo.d,'JPEG',M,5,9*logo.w/logo.h,9,'logo');
+    pon(11,1,[255,255,255]);d.text('Padel Protect',M+(logo?9*logo.w/logo.h+3:0),11);
+    y=18;L.forEach(t=>linea(t,18,1,[255,255,255],M));S.forEach(t=>linea(t,10.5,0,[214,228,221],M));y=h+6;
+  };
+  const ejercicio=(it,num,elige,antes)=>{
+    const e=exById(it.ex)||{nombre:'(borrado)'},I=o.fotos?F.get(it.ex)||[]:[],iw=I.length?35:0,x=M+(iw?iw+4:0),w=W-M-x;
+    const caja=I.map(i=>{const z=Math.min(35/i.w,44/i.h);return{i,w:i.w*z,h:i.h*z}}),hi=caja.reduce((n,c)=>n+c.h+2,0);
+    const dosis=elige?txtPDF(it.reps):[it.series?it.series+(txtPDF(it.reps)?' × '+txtPDF(it.reps):+it.series===1?' serie':' series'):txtPDF(it.reps),+it.desc?'descanso '+it.desc+' s':''].filter(Boolean).join(' · ');
+    const T=[];const mete=(t,n,b,c)=>parte(t,n,b,w).forEach(s=>T.push([s,n,b,c]));
+    mete((elige?'':num+'. ')+e.nombre,12,1,TINTA);mete(dosis,11.5,1,NAR);mete(it.notas,10.5,0,TINTA);if(o.expl)mete(e.notas,9.5,0,GRIS);
+    const url=/^https?:\/\//i.test(e.url||'')?e.url:'',ht=T.reduce((n,t)=>n+alto(t[1]),0)+(url?alto(9.5)+.5:0),h=Math.max(hi,ht);
+    if(y+antes+h>FIN&&y>M+2)salto();
+    return()=>{
+      if(y+h>FIN&&y>M+2&&h<=FIN-M-2)salto();
+      const y0=y,p0=d.getNumberOfPages();let yi=y;caja.forEach((c,k)=>{d.addImage(c.i.d,'JPEG',M+(35-c.w)/2,yi,c.w,c.h,it.ex+'-'+k);yi+=c.h+2});
+      T.forEach(t=>linea(t[0],t[1],t[2],t[3],x));
+      if(url){if(y+alto(9.5)>FIN)salto();y+=.5;pon(9.5,0,HOJA);d.textWithLink('Ver vídeo (necesita internet)',x,y+3.2,{url});y+=alto(9.5)}
+      if(d.getNumberOfPages()===p0)y=Math.max(y,y0+hi);
+      y+=2;d.setDrawColor(219,230,224);d.setLineWidth(.2);if(y<FIN)d.line(M,y,W-M,y);y+=3.5;
+    };
+  };
+  cabeza();
+  if(o.semana){
+    for(const s of o.semana){const L=(s.t.length?s.t:['Sin sesión']).flatMap(t=>parte(t,11,s.t.length,A-40)),h=L.length*alto(11)+4;if(y+h>FIN)salto();
+      if(s.t.length){d.setFillColor(...SUAVE);d.roundedRect(M,y,A,h-1,1.5,1.5,'F')}
+      const y0=y+1.3;pon(11,s.t.length,s.t.length?HOJA:GRIS);d.text(txtPDF(s.f),M+3,y0+3.7);y=y0;L.forEach(t=>linea(t,11,s.t.length,s.t.length?TINTA:GRIS,M+38));y=y0-1.3+h}
+    y+=3;
+  }
+  o.partes.forEach((p,n)=>{
+    if(o.semana){if(n||y>H*.5)salto();parte(p.r.nombre,16,1,A).forEach(t=>linea(t,16,1,TINTA,M));parte(p.dias,10.5,0,A).forEach(t=>linea(t,10.5,0,GRIS,M));y+=2}
+    if(p.k){const L=parte(kTxt(p.k)+' respecto a tu última semana normal.',10.5,1,A-6),h=L.length*alto(10.5)+4;d.setFillColor(...SUAVE);d.roundedRect(M,y,A,h,1.5,1.5,'F');y+=2;L.forEach(t=>linea(t,10.5,1,NAR,M+3));y+=5}
+    for(const sec of secciones(p.r)){const its=p.r.items.filter(i=>(i.bloque||'')===sec.id);if(!its.length)continue;
+      const cab=parte(sec.t?sec.t+(sec.elige?' (elige una opción)':''):'',11.5,1,A-6),hc=cab.length?cab.length*alto(11.5)+3+3:0;
+      its.forEach((it,i)=>{const dib=ejercicio(it,i+1,sec.elige,i?0:hc);
+        if(!i&&hc){d.setFillColor(...HOJA);d.roundedRect(M,y,A,hc-3,1.5,1.5,'F');y+=1.5;cab.forEach(t=>linea(t,11.5,1,[255,255,255],M+3));y+=4.5}
+        dib()})}
+  });
+  const N=d.getNumberOfPages();for(let i=1;i<=N;i++){d.setPage(i);const pie=parte(o.titulo,8.5,0,A-25)[0]||'';pon(8.5,0,GRIS);d.text(pie,M,H-6);d.text(i+' de '+N,W-M,H-6,{align:'right'})}
+  d.setProperties({title:txtPDF(o.titulo),creator:'Padel Protect'});return d;
+}
+const diaLargo=f=>{const t=lunesDia(f).toLocaleDateString('es-ES',{weekday:'long',day:'numeric'});return (t[0].toUpperCase()+t.slice(1)).replace(',','')};
+function datosPDF(q){
+  if(q.id){const r=S.rutinas.find(x=>x.id===q.id);return r&&{titulo:r.nombre||'Sesión',sub:'',semana:null,partes:[{r,k:0}]}}
+  const l=q.l,P=planSem(q.m,l).sort((a,b)=>(a.d>b.d)-(a.d<b.d)),R=[...new Set(P.map(p=>p.r))];
+  return{titulo:'Semana del '+semTxt(l),sub:'',semana:[0,1,2,3,4,5,6].map(i=>{const f=isoD(masDias(l,i));return{f:diaLargo(f),t:P.filter(p=>p.d===f).map(p=>p.r.nombre||'Sesión')}}),
+    partes:R.map(r=>{const L=P.filter(p=>p.r===r);return{r,dias:L.map(p=>diaLargo(p.d)).join(', '),k:(L.find(p=>p.k)||{}).k||0}})};
+}
+const puedeCompartir=f=>{try{return !!(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){return false}};
+const esIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+function formPDF(q){
+  const o=datosPDF(q);if(!o)return;if(!o.partes.some(p=>p.r.items.length)){toast('Añade antes algún ejercicio');return}
+  const d=$('det');pdfD={q,F:new Map(),n:0,file:null};
+  d.innerHTML=`<h2>${q.id?'Enviar la sesión':'Enviar la semana'} en PDF</h2><p class="muted" style="margin-top:0">«${esc(o.titulo)}». Tu deportista puede abrirlo sin conexión. Los vídeos sí necesitan internet.</p>
+  <label for="pdf-n">Nombre del deportista (opcional)</label><input id="pdf-n" maxlength="60" autocomplete="off" value="${esc(q.m?nombres()[q.m]||'':'')}">
+  ${[['pdf-f','Incluir las fotos'],['pdf-e','Incluir la explicación de cada ejercicio']].map(([i,t])=>`<label style="display:flex;gap:10px;align-items:center;font-weight:400;font-size:16px;margin-top:12px"><input type="checkbox" class="selej" id="${i}" checked>${t}</label>`).join('')}
+  <p class="muted" id="pdf-s" role="status" style="margin:14px 0"></p>
+  <div class="row"><button class="acc" id="pdf-c" data-a="pdfEnviar" disabled>Enviar</button><button class="ghost" id="pdf-d" data-a="pdfBajar" disabled>Guardar en este dispositivo</button><button class="ghost" id="pdf-r" data-a="pdfOtra" hidden>Reintentar</button><button class="ghost" data-a="cerrarDet">Cerrar</button></div>`;
+  const prueba=new File(['x'],'a.pdf',{type:'application/pdf'}),c=puedeCompartir(prueba);$('pdf-c').hidden=!c;$('pdf-d').hidden=c&&esIOS();if(!c)$('pdf-d').className='acc';
+  if(!d.open)d.showModal();hazPDF();
+}
+async function hazPDF(){
+  const P=pdfD;if(!P)return;const n=++P.n,vale=()=>pdfD===P&&P.n===n&&$('pdf-s');P.file=null;
+  $('pdf-c').disabled=$('pdf-d').disabled=true;$('pdf-r').hidden=true;$('pdf-s').textContent='Preparando el PDF…';
+  try{
+    const o=datosPDF(P.q),nom=$('pdf-n').value.trim();o.para=nom;o.fotos=$('pdf-f').checked;o.expl=$('pdf-e').checked;
+    const PDF=await libPDF(),logo=await(P.logo=P.logo||imgPDF('logo.png','#062a1f'));
+    const ids=[...new Set(o.partes.flatMap(p=>p.r.items.map(i=>i.ex)))].filter(exById);
+    if(o.fotos)await Promise.all(ids.map(async id=>{P.pide=P.pide||{};const L=await(P.pide[id]=P.pide[id]||fotosPDF(exById(id)));P.F.set(id,L)}));
+    if(!vale())return;
+    const d=dibujaPDF(PDF,o,P.F,logo),b=d.output('blob'),pg=d.getNumberOfPages(),sin=o.fotos?ids.filter(id=>!P.F.get(id).length).length:0;
+    P.file=new File([b],(txtPDF([o.titulo,nom].filter(Boolean).join(' - ')).normalize('NFD').replace(/[^\x20-\x7e]/g,'').replace(/[\\/:*?"<>|]+/g,' ').trim().slice(0,90)||'Entrenamiento')+'.pdf',{type:'application/pdf'});
+    $('pdf-s').textContent=`PDF listo: ${pg} ${pg===1?'página':'páginas'}, ${b.size<1e6?Math.max(1,Math.round(b.size/1e3))+' KB':(b.size/1e6).toLocaleString('es-ES',{maximumFractionDigits:1})+' MB'}.`+(sin?` ${sin} ${sin===1?'ejercicio sale':'ejercicios salen'} sin foto${navigator.onLine===false?' porque no tienes conexión':''}.`:'');
+    $('pdf-c').disabled=$('pdf-d').disabled=false;
+  }catch(e){console.warn(e);if(vale()){$('pdf-s').textContent='No se ha podido preparar el PDF. Comprueba tu conexión y vuelve a intentarlo.';$('pdf-r').hidden=false}}
+}
+let tPDF=null;
+$('det').addEventListener('input',e=>{if(!pdfD||!/^pdf-[nfe]$/.test(e.target.id))return;
+  /* El archivo anterior ya no vale: no se puede enviar hasta que esté el nuevo. */
+  pdfD.n++;pdfD.file=null;$('pdf-c').disabled=$('pdf-d').disabled=true;$('pdf-s').textContent='Preparando el PDF…';
+  if(e.target.id==='pdf-n'&&pdfD.q.m){const N=nombres(),v=e.target.value.trim();if(v)N[pdfD.q.m]=v;else delete N[pdfD.q.m];try{localStorage.setItem(NOMS,JSON.stringify(N))}catch(x){}}
+  clearTimeout(tPDF);tPDF=setTimeout(hazPDF,e.target.id==='pdf-n'?400:0)});
+$('det').addEventListener('close',()=>{pdfD=null;clearTimeout(tPDF)});
+
 /* ---- «Cómo llega hoy» (datos de salud): solo con permiso de cada deportista ---- */
 const PERM_V=1;
 const malo=(q,v)=>(q[4]?6-v:v)>=4;
@@ -1131,6 +1246,11 @@ document.addEventListener('click',async e=>{
     semNav(){semL=masDias(semL||lunes(hoy()),7*+b.dataset.d);pintaCal()},
     quitaSem(){const r=S.rutinas.find(x=>x.id===id);if(!r)return;deshacer=null;r.plan=(r.plan||[]).filter(p=>!(p.u===fichaU&&p.d===b.dataset.d));save();pintaCal()},
     repite(){formSemana(b.dataset.m)},
+    pdfSesion(){const c=S.rutinas.find(x=>x.id===id)?.compartida||[];formPDF({id,m:c.length===1?c[0]:''})},
+    pdfSemana(){formPDF({m:fichaU,l:semL||lunes(hoy())})},
+    pdfOtra(){hazPDF()},
+    pdfEnviar(){const f=pdfD?.file;if(!f)return;navigator.share({files:[f]}).catch(x=>{if(x.name==='AbortError')return;console.warn(x);if($('pdf-d'))$('pdf-d').hidden=false;toast('No se ha podido abrir el menú de compartir. Prueba a guardarlo',4000)})},
+    pdfBajar(){const f=pdfD?.file;if(!f)return;descarga(f,f.name,f.type);toast('PDF guardado en tus descargas')},
     okSemana(){ponSemana()},
     deshaceSem(){const D=deshacer;if(!D)return;deshacer=null;for(const r of S.rutinas)if(D[r.id]){r.plan=D[r.id].plan;r.compartida=D[r.id].compartida}save();pintaCal();toast('Deshecho')},
     masSerie(){const s=S.activa.items[i].sets;s.push({kg:s.at(-1)?.kg??'',reps:'',ok:false});save();render()},
@@ -1212,7 +1332,7 @@ const Nube={
   async fuera(todo){
     this.saliendo=true;this.subs.forEach(x=>x());this.subs=[];const F=this.f;
     try{await F.signOut(this.auth)}catch(e){this.saliendo=false;return toast('No se pudo salir: '+(e.code||e))}
-    try{for(const k of[KEY+'.vimeo',KEY+'.nube',KEY+'.modo',KEY+'.antes',...(todo?[KEY]:[])])localStorage.removeItem(k)}catch(e){}
+    try{for(const k of[KEY+'.vimeo',KEY+'.nombres',KEY+'.nube',KEY+'.modo',KEY+'.antes',...(todo?[KEY]:[])])localStorage.removeItem(k)}catch(e){}
     try{await F.terminate(this.db);await F.clearIndexedDbPersistence(this.db)}catch(e){console.warn(e);try{sessionStorage.setItem(KEY+'.salida','1')}catch(x){}}
     location.reload();
   },

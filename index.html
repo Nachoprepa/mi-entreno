@@ -412,7 +412,7 @@ function imgVimeo(v,url){
 async function cargaTh(el){
   const e=exById(el.dataset.th);if(!e)return;const v=video(e.url);
   const src=e.foto||e.foto2||(v?.src==='yt'?`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`:v?.src==='vi'?await imgVimeo(v,e.url):'');
-  if(!src||!el.isConnected)return;const im=new Image();im.alt='';im.decoding='async';im.onload=()=>el.insertBefore(im,el.querySelector('.pl'));if(v?.src==='vi'&&!e.foto&&!e.foto2)im.onerror=()=>{delete vim[v.id];delete pideVim[v.id]};im.src=src;
+  if(!src||!el.isConnected)return;const im=new Image();im.alt='';im.decoding='async';im.onload=()=>{if(v?.src==='yt'&&im.src.includes('ytimg')&&im.naturalWidth<=120)return;el.insertBefore(im,el.querySelector('.pl'))};/* YouTube devuelve una imagen gris de 120 px si el vídeo ya no existe */if(v?.src==='vi'&&!e.foto&&!e.foto2)im.onerror=()=>{delete vim[v.id];delete pideVim[v.id]};im.src=src;
 }
 const verTh=new IntersectionObserver(L=>{for(const x of L)if(x.isIntersecting){verTh.unobserve(x.target);cargaTh(x.target)}},{rootMargin:'300px'});
 const buscaTh=new MutationObserver(()=>document.querySelectorAll('[data-th]:not([data-vis])').forEach(x=>{x.dataset.vis=1;verTh.observe(x)}));

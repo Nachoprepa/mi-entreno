@@ -112,6 +112,7 @@ label.boton{display:inline-flex;align-items:center;cursor:pointer;border:1.5px s
 .rfil{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rfil select{width:auto;flex:1 1 140px;min-height:40px;padding:4px 8px;font-size:14px}
 .prop{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-weight:400;margin:0}.prop.ya{opacity:.55}
 .pfotos{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.pfotos img{width:150px;max-width:45%;border-radius:8px;background:#fff;border:1px solid var(--line)}
+.aviso{background:#fff4e5;color:#7a3e00;border:1px solid #f5c27a;border-radius:10px;padding:8px 12px}
 </style>
 </head>
 <body>
@@ -407,9 +408,11 @@ https://www.youtube.com/watch?v=XXXXXXXXXXX</pre>
   <p class="muted">Elige un archivo de propuestas (.json). Verás cada ejercicio con su foto y sus notas, y marcas cuáles añadir a tu biblioteca. Los que ya tienes se saltan.</p>
   <label class="ghost boton" style="margin:0">➕ Elegir archivo de ejercicios<input type="file" id="imp-ejs" accept=".json,application/json" hidden></label>
   <h2 style="margin-top:28px">Copia de seguridad</h2>
-  <p class="muted">Tus datos se guardan en este navegador. Copia este texto para pasarlos a otro dispositivo o guardarlos.</p>
-  <div class="row"><button class="ghost" data-a="exportar">Copiar copia de seguridad</button><button class="ghost" data-a="restaurar">Restaurar desde texto</button>${localStorage.getItem(KEY+'.antes')?'<button class="ghost" data-a="deshacerRest">Deshacer la última restauración</button>':''}</div>
-  <textarea id="bk" style="margin-top:10px;min-height:90px" placeholder="Pega aquí una copia para restaurarla"></textarea>`:'');
+  ${(()=>{const u=+localStorage.getItem(KEY+'.ultCopia')||0,d=u?Math.floor((Date.now()-u)/864e5):null;return `<p class="${d==null||d>=14?'aviso':'muted'}">${d==null?'Aún no has descargado ninguna copia.':'Última copia descargada: '+new Date(u).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'})+(d>=14?` (hace ${d} días)`:'')+'.'} Te recomiendo descargar una cada 15 días y guardarla en iCloud Drive, Google Drive o el correo.</p>`})()}
+  <p class="muted">La copia es un archivo con todo: ejercicios (con fotos, vídeos y etiquetas), sesiones y a quién están asignadas, tus entrenos con su RPE, las valoraciones de carga${Nube.rol==='admin'?', tus usuarios y los entrenos de tus deportistas':''}.</p>
+  <div class="row"><button class="acc" data-a="descargaCopia">⬇ Descargar copia de seguridad</button><label class="ghost boton" style="margin:0">⬆ Restaurar desde archivo<input type="file" id="rest-file" accept=".json,application/json" hidden></label>${localStorage.getItem(KEY+'.antes')?'<button class="ghost" data-a="deshacerRest">Deshacer la última restauración</button>':''}</div>
+  <details style="margin-top:10px"><summary class="muted">Copiar o pegar como texto</summary><div class="row" style="margin-top:8px"><button class="ghost sm" data-a="exportar">Copiar como texto</button><button class="ghost sm" data-a="restaurar">Restaurar desde texto</button></div>
+  <textarea id="bk" style="margin-top:10px;min-height:90px" placeholder="Pega aquí una copia para restaurarla"></textarea></details>`:'');
 }
 };
 
@@ -495,6 +498,8 @@ function formEj(e){
   vigila(()=>JSON.stringify([...dlg.querySelectorAll('input:not([type=file]),textarea')].map(i=>i.value)));
 }
 let restD=null;
+function copiaDatos(){const{pend,due,...d}=S;const c={...JSON.parse(JSON.stringify(d)),copia:{app:'Padel Protect',fecha:new Date().toISOString(),cuenta:Nube.mail||''}};
+  if(Nube.rol==='admin'){c.usuarios=Nube.usuarios.map(u=>({email:u.email,rol:u.rol}));c.entrenosDeportistas=(Nube.todas||[]).filter(x=>x.de&&x.de!==Nube.mail)}return c}
 function descarga(txt,nombre){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.href=u;a.download=nombre;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}
 function confirmaRest(d){
   if(!d||!Array.isArray(d.ejercicios)||COL.some(c=>d[c]!=null&&(!Array.isArray(d[c])||d[c].some(x=>!x||typeof x!=='object'))))return toast('Ese texto no es una copia válida');
@@ -783,12 +788,14 @@ document.addEventListener('click',async e=>{
     finEntreno(){const v=$('rpe-v').value,m=$('rpe-min').value.trim();if(b.dataset.skip!=='1'&&v===''){toast('Toca un número del 0 al 10');return}if(b.dataset.skip!=='1'){S.activa.rpe=+v;S.activa.min=num(m)||''}cierra();acaba()},
     cancelar(){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='¿Descartar? Pulsa otra vez';return}S.activa=null;save();render()},
     importar(){const r=importar($('imp').value);$('imp').value='';toast(`${r.n} nuevos${r.vin?`, ${r.vin} vinculados a la biblioteca`:''}${r.dup?`, ${r.dup} repetidos`:''}${r.sin?`, ${r.sin} sin enlace`:''}`);if(r.n||r.vin)setTimeout(()=>ir('ejercicios'),600)},
-    async exportar(){const t=JSON.stringify(S);$('bk').value=t;try{await navigator.clipboard.writeText(t);toast('Copiado')}catch(x){$('bk').select();toast('Selecciona y copia el texto')}},
+    descargaCopia(){const c=copiaDatos();descarga(JSON.stringify(c),'padel-protect-copia-'+hoy()+'.json');try{localStorage.setItem(KEY+'.ultCopia',Date.now())}catch(x){}
+      toast('Copia descargada: '+c.ejercicios.length+' ejercicios, '+c.rutinas.length+' sesiones, '+c.sesiones.length+' entrenos, '+c.cargas.length+' valoraciones',5000);setTimeout(render,300)},
+    async exportar(){const t=JSON.stringify(copiaDatos());$('bk').value=t;try{await navigator.clipboard.writeText(t);toast('Copiado')}catch(x){$('bk').select();toast('Selecciona y copia el texto')}},
     restaurar(){let d;try{d=JSON.parse($('bk').value)}catch(x){}confirmaRest(d)},
     deshacerRest(){let d;try{d=JSON.parse(localStorage.getItem(KEY+'.antes'))}catch(x){}confirmaRest(d)},
     okRestaurar(){const d=restD;if(!d)return;const antes=JSON.stringify(S);let copia=false;try{localStorage.setItem(KEY+'.antes',antes);copia=true}catch(x){}
       if(!copia&&b.dataset.ok!=='1'){descarga(antes,'padel-protect-antes-de-restaurar-'+hoy()+'.json');b.dataset.ok='1';b.textContent='He descargado la copia. Restaurar';return}
-      S={...blank,...d,pend:S.pend,due:S.due};migrar();restD=null;save();cierra();ir('ejercicios');toast('Datos restaurados'+(copia?'. Puedes deshacerlo en Ajustes':''),4000)},
+      const us=Array.isArray(d.usuarios)?d.usuarios:[];delete d.usuarios;delete d.entrenosDeportistas;delete d.copia;S={...blank,...d,pend:S.pend,due:S.due};migrar();restD=null;save();if(Nube.rol==='admin')for(const u of us)if(u&&u.email&&!Nube.usuarios.some(x=>x.email===u.email))Nube.usuario(u.email,u.rol==='editor'?'editor':'lector');cierra();ir('ejercicios');toast('Datos restaurados'+(copia?'. Puedes deshacerlo en Ajustes':''),4000)},
   };
   A[a]?.();
 });
@@ -798,7 +805,7 @@ document.addEventListener('input',e=>{
   if(t.dataset.s&&S.activa){const[i,j,f]=t.dataset.s.split('.');const x=S.activa.items[i].sets[j];x[f]=f==='ok'?t.checked:t.value;save();
     if(f==='ok'&&t.checked)descanso(+S.activa.items[i].desc||60)}
 });
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='imp-ejs'&&t.files[0]){const r=new FileReader();r.onload=()=>{let d;try{d=JSON.parse(r.result)}catch(x){toast('Ese archivo no es de ejercicios');return}verPropuesta(d)};r.readAsText(t.files[0]);t.value='';return}if(t.id==='imp-fotos'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{importaFotos(JSON.parse(r.result))}catch(x){toast('Ese archivo no es de fotos')}};r.readAsText(t.files[0]);return}if(t.dataset&&t.dataset.sel){if(t.checked)selEj.add(t.dataset.sel);else selEj.delete(t.dataset.sel);t.closest('.card').classList.toggle('sel',t.checked);const n=$('nsel');if(n)n.textContent=selEj.size+' seleccionados';return}if(t.id==='fe')fetq=t.value;else if(t.id==='fg')fgrupo=t.value;else if(t.id==='fm')fmat=t.value;else if(t.id==='fv')fvid=t.value;else if(t.id==='fo')forig=t.value;else return;$('exl').innerHTML=listaEj()});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='rest-file'&&t.files[0]){const r=new FileReader();r.onload=()=>{let d;try{d=JSON.parse(r.result)}catch(x){}confirmaRest(d)};r.readAsText(t.files[0]);t.value='';return}if(t.id==='imp-ejs'&&t.files[0]){const r=new FileReader();r.onload=()=>{let d;try{d=JSON.parse(r.result)}catch(x){toast('Ese archivo no es de ejercicios');return}verPropuesta(d)};r.readAsText(t.files[0]);t.value='';return}if(t.id==='imp-fotos'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{importaFotos(JSON.parse(r.result))}catch(x){toast('Ese archivo no es de fotos')}};r.readAsText(t.files[0]);return}if(t.dataset&&t.dataset.sel){if(t.checked)selEj.add(t.dataset.sel);else selEj.delete(t.dataset.sel);t.closest('.card').classList.toggle('sel',t.checked);const n=$('nsel');if(n)n.textContent=selEj.size+' seleccionados';return}if(t.id==='fe')fetq=t.value;else if(t.id==='fg')fgrupo=t.value;else if(t.id==='fm')fmat=t.value;else if(t.id==='fv')fvid=t.value;else if(t.id==='fo')forig=t.value;else return;$('exl').innerHTML=listaEj()});
 /* ---- cuentas y datos compartidos con Firebase ---- */
 const edita=()=>!Nube.user||Nube.rol!=='lector';
 const Nube={

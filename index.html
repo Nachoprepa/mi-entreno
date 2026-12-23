@@ -120,8 +120,9 @@ label.boton{display:inline-flex;align-items:center;cursor:pointer;border:1.5px s
 h1,h2,h3{font-stretch:112%;letter-spacing:-.01em}
 header{position:sticky;top:0;z-index:5;background:var(--head-g);padding:calc(8px + env(safe-area-inset-top)) 16px 8px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 12px #0003}
 header img{height:40px;width:auto;display:block}
-header h1{font-size:19px;margin:0;flex:1}
+header h1{font-size:19px;margin:0;flex:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}header h1 span,header h1 small{white-space:nowrap}header h1 small{font-size:13px;font-weight:500;opacity:.85}
 header #cuenta{background:#ffffff1f;color:#fff;border-radius:999px;padding:6px 14px;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+@media(max-width:350px){header #cuenta{max-width:32vw}}
 .card{box-shadow:var(--sombra);border:1px solid var(--line)}
 button,.btn{transition:transform .12s,background-color .15s,filter .15s}
 button:active,.btn:active{transform:scale(.97)}
@@ -208,7 +209,7 @@ main>.row:first-child{margin-bottom:12px}main>.row:first-child>h2{margin:0}
 </style>
 </head>
 <body>
-<header><img src="logo.png" alt="" width="36" height="40"><h1>Padel Protect</h1><button id="cuenta" class="sm" data-v2="cuenta" style="display:none">Entrar</button></header>
+<header><img src="logo.png" alt="" width="36" height="40"><h1><span>Padel Protect</span> <small>Nacho Coque</small></h1><button id="cuenta" class="sm" data-v2="cuenta" style="display:none">Entrar</button></header>
 <div id="aviso" style="display:none;background:#e8611c;color:#fff;padding:12px 16px;font-weight:600">Estás en la vista previa: aquí los vídeos no se reproducen. Abre la app en <a style="color:#fff" href="https://nachoprepa.github.io/mi-entreno/" target="_blank" rel="noopener">nachoprepa.github.io/mi-entreno</a></div>
 <main id="view"></main>
 <div class="timer" id="timer"></div>
@@ -505,7 +506,7 @@ entrenar(){
 },
 rutinas(){
   return `<div class="row" style="justify-content:space-between"><h2>Sesiones</h2>${edita()?'<div class="row"><button class="acc" data-a="nuevaRutina">+ Nueva sesión (5 bloques)</button><button class="ghost" data-a="rutinaVacia">En blanco</button></div>':''}</div>`
-  +(S.rutinas.length?S.rutinas.map(r=>`<div class="card"><div><div><h3 style="margin-bottom:4px">${esc(r.nombre)}</h3><span class="tag">${r.items.length} ejercicios${Nube.user&&edita()?' · '+((r.compartida||[]).length?'asignada a '+esc(r.compartida.join(', ')):'sin asignar'):''}</span></div>${(()=>{const l=[...new Set(r.items.filter(i=>i.bloque!=='calor').map(i=>i.ex))].map(exById).filter(Boolean);return l.length?`<div class="row" style="flex-wrap:nowrap;gap:6px;margin-top:10px">${l.slice(0,5).map(e=>thumb(e,'peq')).join('')}${l.length>5?`<b class="tag">+${l.length-5}</b>`:''}</div>`:''})()}<div class="row" style="margin-top:12px">${edita()?'':'<span class="tag">Asignada a ti</span>'}${Nube.user&&edita()?`<button class="ghost sm" data-a="asignar" data-id="${r.id}">Asignar</button>`:''}<button class="ghost sm" ${edita()?'':'hidden'} data-a="editRutina" data-id="${r.id}">Editar</button><button class="ghost sm" ${edita()?'':'hidden'} data-a="dupRutina" data-id="${r.id}">Duplicar</button><button class="ghost sm" ${edita()&&r.items.length?'':'hidden'} data-a="pdfSesion" data-id="${r.id}">Enviar en PDF</button></div></div>
+  +(S.rutinas.length?S.rutinas.map(r=>`<div class="card"><div><div><h3 style="margin-bottom:4px">${esc(r.nombre)}</h3><span class="tag">${r.items.length} ejercicios${Nube.user&&edita()?' · '+((r.compartida||[]).length?'asignada a '+esc(r.compartida.join(', ')):'sin asignar'):''}</span></div>${(()=>{const l=[...new Set(r.items.filter(i=>i.bloque!=='calor').map(i=>i.ex))].map(exById).filter(Boolean);return l.length?`<div class="row" style="flex-wrap:nowrap;gap:6px;margin-top:10px">${l.slice(0,5).map(e=>thumb(e,'peq')).join('')}${l.length>5?`<b class="tag">+${l.length-5}</b>`:''}</div>`:''})()}<div class="row" style="margin-top:12px">${edita()?'':'<span class="tag">Asignada a ti</span>'}${Nube.user&&edita()?`<button class="ghost sm" data-a="asignar" data-id="${r.id}">Asignar</button>`:''}<button class="ghost sm" ${edita()?'':'hidden'} data-a="editRutina" data-id="${r.id}">Editar</button><button class="ghost sm" ${edita()?'':'hidden'} data-a="dupRutina" data-id="${r.id}">Duplicar</button><button class="ghost sm" ${edita()&&r.items.length?'':'hidden'} data-a="pdfSesion" data-id="${r.id}">Enviar en PDF</button><button class="ghost sm" style="color:var(--acc-t)" ${edita()?'':'hidden'} data-a="pideBorrarRutina" data-id="${r.id}" aria-label="Borrar ${esc(r.nombre)}">Borrar</button></div></div>
   ${r.items.length?'<details style="margin-top:10px"><summary><b>Ver ejercicios</b></summary>':''}${secciones(r).map(sec=>{const its=r.items.filter(i=>(i.bloque||'')===sec.id);if(!its.length)return '';return `${sec.t?`<div class="tag" style="margin-top:8px;font-weight:600;color:var(--verde)">${esc(sec.t)}${sec.elige?' (elegir una)':''}</div>`:''}<ol class="muted" style="margin:4px 0 0;padding-left:20px">${its.map(i=>`<li>${esc(exById(i.ex)?.nombre||'(borrado)')} · ${sec.elige?esc(i.reps):`${i.series}×${esc(i.reps)} · ${i.desc}s`}</li>`).join('')}</ol>`}).join('')}${r.items.length?'</details>':''}</div>`).join(''):`<div class="empty">${edita()?'Sin sesiones todavía.':'Aún no te han asignado ninguna sesión.'}</div>`);
 },
 ejercicios(){
@@ -1239,6 +1240,9 @@ document.addEventListener('click',async e=>{
     quitar(){leeRutina();rsust=null;borrador.items.splice(i,1);pintaRutina()},
     guardarRutina(){leeRutina();rsust=null;const r=borrador;r.nombre=r.nombre.trim()||'Sesión sin nombre';planLimpio(r);if(r.id)S.rutinas[S.rutinas.findIndex(x=>x.id===r.id)]=r;else S.rutinas.push({...r,id:uid()});save();cierra();borrador=null;render();toast('Sesión guardada')},
     borrarRutina(){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='¿Seguro? Pulsa otra vez';return}S.rutinas=S.rutinas.filter(x=>x.id!==borrador.id);save();cierra();borrador=null;render()},
+    pideBorrarRutina(){const r=S.rutinas.find(x=>x.id===id);if(!r)return;const c=r.compartida||[];abrir(`<h2>¿Borrar «${esc(r.nombre)}»?</h2><p style="margin-top:0">${c.length?`Está asignada a ${esc(c.join(', '))}. ${c.length>1?'Dejarán':'Dejará'} de verla en su app y se quitará de su calendario. `:''}No se puede deshacer.</p><p class="muted">Los entrenos ya hechos con esta sesión se conservan.</p>
+      <div class="row"><button class="acc" data-a="okBorrarRutina" data-id="${esc(id)}">Borrar sesión</button><button class="ghost" data-a="cerrar">Cancelar</button></div>`)},
+    okBorrarRutina(){S.rutinas=S.rutinas.filter(x=>x.id!==id);save();cierra();render();toast('Sesión borrada')},
     empezar(){antesDeEmpezar(id)},
     bienSel(){const v=b.dataset.v,k=b.dataset.k;$('b-'+k).value=v;b.parentElement.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)})},
     bienOk(){const x={};for(const[k]of BIEN){x[k]=+$('b-'+k).value;if(!x[k]){toast('Responde a las tres preguntas o pulsa Saltar');return}}

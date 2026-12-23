@@ -45,3 +45,6 @@ Haz los pasos **en este orden**. Con las reglas antiguas, alguien podría regist
 3. En **Authentication → Método de inicio de sesión → Agregar proveedor nuevo → Correo electrónico/contraseña**, activa solo la primera opción (no «Vínculo del correo electrónico») y pulsa **Guardar**.
 
 La primera vez, cada persona pulsa **Crear mi contraseña** y la elige desde un enlace que le llega al correo. Si la olvida, hace lo mismo. Con Google se sigue entrando igual. Los datos van unidos al correo, así que cambiar de forma de entrar no borra nada.
+
+## 9. Enviar los enlaces desde un Gmail
+Los correos de Firebase (`noreply@padel-protect.firebaseapp.com`) pueden no llegar a Yahoo. En **Authentication → Plantillas → Configuración del SMTP** se envían desde un Gmail: servidor `smtp.gmail.com`, puerto `465`, modo `SSL`, y como contraseña una [contraseña de aplicación](https://myaccount.google.com/apppasswords), que necesita la verificación en dos pasos. Si cambias la contraseña de ese Gmail, Google la anula y hay que crear otra y pegarla aquí. El nombre del remitente se cambia en la plantilla **Restablecer contraseña**.

@@ -134,6 +134,7 @@ header img{height:40px;width:auto;display:block}
 header h1{font-size:19px;margin:0;flex:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}header h1 span,header h1 small{white-space:nowrap}header h1 small{font-size:13px;font-weight:500;opacity:.85}
 header #cuenta{background:#ffffff1f;color:#fff;border-radius:999px;padding:6px 14px;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 @media(max-width:350px){header #cuenta{max-width:32vw}}
+body.puerta nav,body.puerta header #cuenta{display:none}
 .card{box-shadow:var(--sombra);border:1px solid var(--line)}
 button,.btn{transition:transform .12s,background-color .15s,filter .15s}
 button:active,.btn:active{transform:scale(.97)}
@@ -490,7 +491,18 @@ function importaFotos(F){const sl=x=>normN(x).replace(/[^a-z0-9ñ]/g,'');let n=0
 const CAIDOS={FMpwElqKC6Q:'fqsTgdTPRQU','6-a_G1_2GoI':'cV9ylFjgJtI'};
 function limpiaNombres(){let n=0;for(const e of S.ejercicios){const c=e.bib&&CAIDOS[video(e.url)?.id];if(c){e.url='https://www.youtube.com/watch?v='+c;n++}}for(const e of S.ejercicios)if(/^BICICLETA ESTÁTICA entrada en calor$/i.test(e.nombre)){e.nombre='BICICLETA ESTÁTICA';n++}if(n&&edita())save()}
 const SOLO=['entrenar','progreso'];const soloEntrenar=()=>!!(Nube.user&&(Nube.rol==='lector'||Nube.sinAcceso||Nube.sinConfirmar));
-function render(){limpiaNombres();const solo=soloEntrenar();document.querySelectorAll('nav button').forEach(b=>{if(b.id!=='nav-usu')b.hidden=solo&&!SOLO.includes(b.dataset.v)});if(solo&&!SOLO.includes(vista))vista='entrenar';document.querySelector('nav [data-v=entrenar] .nt').textContent=solo?'Inicio':'Entrenar';if(solo)document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===vista));const nu=$('nav-usu');if(nu)nu.hidden=solo||!!(Nube.user&&Nube.rol==='lector');if(vista==='usuarios'&&Nube.user&&Nube.rol==='lector')vista='rutinas';$('view').innerHTML=V[vista]();if(vista==='ejercicios')pintaLista();}
+/* Con las cuentas activas no se ve nada de la app hasta entrar con un correo autorizado. Lo que hubiera guardado sin cuenta no se toca.
+   Quien ya entró en este dispositivo sigue viendo sus datos sin conexión; si le retiran el acceso, deja de verlos. */
+const cerrada=()=>Nube.activo()&&(CLAVE===KEY||Nube.sinAcceso||Nube.sinConfirmar);
+function puertaHTML(){
+  const inst=instalada()?'':'<p style="margin:14px 0 0"><button class="ghost sm" data-a="instalar">Poner la app en la pantalla de inicio</button></p>';
+  if(!Nube.user){const n=Nube.sueltos(S);return accesoHTML()+inst+(n?`<div class="card" style="margin-top:20px"><p style="margin-top:0">En este dispositivo hay <b>${n} ${n===1?'dato guardado':'datos guardados'}</b> sin cuenta. No se ${n===1?'ha':'han'} borrado.</p><button class="ghost sm" data-a="descargaCopia">Descargar una copia</button></div>`:'')}
+  const hola=`<p class="hola">Hola${Nube.user.displayName?', '+esc(Nube.user.displayName.split(' ')[0]):''}</p>`,cuenta=`<div class="card" style="margin-top:28px"><span class="tag">Has entrado como</span><br><b>${esc(Nube.mail)}</b><div style="margin-top:10px"><button class="ghost sm" data-a="salir">Salir</button></div></div>`+inst,otra='<button class="ghost" data-a="reintentar">Volver a comprobar</button>';
+  if(Nube.sinConfirmar)return hola+`<div class="hero"><p class="et">Falta un paso</p><h2>Confirma tu correo</h2><p>Así nadie más puede entrar con él. Te enviamos un enlace: ábrelo y vuelve aquí. Si no lo ves, mira en el correo no deseado.</p><button class="acc" data-a="confirmaMail">Enviarme el enlace</button></div><button class="ghost" data-a="yaConfirme">Ya lo he confirmado</button>`+cuenta;
+  if(Nube.sinAcceso)return hola+`<div class="hero"><p class="et">Falta un paso</p><h2>Pide acceso a tu entrenador</h2><p>Todavía no te ha dado acceso con este correo. Cuando lo haga, pulsa «Volver a comprobar».</p></div>`+otra+cuenta;
+  return hola+(Nube.cargando?'<p class="muted">Cargando tus datos…</p>':'<div class="hero"><h2>No se han podido cargar tus datos</h2><p>Comprueba la conexión y vuelve a probar.</p></div>'+otra)+cuenta;
+}
+function render(){limpiaNombres();const puerta=cerrada();document.body.classList.toggle('puerta',puerta);if(puerta){const h=puertaHTML();if(h!==render.puerta){render.puerta=h;$('view').innerHTML=h}return}render.puerta=null;const solo=soloEntrenar();document.querySelectorAll('nav button').forEach(b=>{if(b.id!=='nav-usu')b.hidden=solo&&!SOLO.includes(b.dataset.v)});if(solo&&!SOLO.includes(vista))vista='entrenar';document.querySelector('nav [data-v=entrenar] .nt').textContent=solo?'Inicio':'Entrenar';if(solo)document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===vista));const nu=$('nav-usu');if(nu)nu.hidden=solo||!!(Nube.user&&Nube.rol==='lector');if(vista==='usuarios'&&Nube.user&&Nube.rol==='lector')vista='rutinas';$('view').innerHTML=V[vista]();if(vista==='ejercicios')pintaLista();}
 
 const V={
 entrenar(){
@@ -499,8 +511,6 @@ entrenar(){
   const prox=mio.filter(p=>p.d>=a7&&p.d<=d7).sort((a,b)=>(a.d>b.d)-(a.d<b.d));
   const solo=soloEntrenar(),cuenta=solo?`<div class="card" style="margin-top:28px"><span class="tag">Has entrado como</span><br><b>${esc(Nube.mail)}</b><div style="margin-top:10px"><button class="ghost sm" data-a="salir">Salir</button>${instalada()?'':' <button class="ghost sm" data-a="instalar">Poner en la pantalla de inicio</button>'}</div></div>`:'';
   const hola=solo?`<p class="hola">Hola${Nube.user.displayName?', '+esc(Nube.user.displayName.split(' ')[0]):''}</p>`:'';
-  if(Nube.sinConfirmar)return hola+`<div class="hero"><p class="et">Falta un paso</p><h2>Confirma tu correo</h2><p>Así nadie más puede entrar con él. Te enviamos un enlace: ábrelo y vuelve aquí. Si no lo ves, mira en el correo no deseado.</p><button class="acc" data-a="confirmaMail">Enviarme el enlace</button></div><button class="ghost" data-a="yaConfirme">Ya lo he confirmado</button>`+cuenta;
-  if(Nube.sinAcceso)return hola+`<div class="hero"><p class="et">Falta un paso</p><h2>Pide acceso a tu entrenador</h2><p>Todavía no te ha dado acceso con este correo. Cuando lo haga, vuelve a abrir la app.</p></div>`+cuenta;
   const meta=x=>`${x.items.length} ejercicios${x.bloques?' · '+BLQ.filter(b=>x.items.some(i=>i.bloque===b.id)).length+' bloques':''}`;
   const deHoy=mio.filter(p=>p.d===hs),toca=deHoy.find(p=>!hechaPlan(p.r,hs,Nube.mail)),sig=mio.filter(p=>p.d>hs).sort((a,b)=>(a.d>b.d)-(a.d<b.d))[0];
   const luego=sig?`Lo siguiente: ${esc(sig.r.nombre)}, ${esc(fechaTxt(sig.d))}.`:'';
@@ -1228,6 +1238,7 @@ document.addEventListener('click',async e=>{
     entrar(){Nube.entrar()},
     modoAcc(){const c=$('acc-mail');if(c)acceso.mail=c.value.trim();acceso.modo=id;render();$(acceso.mail&&id==='entrar'?'acc-pass':'acc-mail')?.focus()},
     confirmaMail(){Nube.confirmaMail()},
+    reintentar(){if(!Nube.cargando)Nube.cambio(Nube.user)},
     yaConfirme(){Nube.compruebaMail()},
     instalar(){guiaInstalar()},
     salir(){Nube.salir()},
@@ -1369,9 +1380,11 @@ const Nube={
     try{await u.reload();if(!u.emailVerified){if(!callado)toast('Aún no está confirmado. Abre el enlace del correo',5000);return}await u.getIdToken(true);if(this.sinConfirmar)await this.cambio(u)}catch(e){if(!callado)toast(txtAcc(e),6000)}
   },
   /* Lo que se guardó en este dispositivo antes de entrar con la cuenta y no está en ella. */
-  restos(){let L;try{L=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!L)return 0;let n=0;for(const c of COL){const ids=new Set(S[c].map(x=>x.id));for(const x of L[c]||[])if(!ids.has(x.id)&&!x.bib&&x.id!=='r-demo'&&!String(x.id).startsWith('c-'))n++}return n},
+  sueltos(L,ya){let n=0;for(const c of COL){const ids=new Set((ya?ya[c]:[]).map(x=>x.id));for(const x of L[c]||[])if(!ids.has(x.id)&&!x.bib&&x.id!=='r-demo'&&!String(x.id).startsWith('c-'))n++}return n},
+  restos(){let L;try{L=JSON.parse(localStorage.getItem(KEY))}catch(e){}return L?this.sueltos(L,S):0},
   salir(){
-    if(!this.f)return;const p=Object.keys(Pend.de()).length,act=!!S.activa,re=this.restos();if(!p&&!act&&!re)return this.fuera(true);
+    if(!this.f)return;if(CLAVE===KEY)return this.fuera(false); // aún no hay datos de la cuenta aquí: lo guardado sin cuenta se queda
+    const p=Object.keys(Pend.de()).length,act=!!S.activa,re=this.restos();if(!p&&!act&&!re)return this.fuera(true);
     abrir(`<h2>¿Salir de tu cuenta?</h2><p style="margin-top:0">Al salir se borran de este dispositivo los datos de tu cuenta. En la nube siguen igual.</p>
     ${p?`<p class="aviso">Tienes ${p} ${p===1?'cambio':'cambios'} sin subir. Si sales ahora, se ${p===1?'pierde':'pierden'}. Conéctate y espera un momento antes de salir.</p>`:''}${act?'<p class="aviso">Tienes un entreno a medias. Si sales ahora, se pierde.</p>':''}
     ${re?`<label style="display:flex;gap:10px;align-items:center;font-weight:400"><input type="checkbox" id="sal-re" class="selej"><span>Borrar también ${re} ${re===1?'dato guardado':'datos guardados'} aquí antes de entrar con la cuenta, que no ${re===1?'está':'están'} en ella</span></label>`:''}
@@ -1391,14 +1404,14 @@ const Nube={
     if(!u){if(CLAVE!==KEY){try{localStorage.removeItem(KEY+'.modo')}catch(e){}location.reload()}this.boton();render();return}
     this.mail=(u.email||'').toLowerCase();this.boton();
     if(!u.emailVerified){this.sinConfirmar=true;render();return}
-    this.cargando=true;
+    this.cargando=true;if(cerrada())render();
     try{
       const ca=F.doc(db,'config','admin');let adm=null,fallo=null,nuevo=false;
       try{adm=await F.getDoc(ca)}catch(e){fallo=e}
       if(adm&&!adm.exists()){await F.setDoc(ca,{email:this.mail});nuevo=true;adm=await F.getDoc(ca)}
       if(adm&&adm.data().email===this.mail)this.rol='admin';
       else{const p=await F.getDoc(F.doc(db,'usuarios',this.mail));if(p.exists())this.rol=p.data().rol==='editor'?'editor':'lector';else if(fallo&&fallo.code!=='permission-denied')throw fallo}
-      if(!this.rol){this.sinAcceso=true;render();toast('Tu cuenta aún no tiene acceso');return}
+      if(!this.rol){this.sinAcceso=true;for(const x of['dlg','det','mas'])if(CLAVE!==KEY&&$(x).open)$(x).close();render();toast('Tu cuenta aún no tiene acceso');return}
       await this.miraReglas();
       if(this.rol==='admin')try{await F.getDoc(F.doc(db,'config','acceso'));this.reglasC=true}catch(e){if(e.code==='permission-denied')this.reglasC=false}
       if(this.rol==='admin'){const v=await F.getDocs(F.query(F.collection(db,'ejercicios'),F.limit(1)));if(v.empty)await this.subirLocal()}
@@ -1420,7 +1433,7 @@ const Nube={
       if(this.rol==='admin')this.subs.push(F.onSnapshot(F.collection(db,'sesiones'),sn=>{this.todas=sn.docs.map(d=>sano('sesiones',d.data())).filter(Boolean);if(['usuarios','cargas'].includes(vista)&&!$('dlg').open)render()},e=>console.warn('todas',e)));
       this.oyeBien(escucha,oye);
       render();toast(nuevo?'Eres el administrador. Tus datos se han subido a la nube':'Sesión iniciada');
-    }catch(e){console.warn(e);toast('Error al cargar tus datos: '+(e.code||e))}finally{this.cargando=false}
+    }catch(e){console.warn(e);toast('Error al cargar tus datos: '+(e.code||e))}finally{this.cargando=false;if(cerrada())render()}
   },
   puede(c){return c==='sesiones'||c==='cargas'||c==='bienestar'||this.rol!=='lector'},
   /* «Cómo llega hoy». config/bienestar dice si está activado y quién es el responsable; consentimientos/{correo}, el permiso de cada uno.
@@ -1513,7 +1526,7 @@ const Nube={
 const URL_APP='https://nachoprepa.github.io/mi-entreno/';
 /* WhatsApp guarda la vista previa de cada dirección: al cambiar el icono, sube el número (aquí y en og:url) para que cargue la nueva. */
 const URL_INV=URL_APP+'?v=2';
-const txtInv=x=>`Hola, te he dado acceso a Padel Protect como ${x.rol==='editor'?'editor (puedes ver y editar ejercicios y sesiones)':'usuario (verás las sesiones que te asigne y podrás apuntar tus entrenos)'}.\n\n1. Abre ${URL_INV}\n2. Pulsa "Entrar", arriba a la derecha.\n3. Usa este correo: ${x.email}\n   - La primera vez, pulsa "Crear mi contraseña" y abre el enlace que te llega al correo (mira también en no deseado).\n   - Si es una cuenta de Google, también puedes pulsar "Entrar con Google", sin contraseña.\n\nPara tenerla en el móvil como una app: ${URL_INV}#instalar`;
+const txtInv=x=>`Hola, te he dado acceso a Padel Protect como ${x.rol==='editor'?'editor (puedes ver y editar ejercicios y sesiones)':'usuario (verás las sesiones que te asigne y podrás apuntar tus entrenos)'}.\n\n1. Abre ${URL_INV}\n2. Entra con este correo: ${x.email}\n   - La primera vez, pulsa "Crear mi contraseña" y abre el enlace que te llega al correo (mira también en no deseado).\n   - Si es una cuenta de Google, también puedes pulsar "Entrar con Google", sin contraseña.\n\nPara tenerla en el móvil como una app: ${URL_INV}#instalar`;
 /* Pantalla para entrar: entrar, pedir el enlace (primera vez o contraseña olvidada) y enlace enviado. */
 const REMITE='noreply@'+FIREBASE.authDomain;
 let acceso={modo:'entrar',mail:''};

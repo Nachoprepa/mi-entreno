@@ -25,7 +25,9 @@ Unos 10 minutos. Todo se hace en el navegador con tu cuenta de Google. El plan g
 2. Borra lo que haya, pega todo el contenido de [firestore.rules](firestore.rules) y pulsa **Publicar**.
 
 ## 6. Primer acceso
-Cuando Claude ponga tu configuración en la app, abre https://nachoprepa.github.io/mi-entreno/, pulsa **Entrar → Entrar con Google** y entra **tú primero**: la primera cuenta que entra queda como administrador, y tus ejercicios y rutinas se suben a la nube.
+Cuando Claude ponga tu configuración en la app, abre https://nachoprepa.github.io/mi-entreno/, pulsa **Entrar con Google** y entra **tú primero**: la primera cuenta que entra queda como administrador, y tus ejercicios y rutinas se suben a la nube.
+
+Sin entrar con un correo autorizado, la app solo muestra la pantalla de acceso.
 
 Después, en **Ajustes → Usuarios**, añade el correo de cada persona, sea de Google o no:
 - **Lector**: ve las rutinas que le compartas y apunta sus entrenos.

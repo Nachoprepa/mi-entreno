@@ -1234,6 +1234,7 @@ document.addEventListener('click',async e=>{
     okSalir(){const c=$('sal-re');const todo=!c||c.checked;cierra();Nube.fuera(todo)},
     addUser(){Nube.usuario($('u-mail').value,$('u-rol').value);$('u-mail').value=''},
     rolUser(){Nube.usuario(id,b.dataset.rol)},
+    async mandaEnlace(){b.disabled=true;try{await Nube.enlaceMail(id,true)}finally{b.disabled=false}},
     async copiaInv(){const x=Nube.usuarios.find(u=>u.email===id);try{await navigator.clipboard.writeText(txtInv(x));toast('Invitación copiada')}catch(e){toast('No se pudo copiar')}},
     delUser(){abrir(`<h2>Quitar a ${esc(id)}</h2><p style="margin-top:0">Dejará de entrar en la app. ¿Qué hago con sus datos?</p>
       <div class="list"><button class="ghost" data-a="okQuitar" data-id="${esc(id)}">Quitar el acceso y conservar sus datos</button><button class="ghost" style="color:var(--acc-t)" data-a="borraPers" data-id="${esc(id)}">Quitar el acceso y borrar sus datos</button><button class="ghost" data-a="cerrar">Cancelar</button></div>`)},
@@ -1351,7 +1352,7 @@ const Nube={
   /* Crear la contraseña y recuperarla son lo mismo: un enlace al correo. Nadie elige una contraseña sin abrir ese correo,
      así que registrar antes el correo de otra persona no sirve de nada. La cuenta se crea con una contraseña al azar que no se guarda,
      en una conexión aparte para no entrar con ella. Si ya existía (también con Google), solo se envía el enlace. */
-  async enlaceMail(mail){
+  async enlaceMail(mail,deAdmin){
     if(!this.auth)return toast('Conectando, prueba en unos segundos');
     const F=this.f;let b=null;
     try{
@@ -1359,7 +1360,7 @@ const Nube={
       const azar=[...crypto.getRandomValues(new Uint8Array(24))].map(n=>n.toString(16).padStart(2,'0')).join('')+'Aa1!';
       try{await F.createUserWithEmailAndPassword(x,mail,azar)}catch(e){if(e.code!=='auth/email-already-in-use')throw e}
       await F.sendPasswordResetEmail(this.auth,mail,{url:URL_APP});
-      acceso={modo:'enviado',mail};render();
+      if(deAdmin)toast('Enlace enviado a '+mail+'. Dile que mire también en no deseado',6000);else{acceso={modo:'enviado',mail};render()}
     }catch(e){toast(txtAcc(e),6000)}finally{if(b)F.deleteApp(b).catch(()=>{})}
   },
   async confirmaMail(){try{await this.f.sendEmailVerification(this.user,{url:URL_APP});toast('Enlace enviado a '+this.mail,5000)}catch(e){toast(txtAcc(e),6000)}},
@@ -1490,7 +1491,7 @@ const Nube={
     (c==='rutinas'&&!this.viejo?this.guardaRut(k.slice(n+1),q.x?null:q.r):q.x?F.deleteDoc(d):F.setDoc(d,this.limpio(c,q.r))).then(()=>Pend.hecho(P,k,q.t)).catch(e=>toast((q.x?'No se pudo borrar: ':'No se pudo guardar: ')+e.code));
   },
   async usuario(mail,rol){mail=mail.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail))return toast('Escribe un correo válido');
-    try{await this.f.setDoc(this.f.doc(this.db,'usuarios',mail),{email:mail,rol});toast(mail+' ahora es '+(rol==='editor'?'editor':'lector')+'. Envíale la invitación con WhatsApp o Correo')}catch(e){toast('No se pudo guardar: '+e.code)}},
+    try{await this.f.setDoc(this.f.doc(this.db,'usuarios',mail),{email:mail,rol});toast(mail+' ahora es '+(rol==='editor'?'editor':'lector')+'. La app no le avisa sola: envíale la invitación con WhatsApp o Correo',6000)}catch(e){toast('No se pudo guardar: '+e.code)}},
   async quitarUsuario(mail){try{await this.f.deleteDoc(this.f.doc(this.db,'usuarios',mail));toast('Acceso retirado a '+mail)}catch(e){toast('No se pudo: '+e.code)}},
   /* Correos que ya no tienen acceso pero de los que aún quedan datos. */
   antiguos(){const act=new Set(this.usuarios.map(u=>u.email));act.add(this.mail);return[...new Set([...(this.todas||[]).map(s=>s.de),...S.cargas.map(c=>c.dep),...S.rutinas.flatMap(r=>r.compartida||[]),...Object.keys(this.asig||{}),...this.todasB.map(x=>x.de),...Object.keys(this.permisos)])].filter(m=>m&&!act.has(m)).sort()},
@@ -1514,6 +1515,7 @@ const URL_APP='https://nachoprepa.github.io/mi-entreno/';
 const URL_INV=URL_APP+'?v=2';
 const txtInv=x=>`Hola, te he dado acceso a Padel Protect como ${x.rol==='editor'?'editor (puedes ver y editar ejercicios y sesiones)':'usuario (verás las sesiones que te asigne y podrás apuntar tus entrenos)'}.\n\n1. Abre ${URL_INV}\n2. Pulsa "Entrar", arriba a la derecha.\n3. Usa este correo: ${x.email}\n   - La primera vez, pulsa "Crear mi contraseña" y abre el enlace que te llega al correo (mira también en no deseado).\n   - Si es una cuenta de Google, también puedes pulsar "Entrar con Google", sin contraseña.\n\nPara tenerla en el móvil como una app: ${URL_INV}#instalar`;
 /* Pantalla para entrar: entrar, pedir el enlace (primera vez o contraseña olvidada) y enlace enviado. */
+const REMITE='noreply@'+FIREBASE.authDomain;
 let acceso={modo:'entrar',mail:''};
 const txtAcc=e=>({'auth/invalid-credential':'El correo o la contraseña no coinciden. Si es tu primera vez, pulsa «Crear mi contraseña»','auth/wrong-password':'El correo o la contraseña no coinciden','auth/user-not-found':'El correo o la contraseña no coinciden. Si es tu primera vez, pulsa «Crear mi contraseña»',
   'auth/invalid-email':'Escribe un correo válido','auth/operation-not-allowed':'Entrar con contraseña aún no está activado. Usa Google o avisa a tu entrenador','auth/too-many-requests':'Demasiados intentos. Espera unos minutos y vuelve a probar',
@@ -1521,7 +1523,7 @@ const txtAcc=e=>({'auth/invalid-credential':'El correo o la contraseña no coinc
   'auth/user-disabled':'Esta cuenta está desactivada. Avisa a tu entrenador'}[e.code]||'No se pudo: '+(e.code||e));
 function accesoHTML(){
   const m=esc(acceso.mail),campo=`<label for="acc-mail">Correo</label><input id="acc-mail" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" required value="${m}" placeholder="tucorreo@ejemplo.com">`;
-  if(acceso.modo==='enviado')return `<h2>Mira tu correo</h2><div class="card"><p style="margin-top:0">Hemos enviado un enlace a <b>${m}</b>. Ábrelo, elige tu contraseña y vuelve aquí para entrar.</p><p class="muted">Puede tardar unos minutos. Si no lo ves, mira en el correo no deseado.</p><div class="row"><button class="acc" data-a="modoAcc" data-id="entrar">Ya tengo mi contraseña</button><button class="ghost" data-a="modoAcc" data-id="nueva">Enviar otra vez</button></div></div>`;
+  if(acceso.modo==='enviado')return `<h2>Mira tu correo</h2><div class="card"><p style="margin-top:0">Hemos enviado un enlace a <b>${m}</b>. Ábrelo, elige tu contraseña y vuelve aquí para entrar.</p><p class="muted">Puede tardar unos minutos. Lo envía <b>${REMITE}</b>. Si no lo ves, busca esa dirección y mira en el correo no deseado.</p><div class="row"><button class="acc" data-a="modoAcc" data-id="entrar">Ya tengo mi contraseña</button><button class="ghost" data-a="modoAcc" data-id="nueva">Enviar otra vez</button></div></div>`;
   if(acceso.modo==='nueva')return `<h2>Crea tu contraseña</h2><form id="acc-form" class="card"><p class="muted" style="margin-top:0">Te enviamos un enlace para elegirla. Sirve para la primera vez y también si la has olvidado. Usa el correo que le diste a tu entrenador.</p>${campo}<div class="row" style="margin-top:14px"><button class="acc">Enviarme el enlace</button><button type="button" class="ghost" data-a="modoAcc" data-id="entrar">Volver</button></div></form>`;
   return `<h2>Entrar</h2><form id="acc-form" class="card">${campo}<label for="acc-pass">Contraseña</label><input id="acc-pass" type="password" autocomplete="current-password" required><button class="acc" style="width:100%;margin-top:14px">Entrar</button>
   <p class="muted" style="margin:16px 0 8px">¿Es tu primera vez o la has olvidado?</p><button type="button" class="ghost" style="width:100%" data-a="modoAcc" data-id="nueva">Crear mi contraseña</button></form>
@@ -1539,7 +1541,7 @@ function guiaInstalar(){
   const L=(t,p)=>`<h3 style="margin-top:18px">${t}</h3><ol style="padding-left:22px;margin:0">${p.map(x=>`<li style="margin-bottom:6px">${x}</li>`).join('')}</ol>`,b=[L('En iPhone',ios),L('En Android',and)];if(/android/i.test(navigator.userAgent))b.reverse();
   abrir(`<h2>Pon la app en tu móvil</h2><p style="margin-top:0">No hay que descargar nada de una tienda.</p>${b.join('')}<p style="margin-top:18px">Después ábrela siempre desde el icono de Padel Protect y entra con tu cuenta. Lo normal es que solo tengas que hacerlo una vez.</p><button class="acc" data-a="cerrar">Entendido</button>`);
 }
-const invita=x=>`<a class="btn ghost sm" style="background:#25d366;color:#fff" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txtInv(x))}">WhatsApp</a><a class="btn ghost sm" target="_blank" rel="noopener" href="mailto:${encodeURIComponent(x.email)}?subject=${encodeURIComponent('Tu acceso a Padel Protect')}&body=${encodeURIComponent(txtInv(x))}">Correo</a><button class="ghost sm" data-a="copiaInv" data-id="${esc(x.email)}">Copiar</button>`;
+const invita=x=>`<a class="btn ghost sm" style="background:#25d366;color:#fff" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txtInv(x))}">WhatsApp</a><a class="btn ghost sm" target="_blank" rel="noopener" href="mailto:${encodeURIComponent(x.email)}?subject=${encodeURIComponent('Tu acceso a Padel Protect')}&body=${encodeURIComponent(txtInv(x))}">Correo</a><button class="ghost sm" data-a="copiaInv" data-id="${esc(x.email)}">Copiar</button><button class="ghost sm" data-a="mandaEnlace" data-id="${esc(x.email)}">Enviar enlace de contraseña</button>`;
 function cuentaHTML(){
   if(!Nube.activo())return `<h2>Cuenta</h2><p class="muted">Las cuentas de usuario aún no están configuradas. Cuando lo estén podrás entrar, asignar sesiones y dar permisos de edición.</p>`;
   const inst=instalada()?'':'<p style="margin:14px 0 0"><button class="ghost sm" data-a="instalar">Poner la app en la pantalla de inicio</button></p>';

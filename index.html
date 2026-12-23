@@ -6,6 +6,17 @@
 <title>Padel Protect</title>
 <meta name="claude:search" content="App de entrenamiento personal para gestionar una biblioteca de ejercicios de fuerza precargada (unos 80 ejercicios con grupo muscular, material y claves técnicas) a la que se añaden vídeos de YouTube y Vimeo, crear sesiones con series, repeticiones y descansos, registrar entrenos y ver el progreso por ejercicio. Permite importar en bloque una lista de enlaces de vídeo. Estilo deportivo, limpio, en verde oscuro con acento naranja, pensado para el móvil.">
 <meta name="theme-color" content="#062a1f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Padel Protect">
+<meta property="og:title" content="Padel Protect">
+<meta property="og:description" content="Tus sesiones y tus entrenos">
+<meta property="og:url" content="https://nachoprepa.github.io/mi-entreno/?v=2">
+<meta property="og:image" content="https://nachoprepa.github.io/mi-entreno/compartir.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="Icono de Padel Protect">
+<meta name="twitter:card" content="summary">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="Padel Protect">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1499,7 +1510,9 @@ const Nube={
   }
 };
 const URL_APP='https://nachoprepa.github.io/mi-entreno/';
-const txtInv=x=>`Hola, te he dado acceso a Padel Protect como ${x.rol==='editor'?'editor (puedes ver y editar ejercicios y sesiones)':'usuario (verás las sesiones que te asigne y podrás apuntar tus entrenos)'}.\n\n1. Abre ${URL_APP}\n2. Pulsa "Entrar", arriba a la derecha.\n3. Usa este correo: ${x.email}\n   - La primera vez, pulsa "Crear mi contraseña" y abre el enlace que te llega al correo (mira también en no deseado).\n   - Si es una cuenta de Google, también puedes pulsar "Entrar con Google", sin contraseña.\n\nPara tenerla en el móvil como una app: ${URL_APP}#instalar`;
+/* WhatsApp guarda la vista previa de cada dirección: al cambiar el icono, sube el número (aquí y en og:url) para que cargue la nueva. */
+const URL_INV=URL_APP+'?v=2';
+const txtInv=x=>`Hola, te he dado acceso a Padel Protect como ${x.rol==='editor'?'editor (puedes ver y editar ejercicios y sesiones)':'usuario (verás las sesiones que te asigne y podrás apuntar tus entrenos)'}.\n\n1. Abre ${URL_INV}\n2. Pulsa "Entrar", arriba a la derecha.\n3. Usa este correo: ${x.email}\n   - La primera vez, pulsa "Crear mi contraseña" y abre el enlace que te llega al correo (mira también en no deseado).\n   - Si es una cuenta de Google, también puedes pulsar "Entrar con Google", sin contraseña.\n\nPara tenerla en el móvil como una app: ${URL_INV}#instalar`;
 /* Pantalla para entrar: entrar, pedir el enlace (primera vez o contraseña olvidada) y enlace enviado. */
 let acceso={modo:'entrar',mail:''};
 const txtAcc=e=>({'auth/invalid-credential':'El correo o la contraseña no coinciden. Si es tu primera vez, pulsa «Crear mi contraseña»','auth/wrong-password':'El correo o la contraseña no coinciden','auth/user-not-found':'El correo o la contraseña no coinciden. Si es tu primera vez, pulsa «Crear mi contraseña»',
